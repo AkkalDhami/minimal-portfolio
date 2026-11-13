@@ -16,6 +16,8 @@ import { IconGitHub } from "@/components/icons";
 import { IconMail, IconMapPin, IconPhone, IconUser } from "@tabler/icons-react";
 import { Link1 } from "@/components/ui/animated-links";
 
+// akkal dhami
+
 export const CONTACT_INFO = [
   {
     label: "Name",
