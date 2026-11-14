@@ -23,9 +23,14 @@ const getServerSnapshot = () => false;
 export function ThemeToggle({ className }: { className?: string }) {
   const { systemTheme, theme, setTheme } = useTheme();
   const [play] = useSound(click002Sound);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
 
   const currentTheme = theme === "system" ? systemTheme : theme;
-  const isDark = currentTheme === "dark";
+  const isDark = mounted && currentTheme === "dark";
 
   const toggleTheme = () => {
     setTheme(isDark ? "light" : "dark");
