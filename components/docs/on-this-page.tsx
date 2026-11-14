@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import GithubSlugger from "github-slugger";
 import {
   AnimatePresence,
@@ -25,12 +25,39 @@ type Props = {
   docsRef: React.RefObject<HTMLDivElement | null>;
 };
 
+const MAX_DEPTH = 3; // h2 and h3 only (h1 is the page title)
+const IGNORE_CLASS = "toc-ignore";
+
+function getIgnoredIds(): Set<string> {
+  const ids = new Set<string>();
+  document.querySelectorAll(`.${IGNORE_CLASS}`).forEach(el => {
+    if (el.id) ids.add(el.id);
+    el.querySelectorAll("[id]").forEach(child => ids.add(child.id));
+  });
+  return ids;
+}
+
+function getHeadingText(heading: HTMLHeadingElement): string {
+  const clone = heading.cloneNode(true) as HTMLHeadingElement;
+  clone.querySelectorAll(".heading-anchor").forEach(anchor => anchor.remove());
+  return clone.textContent?.trim() ?? "";
+}
+
 export function OnThisPage({ docsRef }: Props) {
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const [items, setItems] = useState<TOCItemType[]>([]);
   const [open, setOpen] = useState<boolean>(false);
+
+  const [ignored, setIgnored] = useState<Set<string>>(new Set());
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIgnored(getIgnoredIds());
+    setReady(true);
+  }, [items]);
 
   const { scrollYProgress } = useScroll({
     target: docsRef,
@@ -55,13 +82,13 @@ export function OnThisPage({ docsRef }: Props) {
 
     const slugger = new GithubSlugger();
 
-    const elements = Array.from(container.querySelectorAll("h2, h3")).filter(
-      el => !el.classList.contains("toc-ignore")
-    ) as HTMLHeadingElement[];
+    const elements = Array.from(
+      container.querySelectorAll<HTMLHeadingElement>("h2, h3")
+    );
 
     const list: Heading[] = elements
       .map(el => {
-        const text = el.textContent?.trim() ?? "";
+        const text = getHeadingText(el);
         if (!text) return null;
 
         const id = el.id || slugger.slug(text);
@@ -86,8 +113,23 @@ export function OnThisPage({ docsRef }: Props) {
     setHeadings(list);
   }, []);
 
+  const filtered = useMemo(
+    () =>
+      items.filter(item => {
+        if (item.depth > MAX_DEPTH) return false;
+        const id = decodeURIComponent(item.url.replace(/^#/, ""));
+        return !ignored.has(id);
+      }),
+    [items, ignored]
+  );
+
+  const visibleHeadings = useMemo(() => {
+    const visibleUrls = new Set(filtered.map(item => item.url));
+    return headings.filter(heading => visibleUrls.has(`#${heading.id}`));
+  }, [headings, filtered]);
+
   useEffect(() => {
-    if (headings.length === 0) return;
+    if (visibleHeadings.length === 0) return;
 
     const observer = new IntersectionObserver(
       entries => {
@@ -104,15 +146,15 @@ export function OnThisPage({ docsRef }: Props) {
       }
     );
 
-    headings.forEach(h => {
+    visibleHeadings.forEach(h => {
       const el = document.getElementById(h.id);
       if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
-  }, [headings]);
+  }, [visibleHeadings]);
 
-  if (headings.length === 0) return null;
+  if (visibleHeadings.length === 0) return null;
 
   return (
     <>
@@ -124,7 +166,7 @@ export function OnThisPage({ docsRef }: Props) {
           borderRadius: 50
         }}
         animate={{
-          opacity: 1,
+          opacity: ready ? 1 : 0,
           y: 0,
           scale: 1,
           borderRadius: open ? 16 : 50
@@ -200,8 +242,8 @@ export function OnThisPage({ docsRef }: Props) {
                   ease: "easeInOut"
                 }}
                 className="text-foreground max-w-60 truncate text-base font-medium">
-                {headings.find(h => h.id === activeId)?.text ??
-                  headings[0]?.text}
+                {visibleHeadings.find(h => h.id === activeId)?.text ??
+                  visibleHeadings[0]?.text}
               </motion.span>
             </div>
           </button>
@@ -230,7 +272,7 @@ export function OnThisPage({ docsRef }: Props) {
                       }
                     }}
                     className="mt-2 space-y-1 pl-2 text-sm">
-                    {headings.map(h => (
+                    {visibleHeadings.map(h => (
                       <motion.li
                         key={h.id}
                         variants={{
@@ -268,7 +310,7 @@ export function OnThisPage({ docsRef }: Props) {
       </motion.nav>
 
       <TOCMinimap
-        items={items}
+        items={filtered}
         className="fixed top-1/2 right-4 z-40 hidden -translate-y-1/2"
       />
     </>

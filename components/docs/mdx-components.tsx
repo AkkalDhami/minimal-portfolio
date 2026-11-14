@@ -31,6 +31,7 @@ import {
   InterviewQItem
 } from "./interview-q";
 import { HLink } from "./link";
+import React from "react";
 
 export const mdxComponents: MDXComponents = {
   Table,
@@ -98,15 +99,26 @@ export const mdxComponents: MDXComponents = {
   p: props => (
     <p className="text-muted-primary animate-fade-in-blur" {...props} />
   ),
-  code: ({ className, ...props }) => {
+  code: ({ className, children, ...props }) => {
+    if (typeof children === "string") {
+      return (
+        <code
+          className={cn("text-foreground animate-fade-in-blur", className)}
+          {...props}>
+          {children}
+        </code>
+      );
+    }
+
     return (
       <code
         className={cn(
-          "thin-scrollbar animate-fade-in-blur scroll-fade-y max-h-120 overflow-x-auto rounded-none py-2.5 font-mono text-base leading-relaxed sm:text-base",
+          "thin-scrollbar animate-fade-in-blur scroll-fade max-h-120 overflow-x-auto rounded-none py-2.5 font-mono text-base leading-relaxed sm:text-base",
           className
         )}
-        {...props}
-      />
+        {...props}>
+        {children}
+      </code>
     );
   },
   a: props => (
