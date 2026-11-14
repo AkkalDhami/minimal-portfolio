@@ -25,7 +25,8 @@ export function HeadingWithCopy({
   return (
     <div className="group relative">
       <Tag id={headingId} className={cn(baseClassName, className)} {...props}>
-        <HeadingAnchor id={headingId}>{children}</HeadingAnchor>
+        {children}
+        <HeadingAnchor id={headingId} />
       </Tag>
       <CopyButton
         text={headingText}
@@ -78,25 +79,19 @@ function getHeadingId(children: React.ReactNode) {
   return id || undefined;
 }
 
-function HeadingAnchor({
-  id,
-  children
-}: {
-  id?: string;
-  children: React.ReactNode;
-}) {
+function HeadingAnchor({ id }: { id?: string }) {
   if (!id) {
-    return children;
+    return null;
   }
 
   return (
-    <a className="group no-underline" href={`#${id}`}>
-      <span className="underline-offset-4 group-hover:underline">
-        {children}
-      </span>
+    <a
+      className="group no-underline"
+      href={`#${id}`}
+      aria-label="Link to this heading">
       <span
         aria-hidden="true"
-        className="heading-anchor text-muted-foreground ml-2 opacity-0 group-hover:opacity-100">
+        className="heading-anchor text-muted-foreground ml-2 opacity-0 group-hover:opacity-0">
         #
       </span>
     </a>
