@@ -9,6 +9,7 @@ import { useSound } from "@/hooks/use-sound";
 import { getPackageManagerIcon } from "./icon";
 import { getCodeHighlighter } from "@/lib/code-highlight";
 import { useEffect, useState } from "react";
+import { IconSwap, IconSwapItem } from "@/components/ui/icon-swap";
 
 type ConvertNpmCommandResult = {
   pnpm: string;
@@ -130,7 +131,7 @@ export default function PackageManagerTabs({
     setPkgManager(pkgManager);
   }
 
-  const Icon = getPackageManagerIcon(pkgManager, "size-5.5");
+  const Icon = getPackageManagerIcon(pkgManager, "size-5");
 
   return (
     <Tabs
@@ -147,7 +148,13 @@ export default function PackageManagerTabs({
         className={cn(
           "w-full justify-start border-b bg-transparent pt-1 pb-2 pl-3"
         )}>
-        <div className="mr-3 flex w-5 items-center gap-3 pt-1 pb-1">{Icon}</div>
+        <IconSwap>
+          <IconSwapItem
+            className="mr-4 flex items-center gap-3"
+            key={pkgManager}>
+            {Icon}
+          </IconSwapItem>
+        </IconSwap>
         <div className="flex items-center gap-1 pt-0">
           {Object.keys(convertNpmCommand("")).map(m => {
             return (
