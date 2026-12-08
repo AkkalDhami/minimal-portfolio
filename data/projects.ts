@@ -52,6 +52,50 @@ export const PROJECTS: Project[] = [
     ]
   },
   {
+    slug: "opennotes",
+    title: "OpenNotes",
+    description:
+      "OpenNotes is a free, open-source platform for discovering, reading, downloading, and sharing educational notes. Students and educators can upload PDFs, build contributor profiles, and organize collections, while public browsing and downloads remain accessible without sign-up.",
+    technologies: [
+      { name: "Nextjs" },
+      { name: "React" },
+      { name: "TypeScript" },
+      { name: "Tailwind CSS" },
+      { name: "shadcn/ui" },
+      { name: "PostgreSQL" },
+      { name: "Neon" },
+      { name: "Drizzle ORM" },
+      { name: "NextAuth" },
+      { name: "Redis" },
+      // { name: "ImageKit" },
+      { name: "Zod" }
+    ],
+    thumbnail: "/assets/projects/op1.png",
+    images: [
+      "/assets/projects/op1.png",
+      "/assets/projects/op2.png",
+      "/assets/projects/op3.png",
+      "/assets/projects/op4.png",
+      "/assets/projects/op5.png",
+      "/assets/projects/op6.png",
+      "/assets/projects/op7.png",
+      "/assets/projects/op8.png",
+      "/assets/projects/op9.png",
+      "/assets/projects/op10.png"
+    ],
+    liveUrl: "https://opennotesbyme.vercel.app",
+    githubUrl: `${GITHUB_URL}/opennotes`,
+    features: [
+      "Architected a relational data model using PostgreSQL and Drizzle ORM for notes, contributors, hierarchical collections, bookmarks, and engagement tracking.",
+      "Implemented secure authentication with Google/GitHub OAuth, JWT-based sessions, Redis-backed session management, and multi-device session controls.",
+      "Developed a PDF upload and processing pipeline with file validation, SHA-256 duplicate detection, cloud storage, and metadata extraction.",
+      "Built public note discovery with search, filtering, pagination, PDF previews, and SEO-friendly URLs.",
+      "Implemented nested public/private collections with ownership-based authorization, collection sharing, and QR code generation.",
+      "Developed contributor profiles and ranking algorithms using aggregated engagement metrics, including downloads, views, and bookmarks.",
+      "Implemented content moderation, reporting, role-based access control, and privacy-conscious analytics."
+    ]
+  },
+  {
     slug: "discord-clone",
     title: "Discord Clone",
     status: "ongoing",

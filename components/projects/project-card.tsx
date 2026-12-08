@@ -178,7 +178,7 @@ export function ProjectCard({
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="flex flex-col space-y-2">
+              className="flex list-inside list-disc flex-col space-y-2 pl-2">
               {project.features.map((feature: string, idx: number) => (
                 <motion.li
                   key={idx}
@@ -186,8 +186,9 @@ export function ProjectCard({
                   whileInView={{ opacity: 1 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="text-muted-foreground flex items-center text-base font-medium">
-                  <Check className="mr-2 h-4 w-4" /> {feature}
+                  className="text-muted-foreground flex items-start text-base font-medium">
+                  <Check className="mt-[calc(1lh-1.2rem)] mr-2 size-4 shrink-0" />
+                  {feature}
                 </motion.li>
               ))}
             </motion.ul>
@@ -355,7 +356,7 @@ export function ProjectLinks({
           href={project.liveUrl as Route}
           onClick={() => play()}
           target="_blank"
-          className="group hover:shadow-primary relative py-2 font-medium">
+          className="group relative py-2 font-medium">
           Live Demo
         </PrimaryButton>
       )}
@@ -367,7 +368,7 @@ export function ProjectLinks({
           as="a"
           href={project.githubUrl as Route}
           target="_blank"
-          className="group hover:shadow-primary relative py-2 font-normal">
+          className="group relative py-2 font-normal">
           Source Code
         </PrimaryButton>
       )}
