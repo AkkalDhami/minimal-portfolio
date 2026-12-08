@@ -62,7 +62,7 @@ export default async function Page(props: PageProps<"/projects/[slug]">) {
       <div className="mt-5 flex justify-between px-4">
         {previousProject && (
           <PrimaryButton
-            variant="secondary"
+            variant="outline"
             className="group px-4 py-2 font-medium tracking-normal capitalize"
             as="a"
             title={previousProject.title}
@@ -74,7 +74,7 @@ export default async function Page(props: PageProps<"/projects/[slug]">) {
         )}
         {nextProject && (
           <PrimaryButton
-            variant="secondary"
+            variant="outline"
             className="group px-4 py-2 font-medium tracking-normal capitalize"
             as="a"
             title={nextProject.title}
