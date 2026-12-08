@@ -21,7 +21,7 @@ import {
   useContext,
   useMemo
 } from "react";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { GITHUB_URL } from "@/lib/constants";
@@ -381,8 +381,8 @@ export const ContributionGraphCalendar = ({
   return (
     <ScrollArea
       aria-orientation="horizontal"
+      scrollFade
       className={cn("max-w-full overflow-x-auto overflow-y-hidden", className)}>
-      <ScrollBar orientation="horizontal" />
       <div {...props}>
         <svg
           className="block overflow-visible"
@@ -391,7 +391,7 @@ export const ContributionGraphCalendar = ({
           width={width}>
           <title>{title}</title>
           {!hideMonthLabels && (
-            <g className="selection:fill-selection-foreground fill-current">
+            <g className="selection:fill-selection-foreground text-muted-foreground fill-current">
               {monthLabels.map(({ label, weekIndex }) => (
                 <text
                   dominantBaseline="hanging"
@@ -468,7 +468,7 @@ export const ContributionGraphTotalCount = ({
         href={GITHUB_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-muted-primary hover:text-primary text-xs underline underline-offset-2">
+        className="text-muted-primary hover:text-primary underline underline-offset-2">
         GitHub
       </Link>
     </div>

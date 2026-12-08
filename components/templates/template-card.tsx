@@ -32,7 +32,7 @@ export function TemplateCard({ template }: { template: ITemplate }) {
           <div className="space-y-2">
             <Link
               href={(template.liveUrl ?? template.githubUrl) as Route}
-              className="hover:text-primary text-xl font-medium underline-offset-2 transition-colors hover:underline">
+              className="hover:text-primary text-xl font-medium underline-offset-4 transition-colors hover:underline">
               {template.title}
             </Link>
             <p className="text-muted-foreground line-clamp-2 md:line-clamp-3">

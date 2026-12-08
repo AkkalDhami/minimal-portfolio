@@ -10,10 +10,9 @@ export function BackButton() {
       onClick={() => {
         router.back();
       }}
-      className="group bg-muted hover:bg-secondary relative cursor-pointer rounded-lg px-3 py-1.5">
+      className="bg-muted hover:bg-secondary relative cursor-pointer rounded-lg px-3 py-1.5">
       <div className="flex items-center gap-2">
-        <ArrowLeft className="size-4 transition-all group-hover:-translate-x-1" />{" "}
-        Go Back
+        <ArrowLeft className="size-4 transition-all" /> Go Back
       </div>
     </button>
   );

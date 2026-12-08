@@ -74,7 +74,7 @@ export function Navbar() {
                     href={item.href}
                     onClick={() => play()}
                     className={cn(
-                      "hover:text-primary relative cursor-pointer px-3 py-1.5 text-xs font-medium tracking-widest uppercase transition-colors duration-200",
+                      "hover:text-primary relative cursor-pointer px-3 py-1.5 text-sm font-medium",
                       isActive ? "text-primary" : "text-muted-foreground"
                     )}>
                     <span className="relative z-10">{item.label}</span>
