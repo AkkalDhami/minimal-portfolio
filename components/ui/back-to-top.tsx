@@ -47,7 +47,7 @@ export function BackToTop() {
               scrollToTop();
               play();
             }}
-            className="hover:bg-muted rounded-full border bg-transparent backdrop-blur-md"
+            className="backdrop-blur-md"
             aria-label="Back to top">
             <ArrowUp className="size-4" />
           </Button>

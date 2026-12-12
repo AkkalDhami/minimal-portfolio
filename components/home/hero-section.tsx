@@ -96,10 +96,10 @@ export function NewHeroSection() {
             />
           </div>
           <div className="space-y-3">
-            <h1 className="text-primary text-4xl font-semibold tracking-wide uppercase md:text-4xl">
+            <h1 className="text-primary trim-both text-4xl font-semibold tracking-wide uppercase md:text-4xl">
               {NAME}
             </h1>
-            <h3 className="text-muted-primary mb-4 hidden overflow-hidden text-base font-normal sm:block md:text-xl">
+            <h3 className="text-muted-primary mb-5 hidden overflow-hidden text-base font-normal sm:block md:text-xl">
               I build <FlipWords words={HERO_WORDS} />
             </h3>
             <SocialLinks minimal={true} className="sm:gap-4" />

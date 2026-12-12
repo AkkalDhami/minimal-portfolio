@@ -50,7 +50,7 @@ These codes indicate that the client's request was successfully received, unders
 | 204         | NO_CONTENT   | The request was successful but there is no response body.                | Use for successful `DELETE` operations or updates where no data needs to be returned.                                      |
 ```
 
-<HR />
+---
 
 ### 3xx Redirection
 
@@ -64,7 +64,7 @@ These codes indicate that the client must take additional action to complete the
 | 304         | NOT_MODIFIED        | The resource has not changed since the last request.      | Use for caching mechanisms with `ETag` or `Last-Modified` headers to reduce bandwidth usage. |
 ```
 
-<HR />
+---
 
 ### 4xx Client Errors
 
@@ -82,7 +82,7 @@ These codes indicate that the request contains bad syntax or cannot be fulfilled
 | 429         | TOO_MANY_REQUESTS      | Too many requests have been sent in a given time window.            | Use when rate limits are exceeded. Include retry headers when possible.             |
 ```
 
-<HR />
+---
 
 ### 5xx Server Errors
 

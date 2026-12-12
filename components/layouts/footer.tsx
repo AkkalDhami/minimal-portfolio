@@ -65,13 +65,17 @@ export function Footer() {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <Profile />
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-0">
                   <span className="text-base font-medium tracking-tighter">
                     {NAME}
                   </span>
-                  <span className="text-muted-foreground text-xs">
-                    Full Stack Developer
-                  </span>
+                  <Link
+                    href={"https://www.akkal.me"}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    className="text-muted-foreground trim-both hover:text-primary text-sm">
+                    akkal.me
+                  </Link>
                 </div>
               </div>
 
