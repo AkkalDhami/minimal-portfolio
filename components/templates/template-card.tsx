@@ -91,6 +91,7 @@ export function Links({ template }: { template: ITemplate }) {
                 <Link
                   href={template.liveUrl as Route}
                   target="_blank"
+                  aria-label={`View ${template.title}`}
                   onClick={() => play()}
                   className={linkClassName}>
                   <LinkIcon className="size-3.5" />
@@ -112,6 +113,7 @@ export function Links({ template }: { template: ITemplate }) {
                 <Link
                   href={template.githubUrl as Route}
                   target="_blank"
+                  aria-label={`View ${template.title} github repo`}
                   onClick={() => play()}
                   className={linkClassName}>
                   <IconGitHub className="size-3.5" />

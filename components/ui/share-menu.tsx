@@ -7,11 +7,11 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { ShareIcon, LinkIcon, EllipsisIcon } from "lucide-react";
-import { PrimaryButton } from "./primary-button";
 import { toast } from "./toast";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Button } from "./button";
 
 export type ShareMenuProps = {
   /** Title passed to the native share sheet. */
@@ -45,9 +45,9 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <PrimaryButton variant="outline" className="size-8">
+          <Button size={"icon-sm"} variant="outline" className="primary-ring">
             <ShareIcon className="size-4" />
-          </PrimaryButton>
+          </Button>
         }></DropdownMenuTrigger>
 
       <DropdownMenuContent
@@ -60,6 +60,7 @@ export function ShareMenu({ title, url }: ShareMenuProps) {
         </DropdownMenuItem>
 
         <DropdownMenuItem
+          nativeButton={false}
           render={
             <Link
               href={`https://x.com/intent/tweet?url=${urlEncoded}`}

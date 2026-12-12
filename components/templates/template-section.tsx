@@ -5,9 +5,10 @@ import { SubHeading } from "@/components/ui/sub-heading";
 import { Project } from "@/data/projects";
 import { TemplateCard } from "@/components/templates/template-card";
 import { GITHUB_URL } from "@/lib/constants";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { Section } from "@/components/ui/section";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export type ITemplate = Pick<
   Project,
@@ -173,13 +174,15 @@ export function TemplateSection({ home = false }: { home?: boolean }) {
 
       {hasShowMore && (
         <div className="flex items-center justify-center py-3">
-          <PrimaryButton
-            as="a"
-            variant="outline"
+          <Link
             href={"/templates"}
-            className="py-3">
+            className={cn(
+              buttonVariants({
+                variant: "outline"
+              })
+            )}>
             View More
-          </PrimaryButton>
+          </Link>
         </div>
       )}
     </Section>
