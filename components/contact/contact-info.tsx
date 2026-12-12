@@ -7,13 +7,18 @@ import {
   GITHUB_USERNAME,
   LOCATION,
   NAME,
-  PHONE
+  PORTFOLIO_URL
 } from "@/lib/constants";
 import { CopyButton } from "@/components/docs/copy-button";
 import { cn } from "@/lib/utils";
 import { withUTM } from "@/utils/link";
 import { IconGitHub } from "@/components/icons";
-import { IconMail, IconMapPin, IconPhone, IconUser } from "@tabler/icons-react";
+import {
+  IconMail,
+  IconMapPin,
+  IconSitemap,
+  IconUser
+} from "@tabler/icons-react";
 import { Link1 } from "@/components/ui/animated-links";
 
 // akkal dhami
@@ -37,15 +42,15 @@ export const CONTACT_INFO = [
     href: `mailto:${EMAIL}`
   },
   {
-    label: "Phone",
-    value: PHONE,
-    icon: IconPhone,
-    href: `tel:${PHONE}`
-  },
-  {
     label: "Location",
     value: LOCATION,
     icon: IconMapPin
+  },
+  {
+    label: "dsfg",
+    value: new URL(PORTFOLIO_URL).hostname,
+    href: PORTFOLIO_URL,
+    icon: IconSitemap
   }
 ];
 

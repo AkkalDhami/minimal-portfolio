@@ -24,8 +24,6 @@ export const EMAIL = "dhamiakkal21@gmail.com";
 
 export const SECONDARY_EMAIL = "aavashdhami21@gmail.com";
 
-export const PHONE = "+977 9828122071";
-
 export const NAME = "Akkal Dhami";
 
 export const LOCATION = "Kathmandu, Nepal";
