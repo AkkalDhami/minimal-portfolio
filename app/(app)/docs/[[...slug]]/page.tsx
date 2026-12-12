@@ -5,7 +5,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import matter from "gray-matter";
 import { mdxComponents } from "@/components/docs/mdx-components";
 import rehypePrettyCode from "rehype-pretty-code";
-import { DEFAULT_CODE_THEME } from "@/lib/constants";
+import { DEFAULT_CODE_THEME, MODULE_SECTIONS } from "@/lib/constants";
 import { findNeighbour } from "@/lib/source";
 
 import { PLAYBOOK_DATA } from "@/data/playbook";
@@ -18,6 +18,8 @@ import { DocsLayout } from "@/components/layouts/docs-layout";
 import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
 import { NextSteps } from "@/components/docs/next-docs";
 import { Metadata } from "next";
+import { OS_DATA } from "@/data/os";
+import { ModuleSection } from "@/types/app.types";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -35,6 +37,17 @@ export async function generateStaticParams() {
   );
 
   const networkingParams = NETWORKING_DATA.flatMap(module => {
+    const moduleSlug = module.docs
+      .replace("/docs/", "")
+      .split("/")
+      .filter(Boolean);
+
+    const topicSlugs = module.topics.map(topic => [...moduleSlug, topic.slug]);
+
+    return [moduleSlug, ...topicSlugs];
+  });
+
+  const osParams = OS_DATA.flatMap(module => {
     const moduleSlug = module.docs
       .replace("/docs/", "")
       .split("/")
@@ -72,6 +85,7 @@ export async function generateStaticParams() {
     ...playbookParams,
     ...dsaParams,
     ...networkingParams,
+    ...osParams,
     ...sqlParams
   ].map(slug => ({
     slug
@@ -154,16 +168,9 @@ export default async function DocsPage(props: PageProps<"/docs/[[...slug]]">) {
   const lastSlug =
     lastComponentIndex >= 0 ? slug[lastComponentIndex] : undefined;
 
-  const type =
-    slug[0] === "system-design"
-      ? "system-design"
-      : slug[0] === "dsa"
-        ? "dsa"
-        : slug[0] === "networking"
-          ? "networking"
-          : slug[0] === "sql"
-            ? "sql"
-            : "playbook";
+  const type = MODULE_SECTIONS.includes(slug[0] as ModuleSection)
+    ? (slug[0] as ModuleSection)
+    : "playbook";
 
   const { next, prev } = lastSlug
     ? findNeighbour(type, lastSlug as string)

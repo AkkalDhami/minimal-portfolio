@@ -93,7 +93,7 @@
   --color-card-hover: color-mix(in oklab, var(--accent) 50%, transparent);
   --color-drizzle: #89bb14;
   --color-motion: #dfd508;
-  --background: #f4f4f0;
+  --background: #fbfaf9;
   --foreground: #080707;
   --card: #ffffff;
   --card-foreground: #000000;
@@ -165,8 +165,8 @@
   --color-card-hover: #ffffff0f;
   --color-drizzle: #c5f74f;
   --color-motion: #fff312;
-  --background: #000000;
-  /* --background: var(--color-neutral-950); */
+  /* --background: #000000; */
+  --background: #0c0a09;
   --foreground: #ffffff;
   --card: #090909;
   --card-foreground: #ffffff;
