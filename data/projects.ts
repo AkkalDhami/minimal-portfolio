@@ -96,46 +96,118 @@ export const PROJECTS: Project[] = [
     ]
   },
   {
-    slug: "discord-clone",
-    title: "Discord Clone",
-    status: "ongoing",
+    slug: "nepui",
+    title: "nepui",
     description:
-      "A real-time Discord-inspired chat application with servers, channels, and instant messaging powered by Socket.io and a scalable backend architecture.",
-
+      "nepui is a CSS-first design system and component library written in plain CSS. Every component ships in two flavours: a React version built on Base UI and a framework-free HTML version, so it works with or without Tailwind. It's accessible by default, needs no build step, and comes with its own CLI for adding components to a project.",
     technologies: [
       { name: "Nextjs" },
-      { name: "MongoDB" },
-      { name: "Redis" },
+      { name: "React" },
       { name: "TypeScript" },
-      { name: "Socket.io" },
-      { name: "Tailwind CSS" },
-      { name: "Shadcn" }
+      { name: "CSS" },
+      { name: "HTML" },
+      { name: "npm" },
+      { name: "Base UI" },
+      { name: "Fumadocs" }
     ],
-
-    thumbnail: "/assets/projects/discord6.png",
-
+    thumbnail: "/assets/projects/np.png",
     images: [
-      "/assets/projects/discord6.png",
-      "/assets/projects/discord1.png",
-      "/assets/projects/discord2.png",
-      "/assets/projects/discord3.png",
-      "/assets/projects/discord4.png",
-      "/assets/projects/discord5.png"
+      "/assets/projects/np.png",
+      "/assets/projects/np2.png",
+      "/assets/projects/np3.png",
+      "/assets/projects/np4.png",
+      "/assets/projects/np5.png",
+      "/assets/projects/np6.png",
+      "/assets/projects/np7.png"
     ],
-
-    liveUrl: "https://discordbyakkal.vercel.app",
-    githubUrl: `${GITHUB_URL}/discord-clone`,
-
+    liveUrl: "https://nepui.vercel.app",
+    githubUrl: `${GITHUB_URL}/nepui`,
     features: [
-      "Real-time Messaging with Socket.io",
-      "Server & Channel System",
-      "Typing Indicators",
-      "Online/Offline Presence",
-      "Unread Message Tracking",
-      "Optimistic UI Updates",
-      "Scalable Backend Architecture",
-      "Responsive Discord-like UI",
-      "Authentication & User Sessions"
+      "Designed a CSS-first design system where each component is a plain class in HTML or a React component, with no Tailwind inside and nothing to compile.",
+      "Built and published a custom CLI to npm (`nepui`) so developers can set up the library and add components to their projects from the terminal.",
+      "Built dual-flavour components: React versions on top of Base UI primitives and framework-agnostic HTML versions that share the same styles.",
+      "Developed a wide component set, including buttons, button groups, badges, alerts, dialogs, sheets, drawers, popovers, context menus, and dropdown menus.",
+      "Implemented form and input components such as password-strength validation, sliders, rating, quantity and select fields, and drag-and-drop file uploads with progress, success, and error states.",
+      "Created feedback and display components, including toasts (success, info, warning, error, action, and promise), timelines, chat conversations, attachments, and pricing cards.",
+      "Made components accessible and keyboard-friendly, with light and dark theme support and a searchable docs site (Ctrl+K) with live previews."
+    ]
+  },
+  {
+    slug: "shadcn-ui-starter",
+    title: "shadcn/ui starter",
+    description:
+      "A production-ready shadcn/ui and fumadocs starter for building documentation sites and shadcn-compatible component registries. It combines polished docs, accessible components, and a registry that works with the shadcn CLI in one focused template.",
+    technologies: [
+      { name: "Nextjs" },
+      { name: "React" },
+      { name: "TypeScript" },
+      { name: "Tailwind CSS" },
+      { name: "Shadcn/ui" },
+      { name: "Fumadocs" },
+      { name: "Base UI" }
+    ],
+    thumbnail: "/assets/projects/ss.png",
+    images: [
+      "/assets/projects/ss.png",
+      "/assets/projects/ss2.png",
+      "/assets/projects/ss3.png",
+      "/assets/projects/ss4.png",
+      "/assets/projects/ss5.png",
+      "/assets/projects/ss6.png"
+    ],
+    liveUrl: "https://shadcnui-starter.vercel.app",
+    githubUrl: `${GITHUB_URL}/shadcn-ui-starter`,
+    features: [
+      "Built a production-ready documentation site with fumadocs, including sidebar navigation, table of contents, and a searchable docs experience (Ctrl+K).",
+      "Created a shadcn-compatible component registry so components can be installed directly with the shadcn CLI.",
+      "Developed accessible, reusable UI components with live documentation pages and usage examples.",
+      "Added installation guides and a 'Copy Page' feature to make the docs easy to reuse in AI tools and workflows.",
+      "Optimized SEO with structured metadata, Open Graph and Twitter images, and canonical URLs.",
+      "Designed a clean, responsive layout using Tailwind CSS and shadcn/ui primitives."
     ]
   }
+
+  // {
+  //   slug: "discord-clone",
+  //   title: "Discord Clone",
+  //   status: "ongoing",
+  //   description:
+  //     "A real-time Discord-inspired chat application with servers, channels, and instant messaging powered by Socket.io and a scalable backend architecture.",
+
+  //   technologies: [
+  //     { name: "Nextjs" },
+  //     { name: "MongoDB" },
+  //     { name: "Redis" },
+  //     { name: "TypeScript" },
+  //     { name: "Socket.io" },
+  //     { name: "Tailwind CSS" },
+  //     { name: "Shadcn" }
+  //   ],
+
+  //   thumbnail: "/assets/projects/discord6.png",
+
+  //   images: [
+  //     "/assets/projects/discord6.png",
+  //     "/assets/projects/discord1.png",
+  //     "/assets/projects/discord2.png",
+  //     "/assets/projects/discord3.png",
+  //     "/assets/projects/discord4.png",
+  //     "/assets/projects/discord5.png"
+  //   ],
+
+  //   liveUrl: "https://discordbyakkal.vercel.app",
+  //   githubUrl: `${GITHUB_URL}/discord-clone`,
+
+  //   features: [
+  //     "Real-time Messaging with Socket.io",
+  //     "Server & Channel System",
+  //     "Typing Indicators",
+  //     "Online/Offline Presence",
+  //     "Unread Message Tracking",
+  //     "Optimistic UI Updates",
+  //     "Scalable Backend Architecture",
+  //     "Responsive Discord-like UI",
+  //     "Authentication & User Sessions"
+  //   ]
+  // }
 ];

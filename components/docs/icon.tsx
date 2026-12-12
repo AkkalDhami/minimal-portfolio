@@ -266,6 +266,45 @@ export const LanguageIcons = {
     </svg>
   ),
 
+  base: (props: IconProps) => (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      fill="currentColor"
+      viewBox="0 0 24 24">
+      <path d="M13.082 6.562a.52.52 0 0 0-.546.529V24a8.727 8.727 0 0 0 .546-17.438M11.446 9.6V24c-4.82 0-8.728-4.298-8.728-9.6V0c4.82 0 8.728 4.298 8.728 9.6" />
+    </svg>
+  ),
+
+  fumadocs: (props: IconProps) => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" {...props}>
+      <defs>
+        <linearGradient
+          id="fumadocs-svg-gradient"
+          x1="436.005"
+          x2="75.992"
+          y1="436.005"
+          y2="75.992"
+          gradientUnits="userSpaceOnUse">
+          <stop offset=".229" stopColor="#fff" />
+          <stop offset=".55" stopColor="#525252" />
+          <stop offset=".591" stopColor="#434343" />
+          <stop offset=".683" stopColor="#262626" />
+          <stop offset=".774" stopColor="#111" />
+          <stop offset=".864" stopColor="#040404" />
+          <stop offset=".95" stopColor="#000" />
+        </linearGradient>
+      </defs>
+
+      <circle cx="256" cy="256" r="254.6" fill="url(#fumadocs-svg-gradient)" />
+
+      <path
+        d="M256 512C114.8 512 0 397.2 0 256S114.8 0 256 0s256 114.8 256 256-114.8 256-256 256m0-509.1C116.4 2.9 2.9 116.4 2.9 256S116.4 509.1 256 509.1 509.1 395.6 509.1 256 395.6 2.9 256 2.9"
+        fill="#fafafa"
+      />
+    </svg>
+  ),
+
   mdx: (props: IconProps) => (
     <svg
       {...props}
@@ -1498,10 +1537,16 @@ export function getIconForLanguageExtension({
   if (name?.includes("neon")) {
     return <LanguageIcons.neon className={cn("size-4", className)} />;
   }
+  if (name?.includes("base")) {
+    return <LanguageIcons.base className={cn("size-4", className)} />;
+  }
+  if (name?.includes("fumadocs")) {
+    return <LanguageIcons.fumadocs className={cn("size-4", className)} />;
+  }
   if (name?.includes("nextauth")) {
     return <LanguageIcons.nextauth className={cn("size-4", className)} />;
   }
-  if (name?.includes("nodejs")) {
+  if (name?.includes("nodejs") || name?.includes("node.js")) {
     return <LanguageIcons.nodejs className={cn("size-4", className)} />;
   }
   if (name?.includes("nextjs")) {

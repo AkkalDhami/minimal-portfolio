@@ -6,8 +6,7 @@ import {
   GITHUB_URL,
   GITHUB_USERNAME,
   LOCATION,
-  NAME,
-  PORTFOLIO_URL
+  NAME
 } from "@/lib/constants";
 import { CopyButton } from "@/components/docs/copy-button";
 import { cn } from "@/lib/utils";
@@ -16,12 +15,12 @@ import { IconGitHub } from "@/components/icons";
 import {
   IconMail,
   IconMapPin,
-  IconSitemap,
+  IconWorldWww,
   IconUser
 } from "@tabler/icons-react";
 import { Link1 } from "@/components/ui/animated-links";
 
-// akkal dhami
+export const PORTFOLIO_URL = "https://akkal.me";
 
 export const CONTACT_INFO = [
   {
@@ -47,10 +46,10 @@ export const CONTACT_INFO = [
     icon: IconMapPin
   },
   {
-    label: "dsfg",
+    label: "Website",
     value: new URL(PORTFOLIO_URL).hostname,
     href: PORTFOLIO_URL,
-    icon: IconSitemap
+    icon: IconWorldWww
   }
 ];
 
@@ -67,8 +66,8 @@ export function ContactInfo() {
               <div className="relative">
                 <item.icon className="primary-ring rounded-primary text-muted-primary border-edge from-background to-muted size-9 border bg-linear-to-b p-1.5" />
               </div>
-              <div className="text-accent-foreground flex flex-col space-y-1">
-                <span className="text-muted-foreground text-xs font-normal tracking-widest uppercase">
+              <div className="text-accent-foreground flex flex-col space-y-0">
+                <span className="text-muted-foreground text-xs font-normal">
                   {item.label}
                 </span>
                 {item.href ? (
