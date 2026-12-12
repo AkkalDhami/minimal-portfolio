@@ -8,10 +8,11 @@ import { PLAYBOOK_DATA } from "@/data/playbook";
 import { PlaybookCard } from "./playbook-card";
 import { IPlaybook } from "@/types/app.types";
 import { cn } from "@/lib/utils";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { IconSearch, IconX } from "@tabler/icons-react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export function PlaybookSection({ home = false }: { home?: boolean }) {
   const [search, setSearch] = useState("");
@@ -81,13 +82,15 @@ export function PlaybookSection({ home = false }: { home?: boolean }) {
 
       {home && (
         <div className="animate-fade-in-blur mt-2 flex items-center justify-center pb-2">
-          <PrimaryButton
-            as="a"
-            variant="outline"
+          <Link
             href="/playbook"
-            className="py-3">
+            className={cn(
+              buttonVariants({
+                variant: "outline"
+              })
+            )}>
             View More
-          </PrimaryButton>
+          </Link>
         </div>
       )}
     </Section>

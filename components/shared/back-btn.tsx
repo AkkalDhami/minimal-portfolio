@@ -2,18 +2,17 @@
 
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export function BackButton() {
   const router = useRouter();
   return (
-    <button
+    <Button
       onClick={() => {
         router.back();
       }}
-      className="bg-muted hover:bg-secondary relative cursor-pointer rounded-lg px-3 py-1.5">
-      <div className="flex items-center gap-2">
-        <ArrowLeft className="size-4 transition-all" /> Go Back
-      </div>
-    </button>
+      variant={"secondary"}>
+      <ArrowLeft className="size-4 transition-all" /> Go Back
+    </Button>
   );
 }

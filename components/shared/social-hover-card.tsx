@@ -11,7 +11,6 @@ import {
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { IconBrandX } from "@tabler/icons-react";
-import { PrimaryButton } from "@/components/ui/primary-button";
 
 import { Route } from "next";
 import { uChatScrollButtonSound } from "@/sounds/chat-scroll";
@@ -29,6 +28,7 @@ import {
   X_USERNAME
 } from "@/lib/constants";
 import Link from "next/link";
+import { Button, buttonVariants } from "../ui/button";
 
 type SocialId = "x" | "github" | "linkedin" | "discord" | "dailydev";
 
@@ -100,15 +100,21 @@ function SocialCard({
 
   return (
     <div className="relative z-50" onMouseEnter={onOpen} onMouseLeave={onClose}>
-      <PrimaryButton
+      <Link
         as="a"
-        variant="outline"
         href={social.href as Route}
         onClick={() => chatScrollPlay()}
         target="_blank"
-        className="group from-background to-muted primary-ring relative bg-linear-to-b px-1.5 py-1.5">
+        aria-label={social.name}
+        className={cn(
+          buttonVariants({
+            variant: "outline",
+            size: "icon"
+          }),
+          "group from-background to-muted primary-ring relative bg-linear-to-b"
+        )}>
         <Icon className="text-muted-primary group-hover:text-primary size-6" />
-      </PrimaryButton>
+      </Link>
 
       <AnimatePresence>
         {open && (
@@ -145,11 +151,12 @@ function SocialCard({
               <div className="relative overflow-hidden rounded-xl border bg-neutral-200 p-3 backdrop-blur-xl dark:bg-neutral-900">
                 <div className="relative">
                   <div className="flex items-center gap-3">
-                    <PrimaryButton
+                    <Button
                       variant="outline"
-                      className="from-background to-muted primary-ring relative bg-linear-to-b px-1.5 py-1.5">
-                      <Icon className="text-muted-primary size-6" />
-                    </PrimaryButton>
+                      size="icon"
+                      className="from-background to-muted primary-ring relative bg-linear-to-b">
+                      <Icon className="text-muted-primary size-5" />
+                    </Button>
 
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-medium">

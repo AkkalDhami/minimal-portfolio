@@ -6,7 +6,6 @@ import type { Project } from "@/data/projects";
 import { TechBadge } from "@/components/projects/tech-badge";
 import { DetailSwapCard } from "@/components/projects/card";
 import type { Route } from "next";
-import { PrimaryButton } from "@/components/ui/primary-button";
 
 import { motion } from "motion/react";
 
@@ -25,6 +24,7 @@ import { useSound } from "@/hooks/use-sound";
 import { cardSlide5Sound } from "@/sounds/card-slide-5";
 import { getIconForLanguageExtension } from "@/components/docs/icon";
 import { IconGitHub } from "@/components/icons";
+import { buttonVariants } from "@/components/ui/button";
 
 export function ProjectCard({
   project,
@@ -39,6 +39,7 @@ export function ProjectCard({
         <motion.div className="flex flex-col gap-6">
           <Link
             href={`/projects/${project.slug}`}
+            aria-label={project.title}
             className="relative block aspect-video h-60 w-full shrink-0 overflow-hidden">
             <Image
               src={project.thumbnail}
@@ -170,7 +171,7 @@ export function ProjectCard({
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="text-muted-primary text-base font-semibold">
+              className="text-muted-primary text-base font-medium">
               Key Features:
             </motion.h4>
             <motion.ul
@@ -205,7 +206,7 @@ export function ProjectCard({
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="text-muted-primary text-base font-semibold">
+              className="text-muted-primary text-base font-medium">
               Technologies:
             </motion.h4>
             <motion.div
@@ -244,7 +245,7 @@ export function ProjectCard({
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="text-muted-primary text-base font-semibold">
+              className="text-muted-primary text-base font-medium">
               Links:
             </motion.h4>
             <motion.div
@@ -288,6 +289,7 @@ export function ProjectLinks({
                     href={project.liveUrl as Route}
                     onClick={() => play()}
                     target="_blank"
+                    aria-label={`View ${project.title}`}
                     className={cn("primary-ring", linkClassName)}>
                     <LinkIcon className="size-3.5" />
                   </Link>
@@ -309,6 +311,7 @@ export function ProjectLinks({
                     href={project.githubUrl as Route}
                     target="_blank"
                     onClick={() => play()}
+                    aria-label={`View ${project.title} github repo`}
                     className={linkClassName}>
                     <IconGitHub className="size-3.5" />
                     <div className="corner-squircle rounded-primary supports-corner-shape:rounded-primary ring-muted pointer-events-none absolute inset-0 ring-1 ring-inset dark:ring-white/15"></div>
@@ -328,6 +331,7 @@ export function ProjectLinks({
               render={
                 <Link
                   href={`/projects/${project.slug}`}
+                  aria-label={`View ${project.title} details`}
                   onClick={() => play()}
                   className={linkClassName}>
                   <ArrowUpRight className="size-3.5" />
@@ -351,26 +355,33 @@ export function ProjectLinks({
       transition={{ duration: 0.3, ease: "easeOut" }}
       className="group flex flex-wrap gap-6">
       {project.liveUrl && (
-        <PrimaryButton
-          as="a"
+        <Link
           href={project.liveUrl as Route}
           onClick={() => play()}
           target="_blank"
-          className="group relative py-2 font-medium">
+          aria-label={`View ${project.title}`}
+          className={cn(
+            buttonVariants({
+              variant: "default"
+            })
+          )}>
           Live Demo
-        </PrimaryButton>
+        </Link>
       )}
 
       {project.githubUrl && (
-        <PrimaryButton
-          variant="outline"
-          onClick={() => play()}
-          as="a"
+        <Link
           href={project.githubUrl as Route}
           target="_blank"
-          className="group relative py-2 font-normal">
+          onClick={() => play()}
+          aria-label={`View ${project.title} github repo`}
+          className={cn(
+            buttonVariants({
+              variant: "outline"
+            })
+          )}>
           Source Code
-        </PrimaryButton>
+        </Link>
       )}
     </motion.div>
   );

@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import React from "react";
 
 export function Container({
@@ -10,7 +11,10 @@ export function Container({
 }) {
   return (
     <div
-      className={`animate-fade-in-blur container mx-auto max-w-3xl ${className}`}
+      className={cn(
+        `animate-fade-in-blur container mx-auto max-w-3xl`,
+        className
+      )}
       {...props}>
       {children}
     </div>

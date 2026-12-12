@@ -5,12 +5,13 @@ import { Heading } from "@/components/ui/heading";
 import { SubHeading } from "@/components/ui/sub-heading";
 import { IModule } from "@/types/app.types";
 import { cn } from "@/lib/utils";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
 import { NetworkingModule } from "@/components/networking/networking-module";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export function SystemDesignSection({ home = false }: { home?: boolean }) {
   const [search, setSearch] = useState("");
@@ -103,13 +104,15 @@ export function SystemDesignSection({ home = false }: { home?: boolean }) {
 
       {home && limit > 10 && (
         <div className="animate-fade-in-blur mt-2 flex items-center justify-center pb-2">
-          <PrimaryButton
-            as="a"
-            variant="outline"
-            href="/system-design"
-            className="py-3">
+          <Link
+            href={"/system-design"}
+            className={cn(
+              buttonVariants({
+                variant: "outline"
+              })
+            )}>
             View More
-          </PrimaryButton>
+          </Link>
         </div>
       )}
     </Section>
