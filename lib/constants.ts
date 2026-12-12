@@ -37,5 +37,6 @@ export const MODULE_SECTIONS = [
   "dsa",
   "playbook",
   "sql",
+  "os",
   "system-design"
 ] as const;
