@@ -3,7 +3,6 @@
 import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import {
   Tooltip,
   TooltipContent,
@@ -16,6 +15,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Spin } from "@/components/ui/spin";
 import { useSyncExternalStore } from "react";
 import { MoonIcon, SunIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const subscribe = () => () => {};
 const getSnapshot = () => true;
@@ -42,11 +42,13 @@ export function ThemeToggle({ className }: { className?: string }) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <PrimaryButton
+          <Button
             onClick={toggleTheme}
-            variant="outline"
+            variant="ghost"
+            size={"icon"}
+            nativeButton={false}
             className={cn(
-              "relative rounded-lg border-0 px-2 py-2 ring-0 hover:bg-transparent",
+              "relative hover:bg-transparent dark:hover:bg-transparent",
               className
             )}
             aria-label="Toggle theme">
@@ -58,18 +60,18 @@ export function ThemeToggle({ className }: { className?: string }) {
                   <SunIcon
                     size={20}
                     strokeWidth="2px"
-                    className="text-foreground"
+                    className="text-foreground size-4"
                   />
                 ) : (
                   <MoonIcon
                     size={20}
                     strokeWidth="2px"
-                    className="text-foreground"
+                    className="text-foreground size-4"
                   />
                 )}
               </div>
             </AnimatePresence>
-          </PrimaryButton>
+          </Button>
         }></TooltipTrigger>
       <TooltipContent side="bottom">
         <p>Toggle Mode</p>

@@ -11,7 +11,6 @@ import { usePathname } from "next/navigation";
 
 import type { Route } from "next";
 import { isActiveLink } from "@/utils/link";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { GITHUB_URL, NAME } from "@/lib/constants";
 import { ThemeToggle } from "@/components/layouts/theme-toggle";
 import { cardSlide5Sound } from "@/sounds/card-slide-5";
@@ -19,6 +18,7 @@ import { useSound } from "@/hooks/use-sound";
 import { uChatScrollButtonSound } from "@/sounds/chat-scroll";
 import { IconGitHub } from "@/components/icons";
 import { CustomizationTrigger } from "@/components/customization/customization-trigger";
+import { Button } from "@/components/ui/button";
 
 // Load the search UI off the critical path
 const SearchCommand = dynamic(() =>
@@ -63,7 +63,7 @@ export function Navbar() {
           )}>
           <Profile />
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <div className="hidden items-center gap-1 p-1 md:flex">
               {menuItems.map(item => {
                 const isActive = isActiveLink(pathname, item.href);
@@ -85,15 +85,20 @@ export function Navbar() {
 
             <SearchCommand />
 
-            <PrimaryButton
-              variant="outline"
-              as="a"
-              href={`${GITHUB_URL}/minimal-portfolio` as Route}
-              target="_blank"
+            <Button
+              variant="ghost"
+              nativeButton={false}
+              size={"icon"}
               onClick={() => play()}
-              className="relative hidden rounded-lg border-0 px-2 py-2 ring-0 sm:block">
-              <IconGitHub className="size-5" />
-            </PrimaryButton>
+              render={
+                <Link
+                  target="_blank"
+                  aria-label="GitHub Repository"
+                  href={`${GITHUB_URL}/minimal-portfolio` as Route}>
+                  <IconGitHub className="size-4" />
+                </Link>
+              }
+              className="ml-1 hidden hover:bg-transparent sm:flex dark:hover:bg-transparent"></Button>
 
             <ThemeToggle />
 

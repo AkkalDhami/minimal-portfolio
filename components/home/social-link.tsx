@@ -79,7 +79,7 @@ export function SocialLinks({
       //       <Tooltip>
       //         <TooltipTrigger
       //           render={
-      //             <PrimaryButton
+      //             <Button
       //               as="a"
       //               variant="outline"
       //               href={link.href as Route}
@@ -87,7 +87,7 @@ export function SocialLinks({
       //               target="_blank"
       //               className="group from-background to-muted primary-ring relative bg-linear-to-b px-1.5 py-1.5">
       //               <link.icon className="text-muted-primary group-hover:text-primary size-6" />
-      //             </PrimaryButton>
+      //             </Button>
       //           }></TooltipTrigger>
       //         <TooltipContent>
       //           <p>{link.name}</p>
@@ -108,6 +108,7 @@ export function SocialLinks({
           onClick={() => chatScrollPlay()}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={social.name}
           className="hover:bg-card-hover primary-ring group primary-border rounded-primary relative flex w-full items-center gap-3 border-[1.5px] p-1.75 text-center">
           <div className="rounded-primary from-background to-muted primary-ring relative bg-linear-to-b p-1.5">
             <social.icon className="text-muted-foreground group-hover:text-primary size-5 sm:size-6" />

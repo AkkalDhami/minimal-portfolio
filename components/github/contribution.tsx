@@ -89,7 +89,9 @@ export function GitHubContributionGraph({
             onValueChange={val => {
               if (val) setYear(val);
             }}>
-            <SelectTrigger className="rounded-primary h-6 w-30 text-xs">
+            <SelectTrigger
+              aria-label="Select Year"
+              className="rounded-primary h-6 w-30 text-xs">
               <SelectValue placeholder="Select Year" />
             </SelectTrigger>
             <SelectContent className={"rounded-primary w-auto"}>

@@ -60,23 +60,6 @@ export function HeroSection() {
                 })}
               </div>
             </div>
-            {/* <div className="flex flex-wrap items-center gap-5 lg:justify-start">
-              <PrimaryButton
-                as="a"
-                href="/projects"
-                className="rounded-primary primary-ring w-full px-4 py-3.5 sm:w-auto">
-                View My Work
-              </PrimaryButton>
-              <PrimaryButton
-                variant="outline"
-                as="a"
-                target="_blank"
-                rel="noopener noreferrer"
-                href={"/resume.pdf" as Route}
-                className="rounded-primary from-background to-muted primary-ring w-full bg-linear-to-br px-4 py-3.5 sm:w-auto">
-                View My Resume
-              </PrimaryButton>
-            </div> */}
           </div>
           <div className="mt-1">
             <SocialLinks minimal={false} className="sm:gap-6" />

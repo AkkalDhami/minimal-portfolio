@@ -2,7 +2,6 @@
 
 import { sliceContent } from "@/utils/slice-content";
 import { Route } from "next";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { cn } from "@/lib/utils";
 import { IPlaybook } from "@/types/app.types";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
@@ -10,6 +9,8 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSound } from "@/hooks/use-sound";
 import { cardSlide5Sound } from "@/sounds/card-slide-5";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export const NextSteps = ({
   next,
@@ -69,14 +70,15 @@ export const NextSteps = ({
   return (
     <div className={cn("flex items-center justify-between gap-4", className)}>
       {prev && (
-        <PrimaryButton
+        <Button
           variant="outline"
+          size={min ? "icon-sm" : "default"}
           className={cn(
-            "group font-medium tracking-normal capitalize",
-            min ? "px-2 py-2" : "px-4 py-2"
+            "group primary-ring font-medium tracking-normal capitalize"
           )}
-          as="a"
-          href={prev.docs as Route}
+          title={prev.title}
+          nativeButton={false}
+          render={<Link href={prev.docs as Route} />}
           onClick={() => play()}>
           <div className="flex items-center gap-1">
             <IconArrowLeft className="size-4" />
@@ -86,19 +88,19 @@ export const NextSteps = ({
               </span>
             )}
           </div>
-        </PrimaryButton>
+        </Button>
       )}
       {next && (
         <div className="flex items-center justify-end">
-          <PrimaryButton
+          <Button
             variant="outline"
+            size={min ? "icon-sm" : "default"}
             className={cn(
-              "group font-medium tracking-normal capitalize",
-              min ? "px-2 py-2" : "px-4 py-2"
+              "group primary-ring font-medium tracking-normal capitalize"
             )}
-            as="a"
             title={next.title}
-            href={next.docs as Route}
+            nativeButton={false}
+            render={<Link href={next.docs as Route} />}
             onClick={() => play()}>
             <div className="flex items-center gap-1">
               {!min && (
@@ -108,7 +110,7 @@ export const NextSteps = ({
               )}
               <IconArrowRight className="size-4" />
             </div>
-          </PrimaryButton>
+          </Button>
         </div>
       )}
     </div>

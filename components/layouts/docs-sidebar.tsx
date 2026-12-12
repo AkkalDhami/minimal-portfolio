@@ -17,6 +17,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { uChatScrollButtonSound } from "@/sounds/chat-scroll";
 import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
+import { OS_DATA } from "@/data/os";
 
 const title = {
   dsa: "DSA",
@@ -38,6 +39,7 @@ export function DocsSidebar({ className }: { className?: string }) {
   const isNetworking = pathname.includes("/docs/networking");
   const isSql = pathname.includes("/docs/sql");
   const isSystemDesign = pathname.includes("/docs/system-design");
+  const isOs = pathname.includes("/docs/os");
 
   const items = getDocsItems(
     isDsa
@@ -48,14 +50,18 @@ export function DocsSidebar({ className }: { className?: string }) {
           ? "networking"
           : isSystemDesign
             ? "system-design"
-            : "sql"
+            : isOs
+              ? "os"
+              : "sql"
   );
 
   const slug = isNetworking
     ? pathname.split("/docs/networking/")[1]
     : isSystemDesign
       ? pathname.split("/docs/system-design/")[1]
-      : pathname.split("/docs/sql/")[1];
+      : isOs
+        ? pathname.split("/docs/os/")[1]
+        : pathname.split("/docs/sql/")[1];
 
   const moduleSlug = slug?.split("/")[0];
 
@@ -64,7 +70,9 @@ export function DocsSidebar({ className }: { className?: string }) {
       ? NETWORKING_DATA
       : isSystemDesign
         ? SYSTEM_DESIGN_DATA
-        : SQL_DATA || []
+        : isOs
+          ? OS_DATA
+          : SQL_DATA || []
   ).map(m => ({
     title: m.title,
     href: `${m.docs}`,
