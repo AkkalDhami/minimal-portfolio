@@ -12,6 +12,8 @@ import {
 import { IconVolume, IconVolumeOff } from "@tabler/icons-react";
 import { usePreferencesStore } from "@/hooks/use-preferences";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
+import { click002Sound } from "@/sounds/click-002";
+import { useSound } from "@/hooks/use-sound";
 
 export const FONT_PREVIEW_STYLE: Record<PortfolioFont, React.CSSProperties> = {
   schibsted: { fontFamily: "var(--font-schibsted, sans-serif)" },
@@ -50,6 +52,7 @@ export function SettingsPanel({
   triggerRef,
   className
 }: SettingsPanelProps) {
+  const [play] = useSound(click002Sound);
   const panelRef = useRef<HTMLDivElement>(null);
   const font = useAppearanceStore(s => s.font);
   const accentId = useAppearanceStore(s => s.accentId);
@@ -161,17 +164,12 @@ export function SettingsPanel({
                   aria-label={`${color.label} accent`}
                   aria-pressed={isActive}
                   className={cn(
-                    "h-5 w-5 rounded-full transition-all duration-150",
-                    "border-muted border-2 hover:scale-110",
+                    "border-muted h-5 w-5 rounded-full border-2 transition-transform duration-150",
+                    "focus-visible:outline-ring hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-4",
                     isActive &&
-                      "ring-offset-background border-white ring-2 ring-offset-1"
+                      "border-primary ring-primary ring-offset-background ring-2 ring-offset-2"
                   )}
-                  style={{
-                    backgroundColor: color.value,
-                    ...(isActive && {
-                      outline: `2px solid ${color.value}`
-                    })
-                  }}
+                  style={{ backgroundColor: color.value }}
                 />
               );
             })}
@@ -189,7 +187,10 @@ export function SettingsPanel({
           <button
             className="bg-muted/40 text-muted-foreground hover:text-foreground flex w-full items-center justify-between gap-2 rounded-lg px-3 py-1.5"
             type="button"
-            onClick={toggleSound}>
+            onClick={() => {
+              toggleSound();
+              play();
+            }}>
             <div className="flex items-center justify-center gap-1">
               {soundEnabled ? (
                 <IconVolume className="size-5" />
