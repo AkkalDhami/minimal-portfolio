@@ -38,6 +38,12 @@ export function ProjectsSection({
           </div>
         ))}
       </div>
+
+      {/* <ProjectsSection2 projects={PROJECTS.slice(0, 2)} />
+      <ProjectsSection2 projects={PROJECTS.slice(0, 2)} variant="editorial" />
+      <ProjectsSection2 projects={PROJECTS.slice(0, 2)} variant="gallery" />
+      <ProjectsSection2 projects={PROJECTS.slice(0, 2)} variant="index" />
+      <ProjectsSection2 projects={PROJECTS.slice(0, 2)} variant="overlay" /> */}
     </Section>
   );
 }
