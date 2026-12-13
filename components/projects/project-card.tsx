@@ -44,7 +44,8 @@ export function ProjectCard({
             <Image
               src={project.thumbnail}
               alt={project.title}
-              fill
+              width={300}
+              height={300}
               className="rounded-primary w-full object-cover grayscale-100 transition-all duration-300 group-hover:grayscale-0"
             />
             {project.status === "ongoing" && (

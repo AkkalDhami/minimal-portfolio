@@ -44,6 +44,7 @@
     "react-dom": "19.2.3",
     "react-fast-marquee": "^1.6.5",
     "rehype-pretty-code": "^0.14.1",
+    "remark-gfm": "^4.0.1",
     "resend": "^6.9.1",
     "shadcn": "^4.23.0",
     "shiki": "^3.22.0",
