@@ -17,19 +17,19 @@ For an API to be considered RESTful, it typically conforms to the following cons
 
 The client (frontend) and server (backend) act independently. The client should know how to fetch data, and the server should know how to serve it. This separation allows for portability and scalability.
 
-<HR />
+---
 
 ### 2. Statelessness
 
 The server does not store any state about the client session on the server side. Each request from the client to server must contain all of the information necessary to understand the request, and cannot take advantage of any stored context on the server.
 
-<HR />
+---
 
 ### 3. Cacheable
 
 Clients can cache responses. Responses must define themselves as cacheable or not to prevent clients from reusing stale or inappropriate data in response to further requests.
 
-<HR />
+---
 
 ### 4. Resource-Based URLs (Nouns, Not Verbs)
 
@@ -40,7 +40,7 @@ URLs should represent resources, not actions. Use nouns instead of verbs.
 
 <Note text="REST APIs use nouns in URLs and actions are defined by HTTP methods." />
 
-<HR />
+---
 
 ### 5. Proper Use of HTTP Methods
 
@@ -63,7 +63,7 @@ Always use HTTP methods semantically to improve clarity and consistency. Each HT
 
 <Note text="Status codes help clients understand the result without parsing the response body." />
 
-<HR />
+---
 
 ### 6. Consistent Response Structure
 
@@ -80,7 +80,7 @@ Responses should follow a consistent format. Consistency makes APIs easier to co
 }
 ```
 
-<HR />
+---
 
 ### 7. Versioning
 
@@ -91,13 +91,13 @@ Always version your API to handle breaking changes gracefully.
 /api/v2/users
 ```
 
-<HR />
+---
 
 ### 8. Code on Demand (Optional)
 
 Servers can temporarily extend or customize the functionality of a client by the transfer of executable code (e.g., scripts).
 
-<HR />
+---
 
 ### 9. Filtering, Sorting, and Pagination (Optional)
 
@@ -153,7 +153,7 @@ app.get("/api/users/:id", (req, res) => {
 });
 ```
 
-<HR />
+---
 
 ### POST
 
@@ -175,7 +175,7 @@ app.post("/api/users", (req, res) => {
 });
 ```
 
-<HR />
+---
 
 ### PUT
 
@@ -194,7 +194,7 @@ app.put("/api/users/:id", (req, res) => {
 });
 ```
 
-<HR />
+---
 
 ### PATCH
 
@@ -212,7 +212,7 @@ app.patch("/api/users/:id", (req, res) => {
 });
 ```
 
-<HR />
+---
 
 ### DELETE
 
@@ -292,7 +292,7 @@ Securing a REST API is critical for production environments. Below are practical
 
 Always serve your API over HTTPS. SSL/TLS encrypts data in transit, preventing man-in-the-middle attacks.
 
-<HR />
+---
 
 ### 2. Set Security Headers
 
@@ -308,7 +308,7 @@ import helmet from "helmet";
 app.use(helmet());
 ```
 
-<HR />
+---
 
 ### 3. Rate Limiting
 
@@ -331,7 +331,7 @@ const limiter = rateLimit({
 app.use(limiter);
 ```
 
-<HR />
+---
 
 ### 4. Configure CORS
 
@@ -353,7 +353,7 @@ const corsOptions = {
 app.use(cors(corsOptions));
 ```
 
-<HR />
+---
 
 ### 5. Input Validation
 
@@ -385,7 +385,7 @@ app.post("/api/users", (req, res) => {
 });
 ```
 
-<HR />
+---
 
 ### 6. Authentication & Authorization
 
@@ -411,7 +411,7 @@ app.get("/api/protected", authenticateToken, (req, res) => {
 });
 ```
 
-<HR />
+---
 
 ### 7. Secure Error Handling
 
