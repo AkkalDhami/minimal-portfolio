@@ -70,9 +70,9 @@ export const PROJECTS: Project[] = [
       // { name: "ImageKit" },
       { name: "Zod" }
     ],
-    thumbnail: "/assets/projects/op1.png",
+    thumbnail: "/assets/projects/op.png",
     images: [
-      "/assets/projects/op1.png",
+      "/assets/projects/op.png",
       "/assets/projects/op2.png",
       "/assets/projects/op3.png",
       "/assets/projects/op4.png",
@@ -81,7 +81,12 @@ export const PROJECTS: Project[] = [
       "/assets/projects/op7.png",
       "/assets/projects/op8.png",
       "/assets/projects/op9.png",
-      "/assets/projects/op10.png"
+      "/assets/projects/op10.png",
+      "/assets/projects/op11.png",
+      "/assets/projects/op12.png",
+      "/assets/projects/op13.png",
+      "/assets/projects/op14.png",
+      "/assets/projects/op15.png"
     ],
     liveUrl: "https://opennotesbyme.vercel.app",
     githubUrl: `${GITHUB_URL}/opennotes`,
