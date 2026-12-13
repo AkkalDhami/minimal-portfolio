@@ -42,13 +42,13 @@ export const PROJECTS: Project[] = [
     liveUrl: "https://servercn.vercel.app",
     githubUrl: "https://github.com/akkaldhami/servercn",
     features: [
-      "Component-First Backend",
-      "CLI-First Workflow",
-      "Architecture-Aware",
-      "Production-Ready by Default",
-      "Database-Aware Setup",
-      "Transparent & Documented",
-      "Dependency-Safe Installs"
+      "Built a component-first backend registry where features like auth, file upload, rate limiting, logging, and email are modular, reusable pieces you compose as your system grows.",
+      "Developed a CLI-first workflow (`npx servercn-cli init`, then `add`) that sets up a project once and adds backend components through predictable commands.",
+      "Designed architecture-aware components that adapt to MVC and feature-based project structures without forcing a framework.",
+      "Shipped production-ready defaults with security-conscious implementations for JWT auth, password hashing, validation, error handling, and security headers.",
+      "Added database-aware setup across MongoDB, PostgreSQL, and MySQL, with providers for Mongoose, Prisma, and Drizzle (including Neon).",
+      "Documented every component with clear usage patterns and integration guidance, with a searchable docs site (⌘K) covering components, foundations, blueprints, providers, and schemas.",
+      "Implemented dependency-safe installs that add packages only when needed and at the correct project scope, with non-destructive updates that never overwrite existing files silently."
     ]
   },
   {

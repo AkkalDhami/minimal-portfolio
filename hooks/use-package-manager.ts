@@ -16,7 +16,7 @@ export const usePackageManager = create<PackageManagerState>()(
       }
     }),
     {
-      name: "servercn-package-manager-preference"
+      name: "package-manager-preference"
     }
   )
 );
