@@ -46,7 +46,6 @@ export function ThemeToggle({ className }: { className?: string }) {
             onClick={toggleTheme}
             variant="ghost"
             size={"icon"}
-            nativeButton={false}
             className={cn(
               "relative hover:bg-transparent dark:hover:bg-transparent",
               className
