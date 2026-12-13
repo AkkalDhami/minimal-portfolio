@@ -24,7 +24,7 @@ export function Pre({
   }, [children]);
 
   return (
-    <div className="sm:max-w-code scroll-fade relative overflow-x-auto [font-variant-ligatures:none]">
+    <div className="scroll-fade relative w-full overflow-x-auto [font-variant-ligatures:none]">
       <pre
         ref={ref}
         {...props}

@@ -75,6 +75,11 @@ export const mdxComponents: MDXComponents = {
 
   HR: props => <hr className="my-6" {...props} />,
   HLink: props => <HLink {...props} />,
+  table: ({ className, ...props }: React.ComponentProps<"table">) => (
+    <div className="typeset-scroll w-full min-w-0 overflow-x-auto">
+      <table className={cn("min-w-full", className)} {...props} />
+    </div>
+  ),
   h1: props => (
     <HeadingWithCopy
       tag="h1"
@@ -102,11 +107,9 @@ export const mdxComponents: MDXComponents = {
   code: ({ className, children, ...props }) => {
     if (typeof children === "string") {
       return (
-        <code
-          className={cn("text-foreground animate-fade-in-blur", className)}
-          {...props}>
+        <Code className={className} {...props}>
           {children}
-        </code>
+        </Code>
       );
     }
 
