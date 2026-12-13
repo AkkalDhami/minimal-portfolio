@@ -35,77 +35,77 @@ export function ProjectCard({
 }) {
   if (!details) {
     return (
-      <motion.div className="group animate-fade-in-blur screen-line-before relative p-4 transition-all">
-        <motion.div className="flex flex-col gap-6">
+      <motion.div className="group animate-fade-in-blur screen-line-before relative flex h-full flex-col p-4 transition-all">
+        <motion.div className="flex h-full flex-col gap-5">
+          {/* Thumbnail: full image, never cropped */}
           <Link
             href={`/projects/${project.slug}`}
             aria-label={project.title}
-            className="relative block aspect-video h-60 w-full shrink-0 overflow-hidden">
+            className="relative block aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-black/5 dark:ring-white/10">
             <Image
               src={project.thumbnail}
               alt={project.title}
-              width={300}
-              height={300}
-              className="rounded-primary w-full object-cover grayscale-100 transition-all duration-300 group-hover:grayscale-0"
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover object-top grayscale-100 transition-all duration-300 group-hover:grayscale-0"
             />
+
             {project.status === "ongoing" && (
               <motion.div
-                style={{
-                  filter: "blur(0px)"
-                }}
-                className="absolute top-1 right-1 z-10 flex items-center justify-center rounded-full border border-amber-400 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-600 uppercase">
-                {"Ongoing"}
+                style={{ filter: "blur(0px)" }}
+                className="absolute top-2 right-2 z-10 flex items-center justify-center rounded-full border border-amber-400 bg-amber-50 px-2 py-1 text-xs font-medium text-amber-600 uppercase">
+                Ongoing
               </motion.div>
             )}
           </Link>
 
-          <div className="flex flex-1 flex-col justify-between py-1">
-            <div className="space-y-1">
-              <motion.h3
-                style={{
-                  filter:
-                    project.status === "ongoing" ? "blur(1px)" : "blur(0px)"
-                }}
-                className="text-xl font-medium transition-colors">
-                {project.title}
-              </motion.h3>
-              <motion.p
-                style={{
-                  filter:
-                    project.status === "ongoing" ? "blur(1px)" : "blur(0px)"
-                }}
-                className="text-muted-foreground line-clamp-2 md:line-clamp-3">
-                {project.description}
-              </motion.p>
+          {/* Content */}
+          <div className="flex flex-1 flex-col gap-3">
+            <motion.h3
+              style={{
+                filter: project.status === "ongoing" ? "blur(1px)" : "blur(0px)"
+              }}
+              className="text-xl font-medium transition-colors">
+              {project.title}
+            </motion.h3>
 
-              <div className="mt-4 flex flex-wrap gap-3.5">
-                {project.technologies.map((tech, idx) => {
-                  const Icon = getIconForLanguageExtension({
-                    name: tech.name,
-                    className: "size-5"
-                  });
-                  return (
-                    <TooltipProvider key={idx}>
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <div className="group from-background to-muted primary-ring rounded-primary relative bg-linear-to-b p-1.5 grayscale-100 group-hover:grayscale-0">
-                              {Icon}
-                              <div className="corner-squircle rounded-primary supports-corner-shape:rounded-primary pointer-events-none absolute inset-0 ring-1 ring-black/10 ring-inset dark:ring-white/15"></div>
-                            </div>
-                          }></TooltipTrigger>
-                        <TooltipContent>
-                          <p className="text-sm">{tech.name}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  );
-                })}
-              </div>
+            <motion.p
+              style={{
+                filter: project.status === "ongoing" ? "blur(1px)" : "blur(0px)"
+              }}
+              className="text-muted-foreground line-clamp-3">
+              {project.description}
+            </motion.p>
 
-              <div className="mt-5 flex justify-end">
-                <ProjectLinks project={project} />
-              </div>
+            <div className="mt-1 flex flex-wrap gap-3">
+              {project.technologies.map((tech, idx) => {
+                const Icon = getIconForLanguageExtension({
+                  name: tech.name,
+                  className: "size-5"
+                });
+                return (
+                  <TooltipProvider key={idx}>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <div className="from-background to-muted primary-ring rounded-primary relative bg-linear-to-b p-1.5 grayscale-100 group-hover:grayscale-0">
+                            {Icon}
+                            <div className="corner-squircle rounded-primary supports-corner-shape:rounded-primary pointer-events-none absolute inset-0 ring-1 ring-black/10 ring-inset dark:ring-white/15" />
+                          </div>
+                        }
+                      />
+                      <TooltipContent>
+                        <p className="text-sm">{tech.name}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                );
+              })}
+            </div>
+
+            {/* Links always pinned to the bottom, aligned across cards */}
+            <div className="mt-auto flex justify-end pt-4">
+              <ProjectLinks project={project} />
             </div>
           </div>
         </motion.div>
