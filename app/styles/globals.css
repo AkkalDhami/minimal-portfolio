@@ -352,7 +352,8 @@ html {
 
   [data-rehype-pretty-code-figure] {
     @apply bg-code relative rounded-lg border;
-    max-width: 840px;
+    width: 100%;
+    max-width: 100%;
   }
 
   [data-line] {
@@ -386,6 +387,10 @@ html {
     margin-left: 0.8rem;
     text-align: right;
     color: var(--color-neutral-400);
+  }
+
+  code > [data-line]:only-child::before {
+    display: none;
   }
   .shiki {
     @apply font-mono;

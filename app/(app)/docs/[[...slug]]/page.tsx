@@ -5,6 +5,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import matter from "gray-matter";
 import { mdxComponents } from "@/components/docs/mdx-components";
 import rehypePrettyCode from "rehype-pretty-code";
+import remarkGfm from "remark-gfm";
 import { DEFAULT_CODE_THEME, MODULE_SECTIONS } from "@/lib/constants";
 import { findNeighbour } from "@/lib/source";
 
@@ -202,6 +203,7 @@ export default async function DocsPage(props: PageProps<"/docs/[[...slug]]">) {
             components={mdxComponents}
             options={{
               mdxOptions: {
+                remarkPlugins: [remarkGfm],
                 rehypePlugins: [
                   [
                     rehypePrettyCode,
@@ -211,6 +213,7 @@ export default async function DocsPage(props: PageProps<"/docs/[[...slug]]">) {
                         light: "github-light"
                       },
                       keepBackground: false,
+                      bypassInlineCode: true,
                       defaultLang: {
                         block: "plaintext",
                         inline: "plaintext"

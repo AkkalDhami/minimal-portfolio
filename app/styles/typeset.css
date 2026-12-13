@@ -394,6 +394,9 @@
        instead of compress. */
     &:where(.typeset-scroll) {
       overflow-x: auto;
+      max-width: 100%;
+      min-width: 0;
+      overscroll-behavior-x: contain;
       margin-block-start: var(--typeset-flow);
     }
     &:where(.typeset-scroll > *) {
@@ -401,6 +404,7 @@
     }
     &:where(.typeset-scroll table) {
       width: max-content;
+      min-width: 100%;
       max-width: none;
     }
     &:where(thead th) {
