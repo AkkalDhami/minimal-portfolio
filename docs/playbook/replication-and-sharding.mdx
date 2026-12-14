@@ -5,7 +5,7 @@ description: Replication and Sharding are two fundamental techniques used to sca
 
 <Code>Replication</Code> and <Code>Sharding</Code> are two fundamental techniques used to scale databases, but they solve different problems.
 
-<HR />
+---
 
 ## 1. What Problem Are We Trying to Solve?
 As applications grow, databases face two major challenges:
@@ -17,7 +17,7 @@ As applications grow, databases face two major challenges:
 - News websites
 > One database server may become overloaded.
 
-<HR />
+---
 
 ### ii. Too much data
 **Example:**
@@ -26,7 +26,7 @@ As applications grow, databases face two major challenges:
 - Terabytes of storage
 - Single machine runs out of memory and disk
 
-<HR />
+---
 
 ##### Different solutions exist for each problem:
 
@@ -72,7 +72,7 @@ The primary database receives writes.
 
 > Replicas contain copies of the primary database and mainly serve reads.
 
-<HR />
+---
 
 ### 2.1 Primary-Replica Architecture
 
@@ -97,7 +97,7 @@ Suppose Instagram has:
 - 10 million users.
 - Most requests are reading feeds.
 
-<HR />
+---
 
 #### Without replication:
 ```bash
@@ -108,7 +108,7 @@ Single Database
 
 > All traffic hits one server.
 
-<HR />
+---
 
 #### With replication:
 
@@ -122,7 +122,7 @@ Single Database
 
 > Reads are distributed among replicas.
 
-<HR />
+---
 
 ### 2.2 Benefits of Replication
 
@@ -150,7 +150,7 @@ Single Database
 - #### Backup and disaster recovery
   Copies exist on multiple machines.
 
-<HR />
+---
 
 ### 2.3 Replication Types
 - #### 1. Synchronous Replication
@@ -196,7 +196,7 @@ Single Database
   **Cons:**
   - Replica may lag behind.
 
-<HR />
+---
 
 ### 2.4 Replication Lag
 
@@ -248,7 +248,7 @@ User IDs 2M - 3M
  (1-1M users)   (1M-2M users)   (2M-3M users)
 ```
 
-<HR />
+---
 
 ### 3.1 Benefits of Sharding
 
@@ -265,7 +265,7 @@ User IDs 2M - 3M
 - #### No single machine limit:
   Can store billions or trillions of rows.
 
-<HR />
+---
 
 ### 3.2 Sharding Strategies
 
