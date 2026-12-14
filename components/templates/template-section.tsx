@@ -54,7 +54,7 @@ export const TEMPLATE_DATA: ITemplate[] = [
     ]
   },
   {
-    title: "Personal Developer Portfolio",
+    title: "Designer Portfolio",
     description:
       "A modern portfolio website built to showcase projects, experience, skills, and technical expertise with a clean and minimal design.",
     thumbnail: "/assets/templates/temp-3.png",
