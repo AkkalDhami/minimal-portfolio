@@ -170,18 +170,18 @@ export default {
 <Step>Initialize Husky and create Git hooks.</Step>
 
 ```bash
+# initialize Husky
 npx husky init
 ```
 
 ```bash title=".husky/pre-commit"
+# lint staged
 npx lint-staged
 ```
 
 <Step>Add a .gitignore file.</Step>
 
 ```bash title=".gitignore"
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
@@ -226,7 +226,6 @@ next-env.d.ts
 </Steps>
 
 ---
-<br />
 
 ##### After successfully setting up these tools, your <Code>package.json</Code> should look similar to the following:
 

@@ -20,48 +20,21 @@ It is mainly used for:
 #### Rules
 - Uses indentation (spaces)
 - No tabs
-- Usually <Highlight>.yaml</Highlight> or <Highlight>.yml</Highlight>
+- Usually `.yaml` or `.yml`
 - Key-value format
 
 ---
 
 #### Common Data Types
 
-<Table>
-<THead>
-  <TR>
-    <TD>Type</TD>
-    <TD>Example</TD>
-  </TR>
-</THead>
-<TBody>
-  <TR>
-    <TD>String</TD>
-    <TD><Highlight>name: Akkal</Highlight></TD>
-  </TR>
-  <TR>
-    <TD>Number</TD>
-    <TD><Highlight>age: 20</Highlight></TD>
-  </TR>
-  <TR>
-    <TD>Boolean</TD>
-    <TD><Highlight>isAdmin: true</Highlight></TD>
-  </TR>
-  <TR>
-    <TD>Array</TD>
-    <TD><Highlight>- JavaScript</Highlight></TD>
-  </TR>
-  <TR>
-    <TD>Object</TD>
-    <TD><Highlight>user: </Highlight></TD>
-  </TR>
-  <TR>
-    <TD>Null</TD>
-    <TD><Highlight>value: null</Highlight></TD>
-  </TR>
-</TBody>
-</Table>
-
+| Type    | Example         |
+| ------- | --------------- |
+| String  | `name: Akkal`   |
+| Number  | `age: 20`       |
+| Boolean | `isAdmin: true` |
+| Array   | `- JavaScript`  |
+| Object  | `user:`         |
+| Null    | `value: null`   |
 ---
 
 ## 2. Key-Value Pair
@@ -73,8 +46,8 @@ city: Kathmandu
 ```
 
 #### Meaning
-- name → <Highlight>key</Highlight>
-- Akkal → <Highlight>value</Highlight>
+- name → `key`
+- Akkal → `value`
 
 ##### Equivalent JSON:
 
@@ -225,7 +198,7 @@ username: ~
 
 ## 11. Multiline Strings
 
-#### Pipe <Highlight>|</Highlight> : preserve line breaks
+#### Pipe `|` : preserve line breaks
 
 ```yaml title="multi_line_str.yml"
 message: |
@@ -244,7 +217,7 @@ Learning basics
 
 ---
 
-#### Greater Than  <Highlight>></Highlight> : single line
+#### Greater Than  `>` : single line
 
 ```yaml title="multi_line_str.yml"
 message: >
@@ -279,9 +252,9 @@ database:
 
 ## 13. Anchors and Defaults
 
-YAML supports reusable default blocks using anchors <Highlight>&</Highlight> and aliases <Highlight>*</Highlight>.
+YAML supports reusable default blocks using anchors `&` and aliases `*`.
 
-> <Highlight>default_settings</Highlight> is reused in both environments.
+> `default_settings` is reused in both environments.
 
 ```yaml title="anchor_default.yml"
 default: &default_settings
@@ -331,7 +304,7 @@ services:
     command: npm start
 ```
 
-<HR />
+---
 
 ### 15.2. Node.js + MongoDB
 ```yaml title="docker-compose2.yml"
@@ -362,7 +335,7 @@ volumes:
   mongo-data:
 ```
 
-<HR />
+---
 
 ### 15.3. Node.js + PostgreSQL
 ```yaml title="docker-compose3.yml"
