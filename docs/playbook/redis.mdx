@@ -170,7 +170,7 @@ await client.rpush("tasks", "Task 4");
 - <Code>LPUSH</Code> inserts at the beginning.
 - <Code>RPUSH</Code> inserts at the end.
 
-<HR />
+---
 
 #### 1. Get all elements
 
@@ -184,7 +184,7 @@ console.log(tasks);
 ["Task 3", "Task 2", "Task 1", "Task 4"]
 </Output>
 
-<HR />
+---
 
 #### 2. Get the first element
 
@@ -198,7 +198,7 @@ console.log(task);
 Task 3
 </Output>
 
-<HR />
+---
 
 #### 3. Get the last element
 
@@ -212,7 +212,7 @@ console.log(task);
 Task 4
 </Output>
 
-<HR />
+---
 
 #### 4. Get a range
 
@@ -228,7 +228,7 @@ console.log(task);
 ["Task 3", "Task 2"]
 </Output>
 
-<HR />
+---
 
 #### 5. Remove and retrieve an item
 
@@ -264,7 +264,7 @@ Orange
 Mango
 ```
 
-<HR />
+---
 
 #### 1. Get all members
 
@@ -280,7 +280,7 @@ Fruits: [ 'Apple', 'Banana', 'Orange', 'Mango' ]
 </Output>
 > Sets are unordered, so the order may vary.
 
-<HR />
+---
 
 #### 2. Check if a value exists
 
@@ -299,7 +299,7 @@ Is Banana a member of fruits set? 1
 
 <Code>0</Code> means the value doesnot exist.
 
-<HR />
+---
 
 #### 3. Remove an item
 
@@ -331,7 +331,7 @@ await client.hSet("user:1", {
 });
 ```
 
-<HR />
+---
 
 #### 2. Get all fields
 
@@ -349,7 +349,7 @@ console.log(user);
 }
 ```
 
-<HR />
+---
 
 #### 3. Get a single field
 
@@ -363,7 +363,7 @@ console.log(name);
 Akkal
 </Output>
 
-<HR />
+---
 
 #### 4. Get multiple fields
 
@@ -380,7 +380,7 @@ console.log(values);
 [ 'Akkal', 'akkal@example.com' ]
 </Output>
 
-<HR />
+---
 
 #### 5. Update a field
 
@@ -402,7 +402,7 @@ console.log(user);
 }
 ```
 
-<HR />
+---
 
 #### 6. Check if a field exists
 
@@ -418,7 +418,7 @@ console.log(exists);
 
 <Code>1</Code> means the field exists.
 
-<HR />
+---
 
 #### 7. Delete a field
 
@@ -438,7 +438,7 @@ console.log(await client.hGetAll("user:1"));
 }
 ```
 
-<HR />
+---
 
 #### 8. Count fields
 
@@ -450,7 +450,7 @@ console.log(count);
 
 **Output:** <Code>2</Code>
 
-<HR />
+---
 
 #### 9. Get only field names
 
@@ -464,7 +464,7 @@ console.log(fields);
 [ 'name', 'email' ]
 </Output>
 
-<HR />
+---
 
 #### 10. Get only values
 
