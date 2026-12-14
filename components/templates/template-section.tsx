@@ -24,6 +24,23 @@ export const TEMPLATE_DATA: ITemplate[] = [
   {
     title: "Minimalistic Portfolio",
     description:
+      "A portfolio showcasing my projects, technical writing, and software engineering work.",
+
+    thumbnail: "/assets/templates/temp-8.png",
+    githubUrl: `${GITHUB_URL}/akkal.me`,
+    liveUrl: "https://akkal.me",
+    technologies: [
+      { name: "Nextjs" },
+      { name: "React" },
+      { name: "TypeScript" },
+      { name: "Tailwind CSS" },
+      { name: "Shadcn" },
+      { name: "Motion" }
+    ]
+  },
+  {
+    title: "Minimalistic Portfolio",
+    description:
       "A modern portfolio showcasing scalable web applications, clean UI, and developer-focused solutions.",
     thumbnail: "/images/og.png",
     githubUrl: `${GITHUB_URL}/minimal-portfolio`,
@@ -33,10 +50,10 @@ export const TEMPLATE_DATA: ITemplate[] = [
       { name: "React" },
       { name: "TypeScript" },
       { name: "Tailwind CSS" },
-      { name: "Shadcn" }
+      { name: "Shadcn" },
+      { name: "Motion" }
     ]
   },
-
   {
     title: "Redesigned Landing Page",
     description:
