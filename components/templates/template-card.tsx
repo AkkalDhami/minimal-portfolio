@@ -28,7 +28,7 @@ export function TemplateCard({ template }: { template: ITemplate }) {
           height={200}
           className="rounded-primary h-56 w-auto object-cover grayscale-100 transition-all duration-300 group-hover:grayscale-0"
         />
-        <div className="p1 flex flex-1 flex-col justify-between">
+        <div className="flex flex-1 flex-col justify-between">
           <div className="space-y-2">
             <Link
               href={(template.liveUrl ?? template.githubUrl) as Route}

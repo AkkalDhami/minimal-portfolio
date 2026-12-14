@@ -38,22 +38,22 @@ export const TEMPLATE_DATA: ITemplate[] = [
       { name: "Motion" }
     ]
   },
-  {
-    title: "Minimalistic Portfolio",
-    description:
-      "A modern portfolio showcasing scalable web applications, clean UI, and developer-focused solutions.",
-    thumbnail: "/images/og.png",
-    githubUrl: `${GITHUB_URL}/minimal-portfolio`,
-    liveUrl: "https://akkal.com.np",
-    technologies: [
-      { name: "Nextjs" },
-      { name: "React" },
-      { name: "TypeScript" },
-      { name: "Tailwind CSS" },
-      { name: "Shadcn" },
-      { name: "Motion" }
-    ]
-  },
+  // {
+  //   title: "Minimalistic Portfolio",
+  //   description:
+  //     "A modern portfolio showcasing scalable web applications, clean UI, and developer-focused solutions.",
+  //   thumbnail: "/images/og.png",
+  //   githubUrl: `${GITHUB_URL}/minimal-portfolio`,
+  //   liveUrl: "https://akkal.com.np",
+  //   technologies: [
+  //     { name: "Nextjs" },
+  //     { name: "React" },
+  //     { name: "TypeScript" },
+  //     { name: "Tailwind CSS" },
+  //     { name: "Shadcn" },
+  //     { name: "Motion" }
+  //   ]
+  // },
   {
     title: "Redesigned Landing Page",
     description:
@@ -181,7 +181,7 @@ export function TemplateSection({ home = false }: { home?: boolean }) {
         </SubHeading>
       </div>
 
-      <div className="divide-edge screen-line-before grid grid-cols-1 divide-x sm:grid-cols-2">
+      <div className="divide-edge screen-line-before screen-line-after grid grid-cols-1 divide-x sm:grid-cols-2">
         {(home ? TEMPLATE_DATA.slice(0, 8) : TEMPLATE_DATA).map(t => (
           <div key={t.githubUrl} className="group">
             <TemplateCard template={t} />
@@ -189,7 +189,7 @@ export function TemplateSection({ home = false }: { home?: boolean }) {
         ))}
       </div>
 
-      {hasShowMore && (
+      {hasShowMore && home && (
         <div className="flex items-center justify-center py-3">
           <Link
             href={"/templates"}
