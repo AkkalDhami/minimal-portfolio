@@ -1,0 +1,145 @@
+---
+title: Introduction to Operating Systems
+description: What an OS does, its goals, and the role it plays between hardware and applications.
+---
+
+# Introduction to Operating Systems
+
+An **operating system (OS)** is a program that manages the computer for you.
+
+It sits between the **hardware** (CPU, memory, disk) and the **applications** you use (browser, games, VS Code).
+
+Examples: Windows, Linux, macOS, Android, iOS.
+
+## A simple way to think about it
+
+Imagine a big apartment building.
+
+- The **residents** are your apps.
+- The **building** is your hardware: electricity, water, rooms.
+- The **building manager** is the OS.
+
+Residents do not wire their own electricity or fight over the water pipe. The manager shares everything fairly and makes sure one resident cannot break into another's room.
+
+That is exactly what an OS does.
+
+## What if there was no OS?
+
+Every app would need to:
+
+- Know how to talk to every keyboard, disk, and screen ever made.
+- Fight with other apps for the CPU and memory.
+- Be trusted not to read another app's data.
+
+That would be a mess. The OS solves all of this in one place.
+
+## What does an OS do?
+
+The OS has four main jobs, plus one more that covers all of them.
+
+| Job                     | What it means                                           | Example                                    |
+| ----------------------- | ------------------------------------------------------- | ------------------------------------------ |
+| Process management      | Decide which program runs on the CPU, and for how long  | Your browser and music player run together |
+| Memory management       | Give each program its own memory and take it back later | Closing an app frees its RAM               |
+| File management         | Store, find, and protect files on disk                  | Saving a document                          |
+| Device management       | Talk to hardware using drivers                          | Printing, using a webcam                   |
+| Security and protection | Stop one program from harming another or the system     | You cannot read another user's files       |
+
+## See it in action
+
+Click **Next step** and watch a request travel through the layers. Try all three scenarios.
+
+<OSLayers />
+
+Notice two things:
+
+1. Apps **never** talk to hardware directly. They always ask the OS.
+2. The OS is the only one who decides who gets what.
+
+## Goals of an OS
+
+An OS tries to do three things well:
+
+1. **Convenience**: make the computer easy to use. You click "Save", you do not think about disk sectors.
+2. **Efficiency**: use the CPU, memory, and disk as well as possible, with no waste.
+3. **Safety**: keep programs and users separated and protected.
+
+Sometimes these goals pull in different directions. For example, more safety checks can make things a little slower. Good OS design is about balance.
+
+## Important words you will see often
+
+| Word          | Simple meaning                                                                                           |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| Kernel        | The core part of the OS. It always runs in memory and controls the hardware.                             |
+| Shell         | The part you type commands into or click on, like a terminal or desktop. It talks to the kernel for you. |
+| System call   | The way an app asks the kernel for help, like "open this file".                                          |
+| Device driver | A small piece of software that knows how to talk to one kind of hardware.                                |
+| Resource      | Anything the OS shares: CPU time, memory, disk space, devices.                                           |
+
+We will study each of these in detail in the next topics.
+
+## Types of operating systems
+
+You do not need to memorize deep details. Know the idea of each.
+
+| Type                        | Idea                                                                    | Example                            |
+| --------------------------- | ----------------------------------------------------------------------- | ---------------------------------- |
+| Batch                       | Jobs are collected and run one after another with no user interaction   | Old mainframes                     |
+| Multitasking (time-sharing) | The CPU switches between programs so fast that many seem to run at once | Windows, Linux, macOS              |
+| Real-time                   | Must respond within a strict time limit                                 | Airbag controller, medical devices |
+| Distributed                 | Many computers work together and look like one system                   | Large cloud systems                |
+| Embedded                    | Small OS inside a device with limited resources                         | Smart TV, router, washing machine  |
+
+## Quick recap
+
+- The OS is a manager between your apps and the hardware.
+- It manages processes, memory, files, and devices, and keeps everything secure.
+- Apps ask the OS for help using system calls. They never touch hardware directly.
+- The kernel is the core of the OS.
+- Main goals: convenience, efficiency, and safety.
+
+## Interview Questions
+
+### 1. What is an operating system?
+
+An operating system is system software that manages computer hardware and software resources, and gives programs a safe and easy way to use them.
+
+It acts as a middle layer between the user or applications and the hardware.
+
+### 2. What are the main functions of an operating system?
+
+- Process management: scheduling programs on the CPU.
+- Memory management: giving and taking memory from programs.
+- File management: storing and organizing files.
+- Device management: controlling hardware through drivers.
+- Security and protection: keeping programs and users isolated.
+
+### 3. What is the difference between an OS and a kernel?
+
+The kernel is the core part of the OS. It talks to the hardware and manages the CPU, memory, and devices.
+
+The OS is bigger. It includes the kernel plus the shell, system libraries, and utility programs.
+
+### 4. Why do we need an operating system?
+
+Without an OS, every program would have to control the hardware by itself, share resources by itself, and protect itself from other programs. This is hard, slow, and unsafe.
+
+The OS does this once, in one place, for all programs.
+
+### 5. What is a resource manager? Why is the OS called one?
+
+The OS shares limited resources like CPU time, memory, disk, and devices between many programs. It decides who gets what and when, so it is called a **resource manager** (or resource allocator).
+
+### 6. What is a multitasking operating system?
+
+It is an OS that lets many programs make progress at the same time. On a single CPU core it does this by switching between programs very quickly, so it looks like they run together.
+
+### 7. What is the difference between a real-time OS and a general-purpose OS?
+
+A general-purpose OS (like Linux or Windows) tries to give good average performance.
+
+A real-time OS (RTOS) must give a **guaranteed response within a fixed time**. Missing that deadline can be a failure, for example in a car airbag system.
+
+### 8. Name some examples of operating systems.
+
+Desktop: Windows, macOS, Linux. Mobile: Android, iOS. Real-time or embedded: FreeRTOS, VxWorks.
