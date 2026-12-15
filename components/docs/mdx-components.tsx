@@ -15,6 +15,7 @@ import { ClientServerDiagram } from "./client-server-diagram";
 import { HowBrowserLoadsWebsite } from "./how-browser-loads-website";
 import { NetworkingCard } from "@/components/networking/networking-card";
 import { SqlPlayground } from "@/components/sql-playground/sql-playground";
+import { OSLayers } from "@/components/visuals/os-layers";
 import {
   Accordion,
   AccordionContent,
@@ -62,6 +63,7 @@ export const mdxComponents: MDXComponents = {
   SortingVisualizer: props => <SortingVisualizerComponent {...props} />,
   Output,
   Highlight,
+  OSLayers,
 
   pre: Pre,
   PackageManagerTabs,
