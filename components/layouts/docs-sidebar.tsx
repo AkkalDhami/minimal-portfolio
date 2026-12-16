@@ -21,6 +21,7 @@ import { OS_DATA } from "@/data/os";
 
 const title = {
   dsa: "DSA",
+  os: "Operating System",
   playbook: "Playbook",
   networking: "Computer Networking",
   sql: "SQL - MySQL",
@@ -122,9 +123,11 @@ export function DocsSidebar({ className }: { className?: string }) {
                   ? "playbook"
                   : isNetworking
                     ? "networking"
-                    : isSystemDesign
-                      ? "system-design"
-                      : "sql"
+                    : isOs
+                      ? "os"
+                      : isSystemDesign
+                        ? "system-design"
+                        : "sql"
             ]
           }
         </h2>
