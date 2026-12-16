@@ -24,7 +24,7 @@
     "@gsap/react": "^2.1.2",
     "@next/mdx": "^16.1.6",
     "@number-flow/react": "^0.6.2",
-    "@tabler/icons-react": "^3.44.0",
+    "@tabler/icons-react": "^3.59.0",
     "@types/mdx": "^2.0.13",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
