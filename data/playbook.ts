@@ -81,13 +81,15 @@ export const PLAYBOOK_DATA = [
   {
     slug: "redis",
     title: "12. Introduction to Redis",
-    description: "Learn about Redis",
+    description:
+      "Learn the basics of Redis, an in-memory key-value database, and how to use it effectively in your applications.",
     docs: "/docs/playbook/redis"
   },
   {
     slug: "kafka",
     title: "13. Introduction to Kafka",
-    description: "Learn about basics of kafka",
+    description:
+      "Understand Kafka fundamentals and how it enables scalable, fault-tolerant asynchronous communication between services.",
     docs: "/docs/playbook/kafka"
   }
 ] satisfies IPlaybook[];
