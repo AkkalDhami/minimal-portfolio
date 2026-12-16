@@ -18,8 +18,8 @@ import { usePathname } from "next/navigation";
 const footerLinks = [
   ...menuItems,
   {
-    label: "Networking",
-    href: "/networking"
+    label: "OS",
+    href: "/os"
   },
   {
     label: "SQL - MySQL",

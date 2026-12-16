@@ -16,6 +16,8 @@ import { HowBrowserLoadsWebsite } from "./how-browser-loads-website";
 import { NetworkingCard } from "@/components/networking/networking-card";
 import { SqlPlayground } from "@/components/sql-playground/sql-playground";
 import { OSLayers } from "@/components/visuals/os-layers";
+import { MemoryHierarchy } from "@/components/visuals/memory-hierarchy";
+import { InstructionCycle } from "@/components/visuals/instruction-cycle";
 import {
   Accordion,
   AccordionContent,
@@ -64,6 +66,8 @@ export const mdxComponents: MDXComponents = {
   Output,
   Highlight,
   OSLayers,
+  InstructionCycle,
+  MemoryHierarchy,
 
   pre: Pre,
   PackageManagerTabs,
