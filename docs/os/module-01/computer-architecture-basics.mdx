@@ -1,0 +1,210 @@
+---
+title: Computer Architecture Basics
+description: CPU, registers, cache, memory hierarchy, stack vs heap, and how an instruction executes.
+---
+
+The OS manages the hardware. So before learning what the OS does, you need to know what hardware it is managing.
+
+This topic covers just enough hardware to understand every OS topic that comes next.
+
+## The big picture
+
+A computer has three main parts that work together:
+
+| Part | Job |
+| --- | --- |
+| CPU | Runs instructions. The "brain". |
+| Memory (RAM) | Holds the programs and data that are running right now. |
+| Storage and I/O devices | Disk, keyboard, screen, network card. |
+
+They are connected by wires called **buses**. Roughly, one bus carries addresses (where), one carries data (what), and one carries control signals (do this).
+
+## Inside the CPU
+
+The CPU has three important parts.
+
+| Part | What it does |
+| --- | --- |
+| Control Unit (CU) | Reads each instruction and tells the other parts what to do. |
+| ALU (Arithmetic Logic Unit) | Does the maths (add, subtract) and logic (compare, AND, OR). |
+| Registers | Tiny, super fast storage inside the CPU. |
+
+Some words you will hear:
+
+- **Core**: one complete CPU unit. A 4-core CPU can run 4 instruction streams at the same time.
+- **Clock speed**: how many cycles per second the CPU runs. 3 GHz means 3 billion cycles per second.
+
+## Registers
+
+A register is a very small storage place inside the CPU. The CPU can only do maths on data that is in a register.
+
+| Register | Meaning |
+| --- | --- |
+| PC (Program Counter) | Address of the next instruction to run. |
+| IR (Instruction Register) | Holds the instruction being run now. |
+| SP (Stack Pointer) | Points to the top of the current stack. |
+| General purpose registers | Hold numbers and addresses while calculating. |
+| Flags (status register) | Small bits like "last result was zero". |
+
+The PC and the registers are exactly what the OS saves and restores when it switches from one program to another. You will see this in **context switching**.
+
+## How an instruction runs
+
+Every instruction goes through the same three steps, again and again:
+
+1. **Fetch**: get the instruction from memory (the address in PC), put it in IR, and move PC forward.
+2. **Decode**: the control unit works out what the instruction means.
+3. **Execute**: the CPU does the work, for example the ALU adds two numbers.
+
+Step through a tiny program with 3 instructions. Watch **PC**, **IR**, and **A** change.
+
+<InstructionCycle />
+
+A program is just a long list of instructions like these. The CPU never "understands" the whole program. It only runs one instruction at a time.
+
+## Memory hierarchy
+
+We want memory that is fast, big, and cheap. We cannot have all three. Fast memory is small and expensive. Big memory is slow and cheap.
+
+So computers use **layers**. Think of studying:
+
+- **Registers** are what you hold in your hands.
+- **Cache** is your desk.
+- **RAM** is the bookshelf in your room.
+- **Disk** is the library across town.
+
+You keep what you need now close, and the rest farther away.
+
+Tap each level. Then switch to **Human scale** to feel how big the speed gap really is.
+
+<MemoryHierarchy />
+
+### Cache
+
+Cache is a small, fast memory between the CPU and RAM. It stores a copy of data the CPU is likely to need again.
+
+- **Cache hit**: the data is in the cache. Fast.
+- **Cache miss**: the data is not in the cache. The CPU must go to RAM and wait. Slow.
+
+Why does this work? Because programs follow two habits (called **locality**):
+
+- **Temporal locality**: if you used something just now, you will probably use it again soon (like a loop counter).
+- **Spatial locality**: if you used one address, you will probably use the nearby addresses next (like going through an array).
+
+### Volatile vs non-volatile
+
+- **Volatile**: loses data when power is off. Registers, cache, and RAM.
+- **Non-volatile**: keeps data when power is off. SSD and HDD.
+
+That is why programs must be loaded from disk into RAM before they can run.
+
+## Stack and heap
+
+When a program runs, it uses two main areas of memory for its data. You will see the full layout in the Processes topic. For now, learn the basic difference.
+
+| | Stack | Heap |
+| --- | --- | --- |
+| Used for | Function calls, local variables | Data that must live longer or has a size known only at run time |
+| Who manages it | Automatic (freed when the function returns) | You (in C: `malloc` and `free`) |
+| Speed | Very fast | Slower |
+| Size | Small and limited | Large |
+| Common problem | Stack overflow (too many nested calls) | Memory leak (forgot to `free`) |
+
+```c
+void demo() {
+  int x = 5;                      // x lives on the stack
+  int *p = malloc(sizeof(int));   // p is on the stack, the int it points to is on the heap
+  *p = 10;
+  free(p);                        // you must give heap memory back
+}
+```
+
+When `demo` returns, `x` and `p` disappear automatically. The heap memory stays until you call `free`.
+
+## Interrupts
+
+How does the CPU know that you pressed a key, or that a file finished loading?
+
+It could keep asking "anything yet?" again and again. This is called **polling**, and it wastes CPU time.
+
+Instead, devices use **interrupts**. The device sends a signal to the CPU that means "I need attention now".
+
+What happens when an interrupt arrives:
+
+1. The CPU finishes its current instruction.
+2. It saves what it was doing (PC and registers).
+3. It jumps to a special function called an **interrupt handler** (ISR).
+4. The handler deals with the device, for example it reads the key you pressed.
+5. The CPU restores what it saved and continues the old program.
+
+Interrupts are how the OS stays in control. A timer interrupt, for example, is how the OS takes the CPU back from a program so it can give the CPU to another one.
+
+## Try it yourself
+
+On Linux, run these in a terminal:
+
+```bash
+lscpu                 # CPU model, cores, and cache sizes
+free -h               # RAM total, used, and free
+cat /proc/interrupts  # how many interrupts each device has caused
+```
+
+Look at the cache lines in `lscpu`. You will see L1, L2, and L3 with their sizes.
+
+## Quick recap
+
+- The CPU has a control unit, an ALU, and registers.
+- Every instruction goes through fetch, decode, and execute.
+- PC points to the next instruction. IR holds the current one.
+- Memory is arranged in layers: registers, cache, RAM, disk. Higher is faster, smaller, and costs more.
+- Cache works because of locality.
+- Stack holds function calls automatically. Heap holds data you manage yourself.
+- Interrupts let devices get the CPU's attention without polling.
+
+## Interview Questions
+
+### 1. What are the main components of a CPU?
+
+The control unit (reads and directs instructions), the ALU (does arithmetic and logic), and registers (tiny fast storage). Modern CPUs also have cache inside the chip.
+
+### 2. What is a register? Name a few.
+
+A register is a very small, very fast storage location inside the CPU. Examples: Program Counter (PC), Instruction Register (IR), Stack Pointer (SP), general purpose registers, and the flags register.
+
+### 3. Explain the fetch-decode-execute cycle.
+
+It is the loop the CPU runs for every instruction:
+
+- **Fetch**: read the instruction at the address in PC into IR, then move PC to the next instruction.
+- **Decode**: the control unit works out what the instruction means.
+- **Execute**: the CPU performs the action, for example the ALU adds two values.
+
+### 4. What does the Program Counter do?
+
+It holds the address of the next instruction to be fetched. After each fetch it moves forward. Jumps, function calls, and interrupts change it to a different address.
+
+### 5. What is the memory hierarchy and why do we need it?
+
+It is the layered arrangement of storage: registers, cache, RAM, and disk. Fast memory is small and expensive, and big memory is slow and cheap. The hierarchy gives us the speed of the small layers and the size of the big layers by keeping frequently used data in the faster ones.
+
+### 6. What is a cache and why does it speed up programs?
+
+A cache is a small, fast memory that stores copies of data the CPU is likely to use again. It works because of locality: programs reuse recent data (temporal locality) and use nearby data (spatial locality). A cache hit avoids a slow trip to RAM.
+
+### 7. What is the difference between stack and heap?
+
+The stack stores function calls and local variables. It is fast and freed automatically when a function returns, but it is small.
+
+The heap stores dynamically allocated memory (like `malloc`). It is bigger and more flexible, but slower, and you must free it yourself or you get a memory leak.
+
+### 8. What is an interrupt and how does the CPU handle it?
+
+An interrupt is a signal from a device or timer that needs the CPU's attention. The CPU finishes the current instruction, saves its state (PC and registers), runs the interrupt handler, then restores the state and continues.
+
+### 9. What is the difference between polling and interrupts?
+
+In polling, the CPU keeps checking a device again and again, which wastes time. With interrupts, the device tells the CPU when it needs attention, so the CPU can do other work meanwhile.
+
+### 10. What is the difference between volatile and non-volatile memory?
+
+Volatile memory (registers, cache, RAM) loses its data when power is turned off. Non-volatile memory (SSD, HDD) keeps its data. That is why programs are loaded from disk into RAM to run.
