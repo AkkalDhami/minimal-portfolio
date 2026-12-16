@@ -1,9 +1,9 @@
 ---
 title: Normalization
-description: Learn database normalization concepts including 1NF, 2NF, 3NF, BCNF, and common use cases
+description: Learn database normalization concepts including functional dependencies, keys, 1NF, 2NF, 3NF, BCNF, 4NF, 5NF, denormalization, and common use cases
 ---
 
-Normalization is a core concept in Database design that helps you organize data efficiently in a relational database. The goal is to reduce redundancy (duplicate data) and improve data integrity (accuracy and consistency).
+Normalization is a core concept in database design that helps you organize data efficiently in a relational database. The goal is to reduce redundancy (duplicate data) and improve data integrity (accuracy and consistency).
 
 ---
 
@@ -19,142 +19,123 @@ Normalization is the process of structuring a database so that:
 
 ## 2. Why is Normalization Important?
 
-Normalization is important because it helps maintain a database that is efficient, consistent, and easy to manage.
+Normalization helps maintain a database that is efficient, consistent, and easy to manage.
 
-- **Reduces Data Redundancy:** Imagine storing a customer's address every time they place an order. If the address changes, you'd have to update it in multiple places! Normalization helps you store information in one place and refer to it from other places, minimizing repetition.
+- **Reduces Data Redundancy:** Imagine storing a customer's address every time they place an order. If the address changes, you'd have to update it in multiple places! Normalization helps you store information in one place and refer to it from other places.
 - **Improves Data Integrity:** Less redundancy means less chance of inconsistencies. If you update an address in one place, it's updated everywhere it's needed.
 - **Prevents Anomalies:** Normalization helps prevent issues like:
     - **Insertion Anomalies:** Difficulty adding new data because you're missing related information.
     - **Update Anomalies:** Having to update the same information in multiple rows.
     - **Deletion Anomalies:** Accidentally losing valuable information when you delete something seemingly unrelated.
-- **Easier to Understand and Maintain:** A normalized database is generally more logically structured and easier to understand, query, and modify.
+- **Easier to Understand and Maintain:** A normalized database is more logically structured and easier to query and modify.
 
 ---
 
-## 3. First Normal Form (1NF): Atomic Values
+## 3. Prerequisites: Keys and Functional Dependencies
 
-- All columns contain <Highlight>atomic</Highlight> values (i.e., indivisible values).
-- Each row is <Highlight>unique</Highlight> (i.e., no duplicate rows).
+Before learning the normal forms, you need two building blocks.
+
+### 3.1 Keys
+
+| Key Type | Definition | Example |
+| --- | --- | --- |
+| Super Key | Any set of columns that uniquely identifies a row | (StudentID), (StudentID, StudentName) |
+| Candidate Key | A *minimal* super key (no column can be removed) | StudentID, Email |
+| Primary Key | The candidate key chosen to identify rows | StudentID |
+| Composite Key | A key made of two or more columns | (StudentID, Course) |
+| Foreign Key | A column that references the primary key of another table | Students.DepartmentID → Departments.DepartmentID |
+
+- A **prime attribute** is part of any candidate key.
+- A **non-prime attribute** is not part of any candidate key.
+
+### 3.2 Functional Dependency (FD)
+
+A functional dependency `X → Y` means: if two rows have the same value of `X`, they must have the same value of `Y`. We say `X` **determines** `Y`.
+
+<Output>
+StudentID → StudentName
+DepartmentID → DepartmentName
+</Output>
+
+Types of dependencies you will meet:
+
+| Dependency | Meaning | Violates |
+| --- | --- | --- |
+| Partial | A non-key attribute depends on only part of a composite key | 2NF |
+| Transitive | A non-key attribute depends on another non-key attribute | 3NF |
+| Non-trivial determinant | A determinant that is not a candidate key determines something | BCNF |
+| Multi-valued | One value determines a set of values, independent of other columns | 4NF |
+| Join | A table can only be rebuilt by joining several projections | 5NF |
+
+---
+
+## 4. A Quick Look at Anomalies
+
+Consider this unnormalized table:
+
+| StudentID | StudentName | Course | Instructor |
+| --- | --- | --- | --- |
+| 1001 | John | DBMS | Smith |
+| 1001 | John | OS | Jones |
+| 1002 | Alice | DBMS | Smith |
+
+- **Update anomaly:** If Smith is replaced as the DBMS instructor, every DBMS row must be changed.
+- **Insertion anomaly:** You cannot add a new course until at least one student enrolls.
+- **Deletion anomaly:** If Alice drops DBMS, you may lose the fact that Smith teaches DBMS.
+
+---
+
+## 5. First Normal Form (1NF): Atomic Values
+
+- All columns contain `atomic` values (indivisible values).
+- Each row is `unique` (no duplicate rows).
 - Each column has a unique name.
+- Each column holds values of a single type, and the order of rows does not matter.
 
 ---
 
 ##### Example problem:
 
-<Table>
-<THead>
-  <TR>
-      <TD>StudentID</TD>
-      <TD>StudentName</TD>
-      <TD>Courses</TD>
-  </TR>
-</THead>
-<TBody>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-  <TD>DBMS, OS, CN</TD>
-</TR>
-<TR>
-  <TD>1002</TD>
-  <TD>Alice</TD>
-  <TD>DBMS, OS</TD>
-</TR>
-</TBody>
-</Table>
+| StudentID | StudentName | Courses |
+| --- | --- | --- |
+| 1001 | John | DBMS, OS, CN |
+| 1002 | Alice | DBMS, OS |
 
 ---
 
 ##### Convert to 1NF:
 
-<Table>
-<THead>
-  <TR>
-      <TD>StudentID</TD>
-      <TD>StudentName</TD>
-      <TD>Courses</TD>
-  </TR>
-</THead>
-<TBody>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-  <TD>DBMS</TD>
-</TR>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-  <TD>OS</TD>
-</TR>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-  <TD>CN</TD>
-</TR>
-<TR>
-  <TD>1002</TD>
-  <TD>Alice</TD>
-  <TD>DBMS</TD>
-</TR>
-<TR>
-  <TD>1002</TD>
-  <TD>Alice</TD>
-  <TD>OS</TD>
-</TR>
-</TBody>
-</Table>
+| StudentID | StudentName | Course |
+| --- | --- | --- |
+| 1001 | John | DBMS |
+| 1001 | John | OS |
+| 1001 | John | CN |
+| 1002 | Alice | DBMS |
+| 1002 | Alice | OS |
 
 ---
 
-## 4. Second Normal Form (2NF): Remove Partial Dependencies
+## 6. Second Normal Form (2NF): Remove Partial Dependencies
 
-- Must already be in <Highlight>1NF</Highlight>
-- No partial dependency (non-key attributes depend on only part of a <Highlight>composite key</Highlight>)
+- Must already be in `1NF`
+- No partial dependency (non-key attributes depending on only part of a `composite key`)
 
 > Every non-key column must depend on the whole primary key.
 
+A table with a single-column primary key is automatically in 2NF if it is in 1NF.
+
 **Assume:**
-- <Highlight>Primary Key</Highlight> = (StudentID, Course)
+- `Primary Key` = (StudentID, Course)
 
-<Table>
-<THead>
-  <TR>
-      <TD>StudentID</TD>
-      <TD>StudentName</TD>
-      <TD>Courses</TD>
-  </TR>
-</THead>
-<TBody>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-  <TD>DBMS</TD>
-</TR>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-  <TD>OS</TD>
-</TR>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-  <TD>CN</TD>
-</TR>
-<TR>
-  <TD>1002</TD>
-  <TD>Alice</TD>
-  <TD>DBMS</TD>
-</TR>
-<TR>
-  <TD>1002</TD>
-  <TD>Alice</TD>
-  <TD>OS</TD>
-</TR>
-</TBody>
-</Table>
+| StudentID | StudentName | Course |
+| --- | --- | --- |
+| 1001 | John | DBMS |
+| 1001 | John | OS |
+| 1001 | John | CN |
+| 1002 | Alice | DBMS |
+| 1002 | Alice | OS |
 
-
-> <Highlight>StudentName</Highlight> depends only on <Highlight>StudentID</Highlight> not on (<Highlight>StudentID</Highlight>, <Highlight>Course</Highlight>).
+> `StudentName` depends only on `StudentID`, not on (`StudentID`, `Course`).
 
 > **This is a partial dependency.**
 
@@ -163,94 +144,37 @@ Normalization is important because it helps maintain a database that is efficien
 ##### Convert to 2NF:
 
 **Students:**
-<Table>
-<THead>
-  <TR>
-      <TD>StudentID</TD>
-      <TD>StudentName</TD>
-  </TR>
-</THead>
-<TBody>
-<TR>
-  <TD>1001</TD>
-  <TD>John</TD>
-</TR>
 
-<TR>
-  <TD>1002</TD>
-  <TD>Alice</TD>
-</TR>
-
-</TBody>
-</Table>
+| StudentID | StudentName |
+| --- | --- |
+| 1001 | John |
+| 1002 | Alice |
 
 **Enrollments:**
 
-<Table>
-<THead>
-  <TR>
-      <TD>StudentID</TD>
-      <TD>Courses</TD>
-  </TR>
-</THead>
-<TBody>
-<TR>
-  <TD>1001</TD>
-  <TD>DBMS</TD>
-</TR>
-
-<TR>
-  <TD>1001</TD>
-  <TD>OS</TD>
-</TR>
-
-<TR>
-  <TD>1001</TD>
-  <TD>CN</TD>
-</TR>
-
-<TR>
-  <TD>1002</TD>
-  <TD>DBMS</TD>
-</TR>
-
-<TR>
-  <TD>1002</TD>
-  <TD>OS</TD>
-</TR>
-</TBody>
-</Table>
+| StudentID | Course |
+| --- | --- |
+| 1001 | DBMS |
+| 1001 | OS |
+| 1001 | CN |
+| 1002 | DBMS |
+| 1002 | OS |
 
 ---
 
-## 5. Third Normal Form (3NF): Remove Transitive Dependencies
+## 7. Third Normal Form (3NF): Remove Transitive Dependencies
 
-- Must already be in <Highlight>2NF</Highlight>
-- No <Highlight>transitive dependency</Highlight> (non-key attributes depend on other non-key attributes)
+- Must already be in `2NF`
+- No `transitive dependency` (non-key attributes depending on other non-key attributes)
+
+> Every non-key attribute must depend on "the key, the whole key, and nothing but the key."
 
 ##### Suppose we have:
 
-<Table>
-<THead>
-  <TR>
-      <TD>StudentID</TD>
-      <TD>DepartmentID</TD>
-      <TD>DepartmentName</TD>
-  </TR>
-</THead>
-<TBody>
-<TR>
-  <TD>1001</TD>
-  <TD>D1</TD>
-  <TD>Computer Science</TD>
-</TR>
-<TR>
-  <TD>1002</TD>
-  <TD>D2</TD>
-  <TD>Electronics</TD>
-</TR>
-</TBody>
-</Table>
+| StudentID | DepartmentID | DepartmentName |
+| --- | --- | --- |
+| 1001 | D1 | Computer Science |
+| 1002 | D2 | Electronics |
 
 Here:
 
@@ -260,6 +184,7 @@ DepartmentID → DepartmentName
 </Output>
 
 Therefore:
+
 <Output>
 StudentID → DepartmentName
 </Output>
@@ -272,186 +197,177 @@ StudentID → DepartmentName
 
 **Students:**
 
-<Table>
-<THead>
-<TR>
-<TD>StudentID</TD>
-<TD>DepartmentID</TD>
-</TR>
-</THead>
-<TBody>
-<TR>
-<TD>1001</TD>
-<TD>D1</TD>
-</TR>
-<TR>
-<TD>1002</TD>
-<TD>D2</TD>
-</TR>
-</TBody>
-</Table>
+| StudentID | DepartmentID |
+| --- | --- |
+| 1001 | D1 |
+| 1002 | D2 |
 
 **Departments:**
 
-<Table>
-<THead>
-<TR>
-<TD>DepartmentID</TD>
-<TD>DepartmentName</TD>
-</TR>
-</THead>
-<TBody>
-<TR>
-<TD>D1</TD>
-<TD>Computer Science</TD>
-</TR>
-<TR>
-<TD>D2</TD>
-<TD>Electronics</TD>
-</TR>
-</TBody>
-</Table>
+| DepartmentID | DepartmentName |
+| --- | --- |
+| D1 | Computer Science |
+| D2 | Electronics |
 
 ---
 
-## 6. Boyce-Codd Normal Form (BCNF): Stronger Version of 3NF
+## 8. Boyce-Codd Normal Form (BCNF): Stronger Version of 3NF
 
-- A stricter version of <Highlight>3NF</Highlight>
-- Every determinant must be a <Highlight>candidate</Highlight> key
+- A stricter version of `3NF`
+- For every non-trivial functional dependency `X → Y`, `X` must be a `super key` (every determinant must be a candidate key)
+
+BCNF matters only when a table has **overlapping composite candidate keys**. In that case, a table can be in 3NF but not in BCNF.
 
 ##### Example
 
-##### A university has:
+A university records which teacher teaches each student a subject. Each teacher teaches only one subject, but a subject can have many teachers.
 
-<Table>
-<THead>
-<TR>
-<TD>Teacher</TD>
-<TD>Subject</TD>
-<TD>Room</TD>
-</TR>
-</THead>
-<TBody>
-<TR>
-<TD>Smith</TD>
-<TD>DBMS</TD>
-<TD>R101</TD>
-</TR>
-<TR>
-<TD>Smith</TD>
-<TD>OS</TD>
-<TD>R101</TD>
-</TR>
-<TR>
-<TD>Jones</TD>
-<TD>CN</TD>
-<TD>R102</TD>
-</TR>
-</TBody>
-</Table>
-
+| Student | Subject | Teacher |
+| --- | --- | --- |
+| Ravi | DBMS | Smith |
+| Ravi | OS | Jones |
+| Sita | DBMS | Smith |
+| Sita | DBMS | Brown |
 
 **Rules:**
+
 <Output>
-Teacher → Room
-Subject → Teacher
+(Student, Subject) → Teacher
+Teacher → Subject
 </Output>
 
-**Candidate Keys:** <Highlight>Subject</Highlight> because a subject has one teacher.
+**Candidate Keys:** (Student, Subject) and (Student, Teacher)
 
 ---
 
 ##### Problem
 
-**Teacher** determines **Room**, but **Teacher** is not a **candidate** key.
-
-This violates <Highlight>BCNF</Highlight>.
+**Teacher** determines **Subject**, but **Teacher** is not a candidate key. This violates `BCNF`, even though the table is in 3NF (Subject is a prime attribute).
 
 ---
 
 ##### Convert to BCNF:
 
-**Teachers:**
+**TeacherSubjects:**
 
-<Table>
-<THead>
-<TR>
-<TD>Teacher</TD>
-<TD>Room</TD>
-</TR>
-</THead>
-<TBody>
-<TR>
-<TD>Smith</TD>
-<TD>R101</TD>
-</TR>
-<TR>
-<TD>Jones</TD>
-<TD>R102</TD>
-</TR>
-</TBody>
-</Table>
+| Teacher | Subject |
+| --- | --- |
+| Smith | DBMS |
+| Jones | OS |
+| Brown | DBMS |
 
-**Courses:**
+**StudentTeachers:**
 
-<Table>
-<THead>
-<TR>
-<TD>Subject</TD>
-<TD>Teacher</TD>
-</TR>
-</THead>
-<TBody>
-<TR>
-<TD>DBMS</TD>
-<TD>Smith</TD>
-</TR>
-<TR>
-<TD>OS</TD>
-<TD>Smith</TD>
-</TR>
-<TR>
-<TD>CN</TD>
-<TD>Jones</TD>
-</TR>
-</TBody>
-</Table>
+| Student | Teacher |
+| --- | --- |
+| Ravi | Smith |
+| Ravi | Jones |
+| Sita | Smith |
+| Sita | Brown |
+
+> **Trade-off:** BCNF decomposition is always lossless, but it may not preserve every functional dependency. Here, `(Student, Subject) → Teacher` can no longer be enforced by a single table constraint.
 
 ---
 
-## 7. Normalization Summary
+## 9. Fourth Normal Form (4NF): Remove Multi-Valued Dependencies
 
-<Table>
-  <THead>
-    <TR>
-      <TD>Normal Form</TD>
-      <TD>Goal</TD>
-      <TD>Problem Solved</TD>
-    </TR>
-  </THead>
-  <TBody>
-    <TR>
-      <TD>1NF</TD>
-      <TD>Ensure all attributes contain atomic (single) values</TD>
-      <TD>Removes repeating groups and multi-valued attributes</TD>
-    </TR>
-    <TR>
-      <TD>2NF</TD>
-      <TD>Ensure non-key attributes depend on the entire primary key</TD>
-      <TD>Removes partial dependencies</TD>
-    </TR>
-    <TR>
-      <TD>3NF</TD>
-      <TD>Ensure non-key attributes depend only on the key</TD>
-      <TD>Removes transitive dependencies</TD>
-    </TR>
-    <TR>
-      <TD>BCNF</TD>
-      <TD>Ensure every determinant is a candidate key</TD>
-      <TD>Removes remaining anomalies not handled by 3NF</TD>
-    </TR>
-  </TBody>
-</Table>
+- Must already be in `BCNF`
+- No non-trivial `multi-valued dependency` (MVD) `X ↠ Y`, unless `X` is a super key
 
+A multi-valued dependency appears when two independent sets of facts about the same entity are stored in one table.
+
+##### Example problem:
+
+A teacher can teach several subjects and speak several languages, independently of each other.
+
+| Teacher | Subject | Language |
+| --- | --- | --- |
+| Smith | DBMS | English |
+| Smith | DBMS | Nepali |
+| Smith | OS | English |
+| Smith | OS | Nepali |
+
+<Output>
+Teacher ↠ Subject
+Teacher ↠ Language
+</Output>
+
+##### Convert to 4NF:
+
+**TeacherSubjects:**
+
+| Teacher | Subject |
+| --- | --- |
+| Smith | DBMS |
+| Smith | OS |
+
+**TeacherLanguages:**
+
+| Teacher | Language |
+| --- | --- |
+| Smith | English |
+| Smith | Nepali |
+
+---
+
+## 10. Fifth Normal Form (5NF): Remove Join Dependencies
+
+- Must already be in `4NF`
+- Every `join dependency` is implied by the candidate keys
+
+A table is in 5NF when it cannot be decomposed into smaller tables and rebuilt by joining them without losing or inventing rows. 5NF (also called Project-Join Normal Form) is rare in practice and mostly appears in complex many-to-many-to-many relationships, such as Supplier, Part, and Project.
+
+---
+
+## 11. Normalization Summary
+
+| Normal Form | Goal | Problem Solved |
+| --- | --- | --- |
+| 1NF | Ensure all attributes contain atomic (single) values | Removes repeating groups and multi-valued attributes |
+| 2NF | Ensure non-key attributes depend on the entire primary key | Removes partial dependencies |
+| 3NF | Ensure non-key attributes depend only on the key | Removes transitive dependencies |
+| BCNF | Ensure every determinant is a candidate key | Removes remaining anomalies not handled by 3NF |
+| 4NF | Ensure no independent multi-valued facts share a table | Removes multi-valued dependencies |
+| 5NF | Ensure tables are not reconstructable only through joins | Removes join dependencies |
+
+---
+
+## 12. Desirable Properties of a Decomposition
+
+When you split a table during normalization, the result should ideally be:
+
+- **Lossless-join:** Joining the new tables gives back exactly the original data, with no missing or spurious rows.
+- **Dependency-preserving:** Every original functional dependency can still be enforced without joining tables.
+
+3NF can always achieve both. BCNF can always achieve lossless-join, but not always dependency preservation.
+
+---
+
+## 13. Denormalization: When to Break the Rules
+
+Denormalization is the deliberate introduction of redundancy to improve read performance.
+
+| Aspect | Normalized | Denormalized |
+| --- | --- | --- |
+| Redundancy | Low | Higher |
+| Write performance | Faster, with fewer places to update | Slower, with more places to update |
+| Read performance | May need many joins | Fewer joins, faster reads |
+| Data integrity | Easier to maintain | Needs extra care or triggers |
+| Typical use | OLTP systems (banking, orders) | OLAP, reporting, data warehouses, caching |
+
+> Normalize first, then denormalize only where measured performance requires it.
+
+---
+
+## 14. Advantages and Disadvantages
+
+| Advantages | Disadvantages |
+| --- | --- |
+| Less redundant data and smaller storage | More tables and more joins |
+| Consistent, accurate data | Complex queries can be slower |
+| Easier updates, inserts, and deletes | Harder to design and understand at first |
+| Flexible, easy-to-extend schema | Over-normalization can hurt performance |
+
+---
 
 <Note text="Normalization is the process of organizing data in a database to reduce redundancy, eliminate data anomalies, and improve data integrity by dividing data into related tables and defining proper relationships between them."/>
