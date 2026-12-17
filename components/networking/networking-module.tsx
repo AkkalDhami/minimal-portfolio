@@ -13,9 +13,11 @@ import Link from "next/link";
 import { Route } from "next";
 import { cardSlide5Sound } from "@/sounds/card-slide-5";
 import { useSound } from "@/hooks/use-sound";
+import { Stat } from "@/components/shared/stat";
 
 export function NetworkingModule({ module }: { module: IModule }) {
   const [open, setOpen] = useState(false);
+  const totalChapters = module.topics.length;
   const [play] = useSound(cardSlide5Sound);
   const chevronsUpDownIconRef = useRef<ChevronsUpDownIconHandle>(null);
 
@@ -38,7 +40,7 @@ export function NetworkingModule({ module }: { module: IModule }) {
           "group flex w-full cursor-pointer justify-between border-b p-4",
           !open && "border-b border-transparent"
         )}>
-        <div className="space-y-2">
+        <div className="w-full space-y-2">
           <div className="flex gap-3">
             <div className="from-background via-muted to-secondary border-edge rounded-primary primary-ring text-primary flex size-7 items-center justify-center border bg-linear-to-b">
               <module.icon className="size-4" />
@@ -50,7 +52,13 @@ export function NetworkingModule({ module }: { module: IModule }) {
               {module.title}
             </Link>
           </div>
-          <p className="text-muted-foreground text-lg">{module.description}</p>
+          <p className="text-muted-foreground line-clamp-1 text-lg">
+            {module.description}
+          </p>
+
+          <div className="flex justify-end">
+            <Stat label="Total Chapters" value={totalChapters} />
+          </div>
         </div>
 
         <ChevronsUpDownIcon
