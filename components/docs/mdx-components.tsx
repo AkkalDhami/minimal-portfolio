@@ -18,6 +18,8 @@ import { SqlPlayground } from "@/components/sql-playground/sql-playground";
 import { OSLayers } from "@/components/visuals/os-layers";
 import { MemoryHierarchy } from "@/components/visuals/memory-hierarchy";
 import { InstructionCycle } from "@/components/visuals/instruction-cycle";
+import { SyscallFlow } from "@/components/visuals/syscall-flow";
+
 import {
   Accordion,
   AccordionContent,
@@ -65,9 +67,11 @@ export const mdxComponents: MDXComponents = {
   SortingVisualizer: props => <SortingVisualizerComponent {...props} />,
   Output,
   Highlight,
+
   OSLayers,
   InstructionCycle,
   MemoryHierarchy,
+  SyscallFlow,
 
   pre: Pre,
   PackageManagerTabs,
