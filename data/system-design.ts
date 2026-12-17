@@ -103,31 +103,31 @@ export const SYSTEM_DESIGN_DATA: IModule[] = createModules([
         description:
           "How load balancers sit between users and servers, the algorithms they use, L4 vs L7, health checks, sticky sessions, and the trade-offs that come up in real systems.",
         docs: `/load-balancing`
+      },
+      {
+        slug: "client-server-model",
+        title: "Client-Server Model",
+        docs: "/client-server-model",
+        description:
+          "Learn the fundamental request-response relationship between clients and servers that underlies almost every system."
+      },
+      {
+        slug: "monolith-vs-distributed-system",
+        title: "Monolith vs Distributed System",
+        docs: "/monolith-vs-distributed-system",
+        description:
+          "Compare single-deployable monoliths with distributed systems and understand when each is the right starting point."
+      },
+      {
+        slug: "trade-off-driven-design",
+        title: "Trade-off Driven Decision-Making",
+        docs: "/trade-off-driven-design",
+        description:
+          "Understand why every architectural choice trades something for something else, and how to articulate those trade-offs clearly."
       }
-      // {
-      //   slug: "client-server-model",
-      //   title: "Client-Server Model",
-      //   docs: "/client-server-model",
-      //   description:
-      //     "Learn the fundamental request-response relationship between clients and servers that underlies almost every system."
-      // },
-      // {
-      //   slug: "monolith-vs-distributed-system",
-      //   title: "Monolith vs Distributed System",
-      //   docs: "/monolith-vs-distributed-system",
-      //   description:
-      //     "Compare single-deployable monoliths with distributed systems and understand when each is the right starting point."
-      // },
-      // {
-      //   slug: "trade-off-driven-design",
-      //   title: "Trade-off Driven Decision-Making",
-      //   docs: "/trade-off-driven-design",
-      //   description:
-      //     "Understand why every architectural choice trades something for something else, and how to articulate those trade-offs clearly."
-      // }
     ]
-  }
-  /*
+  },
+
   {
     slug: "module-02",
     title: "Module 02 - Networking & Internet Architecture",
@@ -1179,5 +1179,4 @@ export const SYSTEM_DESIGN_DATA: IModule[] = createModules([
       }
     ]
   }
-  */
 ]);

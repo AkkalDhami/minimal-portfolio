@@ -1,0 +1,226 @@
+---
+title: Kernel, User Space and System Calls
+description: User mode vs kernel mode, system calls, interrupts, and traps.
+---
+
+# Kernel, User Space and System Calls
+
+In Topic 1 you learned that apps never touch hardware directly. They ask the OS.
+
+This topic explains **how** that works, and **why** it is built this way.
+
+## The problem: who is in charge?
+
+Imagine any program could do anything it wanted:
+
+- Read another program's passwords from memory.
+- Write directly to the disk and destroy files.
+- Turn off interrupts and take the CPU forever.
+
+One buggy or evil program would break the whole computer.
+
+So the CPU gives us a simple but powerful idea: **two modes of running**.
+
+## User mode and kernel mode
+
+| | User mode | Kernel mode |
+| --- | --- | --- |
+| Who runs here | Your programs (browser, VS Code, games) | The kernel |
+| Power | Limited | Full: can use any instruction and any memory |
+| Can touch hardware directly? | No | Yes |
+| If it crashes | Only that program dies | The whole system can crash (kernel panic, blue screen) |
+
+The CPU has a **mode bit** (a small flag) that tells which mode it is in right now. In classic textbooks, 1 means user mode and 0 means kernel mode. On x86 CPUs this is called **rings**: ring 3 is user mode and ring 0 is kernel mode.
+
+### Privileged instructions
+
+Some CPU instructions are so powerful that only kernel mode may run them. They are called **privileged instructions**. Examples:
+
+- Talking directly to I/O devices.
+- Turning interrupts on or off.
+- Changing the page tables (memory mapping).
+- Changing the mode bit itself.
+
+If a program in user mode tries one, the CPU does not run it. It raises an **exception**, and the kernel normally stops that program. On Linux you see **Segmentation fault**.
+
+## User space and kernel space
+
+The same idea applies to memory:
+
+- **User space**: the memory where your programs live. Each program sees only its own part.
+- **Kernel space**: the memory where the kernel code and data live. User programs cannot read or write it.
+
+The kernel is the core of the OS. It is always in memory, and it controls the CPU, memory, and devices.
+
+## System calls
+
+A program in user mode still needs things only the kernel can do: read a file, send data over the network, create a new process, allocate memory.
+
+So the kernel offers a fixed list of services. Asking for one is called a **system call** (syscall).
+
+> A system call is the controlled way for a user program to ask the kernel to do something for it.
+
+Common examples on Linux:
+
+| Syscall | What it does |
+| --- | --- |
+| `open`, `close` | Open or close a file |
+| `read`, `write` | Read from or write to a file, a pipe, or a socket |
+| `fork` | Create a new process |
+| `execve` | Run a different program |
+| `exit` | End the current process |
+| `mmap`, `brk` | Get more memory |
+| `socket`, `send` | Network communication |
+
+### How a system call works
+
+Click through the three scenarios. Watch the **mode badge** change when the program crosses the gate.
+
+<SyscallFlow />
+
+The steps are always the same:
+
+1. Your program calls a library function (like `printf`).
+2. The library puts the **syscall number** and the arguments into registers.
+3. It runs a special instruction (`syscall` on modern x86). This is a **trap**: the CPU switches to kernel mode and jumps to a fixed address inside the kernel. The program cannot choose where it jumps. That is what keeps it safe.
+4. The kernel checks the arguments and your permission, then does the work.
+5. The kernel puts the result in a register and returns. The CPU switches back to user mode.
+
+### Library functions vs system calls
+
+You usually do not call system calls directly. You call library functions, and they call system calls for you.
+
+| | Library function | System call |
+| --- | --- | --- |
+| Example | `printf`, `fopen`, `malloc` | `write`, `open`, `brk` |
+| Runs in | User mode | Enters kernel mode |
+| Does it always call the kernel? | No, sometimes it only does work in user space | Yes, always |
+
+For example, `printf` formats your text first, then calls `write`. And `malloc` often gives you memory without any system call, because it reuses memory it already got from the kernel.
+
+Here is the same "hello" using the system call directly:
+
+```c
+#include <unistd.h>
+
+int main() {
+  write(1, "Hello\n", 6);   // 1 = stdout, then the text, then the number of bytes
+  return 0;
+}
+```
+
+The number `1` is a **file descriptor**. Every process starts with three: `0` is input (stdin), `1` is output (stdout), and `2` is errors (stderr).
+
+### Why are system calls slow?
+
+A normal function call is only a jump. A system call must:
+
+- Switch from user mode to kernel mode and back.
+- Save and restore some registers.
+- Check the arguments carefully.
+
+This is much slower than a function call. That is why programs try to make **fewer, bigger** system calls. For example, reading 4096 bytes in one `read` is better than 4096 calls reading one byte each.
+
+### Types of system calls
+
+| Type | Examples |
+| --- | --- |
+| Process control | `fork`, `exec`, `exit`, `wait` |
+| File management | `open`, `read`, `write`, `close` |
+| Device management | `ioctl`, `read`, `write` on a device |
+| Information | `getpid`, `time` |
+| Communication | `pipe`, `socket`, `shmget` |
+
+On Windows, programs use the **Win32 API**, which calls the kernel for you. On Linux and macOS, the standard is **POSIX**. The idea is the same.
+
+## Interrupt, trap, and exception
+
+All three make the CPU jump into the kernel. The difference is **why**.
+
+| Name | Cause | Example | Timing |
+| --- | --- | --- | --- |
+| Interrupt | A hardware device | Key press, disk finished, timer tick | Asynchronous (can happen at any time) |
+| Trap | A program on purpose | A system call | Synchronous (caused by the current instruction) |
+| Exception (fault) | A program by mistake | Divide by zero, page fault, bad memory access | Synchronous |
+
+## Mode switch vs context switch
+
+These two are often confused.
+
+- **Mode switch**: the CPU goes from user mode to kernel mode (or back). It is the same process the whole time. It is cheap.
+- **Context switch**: the OS stops one process and starts another. It must save and restore the whole process state. It is more expensive.
+
+A system call causes a mode switch. A context switch happens inside the kernel, for example when the timer interrupt says a program has used its time.
+
+## Try it yourself
+
+Use Ubuntu (WSL). First install the tools:
+
+```bash
+sudo apt install strace -y
+```
+
+Now watch the real system calls:
+
+```bash
+strace -e trace=write echo hello    # shows the write call that prints "hello"
+strace -c ls                        # counts all system calls ls makes
+```
+
+Look at the output of the first command. You will see the `write(1, "hello\n", 6)` line, the same as the example above.
+
+## Quick recap
+
+- The CPU has two modes. **User mode** is limited. **Kernel mode** has full power.
+- **Privileged instructions** only work in kernel mode. Breaking this rule kills the program.
+- A **system call** is the safe way for a program to ask the kernel for help.
+- It works by a **trap**: the CPU jumps to a fixed place in the kernel and changes to kernel mode.
+- Library functions like `printf` call system calls like `write`.
+- System calls cost more than normal function calls because of the mode switch.
+- Interrupts come from hardware, traps come from programs on purpose, exceptions come from program mistakes.
+
+## Interview Questions
+
+### 1. What is the difference between user mode and kernel mode?
+
+In user mode the CPU runs with limited power. It cannot use privileged instructions or access hardware and kernel memory directly. In kernel mode the CPU has full power, so the kernel can control all hardware and memory.
+
+### 2. Why do we need two modes?
+
+For protection. If any program could run privileged instructions, one buggy or malicious program could crash the whole system or read other programs' data. With two modes, a user program crash only kills that program, and only the trusted kernel can touch the hardware.
+
+### 3. What is a system call?
+
+A system call is the interface through which a user program asks the kernel for a service, like reading a file, creating a process, or using the network. It is the only controlled way to enter kernel mode.
+
+### 4. How does a system call work step by step?
+
+- The program calls a library function.
+- The library puts the system call number and arguments in registers.
+- It runs the trap instruction (`syscall`). The CPU switches to kernel mode and jumps to a fixed kernel address.
+- The kernel runs the right handler using the system call number.
+- The kernel puts the result in a register and returns. The CPU switches back to user mode.
+
+### 5. What is the difference between a library function and a system call?
+
+A library function (like `printf`) runs in user mode and may or may not call the kernel. A system call (like `write`) always enters the kernel. Many library functions are wrappers that call a system call after doing some work in user space.
+
+### 6. What are privileged instructions? What happens if a user program runs one?
+
+Privileged instructions are CPU instructions that only kernel mode may run, such as direct I/O, disabling interrupts, or changing page tables. If a user program tries one, the CPU raises an exception, and the kernel usually terminates the program (a segmentation fault on Linux).
+
+### 7. Why are system calls more expensive than normal function calls?
+
+A normal call is just a jump. A system call needs a mode switch, saving and restoring registers, and checks on the arguments. Because of this, programs try to make fewer and bigger system calls.
+
+### 8. What is the difference between an interrupt, a trap, and an exception?
+
+An interrupt comes from hardware and can happen at any time (key press, timer). A trap is caused on purpose by a program, like a system call. An exception is caused by a mistake in the program, like divide by zero or an invalid memory access.
+
+### 9. What is the difference between a mode switch and a context switch?
+
+A mode switch is going from user mode to kernel mode or back, inside the same process. A context switch is when the OS stops one process and starts another, which means saving and restoring the full process state. A mode switch is cheaper.
+
+### 10. What is a file descriptor?
+
+A file descriptor is a small number the kernel gives a process to refer to an open file, pipe, or socket. Every process starts with 0 (stdin), 1 (stdout), and 2 (stderr).
