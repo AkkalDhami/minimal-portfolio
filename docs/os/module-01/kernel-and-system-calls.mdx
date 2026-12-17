@@ -217,8 +217,17 @@ An interrupt comes from hardware and can happen at any time (key press, timer). 
 
 ### 9. What is the difference between a mode switch and a context switch?
 
-A mode switch is going from user mode to kernel mode or back, inside the same process. A context switch is when the OS stops one process and starts another, which means saving and restoring the full process state. A mode switch is cheaper.
+A mode switch is going from user mode to kernel mode or back, inside the same process. Very little is saved, so it is cheap.
+ 
+A context switch is when the OS stops one process and starts another. It must:
+ 
+- Save the old process's registers and PC in its PCB.
+- Load the new process's registers and PC.
+- Switch the memory mapping (page tables).
+- Live with a cold cache and TLB, because they still hold the old process's data.
+ 
+A context switch is more expensive, and it includes mode switches inside the kernel.
 
 ### 10. What is a file descriptor?
 
-A file descriptor is a small number the kernel gives a process to refer to an open file, pipe, or socket. Every process starts with 0 (stdin), 1 (stdout), and 2 (stderr).
+A file descriptor is a small number the kernel gives a process to refer to an open file, pipe, or socket. Every process starts with `0 (stdin)`, `1 (stdout)`, and `2 (stderr)`.
