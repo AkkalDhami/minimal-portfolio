@@ -15,10 +15,13 @@ import { ClientServerDiagram } from "./client-server-diagram";
 import { HowBrowserLoadsWebsite } from "./how-browser-loads-website";
 import { NetworkingCard } from "@/components/networking/networking-card";
 import { SqlPlayground } from "@/components/sql-playground/sql-playground";
+
 import { OSLayers } from "@/components/visuals/os-layers";
 import { MemoryHierarchy } from "@/components/visuals/memory-hierarchy";
 import { InstructionCycle } from "@/components/visuals/instruction-cycle";
 import { SyscallFlow } from "@/components/visuals/syscall-flow";
+import { BootProcess } from "@/components/visuals/boot-process";
+import { KernelStructures } from "@/components/visuals/kernel-structures";
 
 import {
   Accordion,
@@ -72,6 +75,8 @@ export const mdxComponents: MDXComponents = {
   InstructionCycle,
   MemoryHierarchy,
   SyscallFlow,
+  BootProcess,
+  KernelStructures,
 
   pre: Pre,
   PackageManagerTabs,
