@@ -1,0 +1,193 @@
+---
+title: OS Structures
+description: Monolithic, layered, microkernel, and hybrid kernels, plus the boot process.
+publishedAt: 2026-12-18
+---
+
+In the last topic you learned that the kernel runs in kernel mode and programs run in user mode.
+
+Now a design question: **what exactly goes inside the kernel, and what stays outside it?**
+
+The scheduler, memory manager, file system, network stack, device drivers... should they all be in the kernel? Different OS designers answered this in different ways. These answers are called **OS structures**.
+
+## The big trade-off
+
+| Put more inside the kernel | Put less inside the kernel |
+| --- | --- |
+| Faster (no extra switching) | Slower (more switching and messages) |
+| Bigger and more complex | Smaller and simpler |
+| A bug can crash everything | A bug stays inside one service |
+
+Every structure below is a different balance of speed and safety.
+
+## 1. Monolithic kernel
+
+Everything runs together in **one big program** in kernel space: scheduler, memory manager, file system, network stack, and drivers.
+
+- **Good**: very fast. Parts call each other with plain function calls. No message passing.
+- **Bad**: it is huge. A bug in any driver runs with full kernel power and can crash the whole system.
+- **Examples**: Linux, traditional Unix, BSD(Berkeley Software Distribution).
+
+## 2. Layered structure
+
+The OS is built as **layers**, like a cake. The bottom layer is the hardware, and the top layer is the user interface. Each layer can only use the layer directly below it.
+
+- **Good**: easy to build and debug. You test layer 0, then layer 1, and so on.
+- **Bad**: hard to decide what goes in which layer. A request has to pass through many layers, so it is slower.
+- **Examples**: the old THE operating system is the classic design. Network protocol stacks (TCP/IP) also use layers.
+
+In real systems, pure layering is rare. It is mostly used as an idea inside other designs.
+
+## 3. Microkernel
+
+Keep the kernel **as small as possible**. It only does the basics: scheduling, simple memory management, and **IPC(Inter-Process Communication)** (message passing between programs).
+
+Everything else, like the file system, drivers, and network, runs as normal programs in **user space**. They are called **servers**. They talk to each other by sending messages through the kernel.
+
+- **Good**: safe and easy to extend. If the disk driver crashes, only that program dies. The OS restarts it.
+- **Bad**: slower. A simple file read may need several messages and mode switches between servers.
+- **Examples**: Minix 3, QNX, L4, seL4.
+
+## 4. Hybrid kernel
+
+A mix of both. It starts with a microkernel-like design, but moves important services (like the file system and drivers) back into kernel space to get speed.
+
+- **Good**: a good balance of speed and structure.
+- **Bad**: many things still run in the kernel, so it has some of the monolithic risks.
+- **Examples**: Windows (NT family), macOS (its kernel, XNU, mixes Mach and BSD).
+
+## See the difference
+
+Switch between the four structures. Then press **Crash the disk driver** and see what happens in each one.
+
+<KernelStructures />
+
+## Quick comparison
+
+![Monolithic kernel vs microkernel](/docs/kernel-types.svg)
+
+| | Monolithic | Layered | Microkernel | Hybrid |
+| --- | --- | --- | --- | --- |
+| Where do services run? | All in kernel space | All in kernel space, in layers | In user space | Mixed |
+| Speed | Fastest | Slower | Slowest | Close to monolithic |
+| Safety | Low | Low to medium | High | Medium |
+| Size of kernel | Large | Medium | Very small | Medium to large |
+| Example | Linux | THE OS | Minix 3, QNX | Windows, macOS |
+
+An easy way to remember it:
+
+![Monolithic is one big all-in-one tool, microkernel is a small core with separate tools](/docs/kernel-analogy.png)
+
+- **Monolithic** is one big all-in-one tool. Fast to use, but if one part breaks, the whole tool is in trouble.
+- **Microkernel** is a small handle with separate tools you can swap. Safer and flexible, but you must connect them every time.
+
+## Is Linux monolithic or microkernel?
+
+Linux is **monolithic**. But it has a useful feature: **loadable kernel modules (LKM)**.
+
+A module is a piece of kernel code (often a driver) that you can **load or remove while the system is running**, with no reboot. Once loaded, it runs inside the kernel like any other kernel code.
+
+So Linux keeps the speed of a monolithic kernel, and still gets some of the flexibility of a modular design.
+
+```bash
+lsmod            # list the modules loaded in the kernel right now
+modinfo <name>   # details about one module
+```
+
+## The boot process
+
+When you press the power button, the kernel is not running yet. So how does it get started? Through a chain of small programs, each one loading the next. This is called **booting** (from "bootstrapping", pulling yourself up by your own bootstraps).
+
+Click through the steps. Notice who is in control at each step.
+
+<BootProcess />
+
+Some important words:
+
+| Word | Meaning |
+| --- | --- |
+| Firmware | Software stored on a chip on the motherboard. It runs first. Called **BIOS(Basic Input/Output System)** (old) or **UEFI(Unified Extensible Firmware Interface)** (modern). |
+| POST | Power-On Self Test. The firmware checks that the CPU, RAM, and devices work. |
+| Bootloader | A small program that loads the kernel into RAM. On Linux it is usually **GRUB**. |
+| initramfs | A small temporary file system loaded with the kernel, with the drivers needed to reach the real disk. |
+| PID 1 | The first user process (init or systemd). All other processes come from it. |
+
+BIOS vs UEFI in one line: UEFI is the modern replacement for BIOS. It starts faster, supports big disks (GPT), and has features like Secure Boot.
+
+## Try it yourself
+
+In Ubuntu (WSL):
+
+```bash
+ps -p 1 -o pid,comm     # who is PID 1 on your system?
+lsmod | head            # kernel modules (may be short on WSL)
+dmesg | head -20        # messages the kernel printed while booting
+```
+
+On WSL, Windows starts Linux for you, so you will not see the BIOS and GRUB steps. But PID 1 and `dmesg` still work and show the kernel part of the boot.
+
+## Quick recap
+
+- An **OS structure** is the way the kernel is organized: what is inside it and what is outside.
+- **Monolithic**: everything in one big kernel. Fast, but risky.
+- **Layered**: built in layers, each using the one below. Easy to debug, but slow.
+- **Microkernel**: tiny kernel, services in user space. Safe, but slower.
+- **Hybrid**: a mix of both. Windows and macOS.
+- Linux is monolithic, with **loadable modules**.
+- Booting goes: firmware (BIOS or UEFI), bootloader, kernel, PID 1, services.
+
+## Interview Questions
+
+### 1. What is a monolithic kernel? What are its pros and cons?
+
+A monolithic kernel runs all OS services (scheduler, memory, file system, network, drivers) together in kernel space as one big program.
+
+Pros: it is fast, because parts call each other directly. Cons: it is large, and a bug in any part, like a driver, can crash the whole system.
+
+### 2. What is a microkernel?
+
+A microkernel keeps only the most basic things in the kernel: scheduling, simple memory management, and IPC. Other services (file system, drivers, network) run as normal programs in user space and talk through messages.
+
+It is safer and easier to extend, but slower because of the message passing and extra mode switches.
+
+### 3. What is the difference between a monolithic kernel and a microkernel?
+
+In a monolithic kernel all services run in kernel space, so it is fast but one bug can crash everything. In a microkernel only the basics run in kernel space and the rest runs in user space, so it is safer and more modular, but slower.
+
+### 4. What is a hybrid kernel? Give examples.
+
+A hybrid kernel mixes both ideas. It has a microkernel-like design, but runs more services in kernel space for speed. Windows (NT family) and macOS (XNU) are examples.
+
+### 5. Is Linux a monolithic kernel or a microkernel?
+
+Linux is a monolithic kernel. But it supports loadable kernel modules, so drivers and other features can be added or removed at run time without a reboot.
+
+### 6. What is the layered approach in OS design? What are its pros and cons?
+
+The OS is divided into layers. Each layer uses only the services of the layer below it.
+
+Pros: easy to build, test, and debug one layer at a time. Cons: hard to define the layers well, and requests pass through many layers, which makes it slower.
+
+### 7. What is a loadable kernel module?
+
+It is a piece of kernel code, often a device driver, that can be loaded into or removed from a running kernel without rebooting. Once loaded, it runs in kernel space like the rest of the kernel.
+
+### 8. Why is a microkernel usually slower than a monolithic kernel?
+
+Services in a microkernel run in user space and talk using messages through the kernel. One request can need many message passes and mode switches. In a monolithic kernel the same work is just a function call inside the kernel.
+
+### 9. Explain the boot process.
+
+1. You power on, and the CPU runs the firmware (BIOS or UEFI).
+2. The firmware runs POST to check the hardware.
+3. It finds the boot device and loads the bootloader (for example GRUB).
+4. The bootloader loads the kernel into RAM and starts it.
+5. The kernel initializes memory, the CPU, and the drivers, and mounts the root file system.
+6. The kernel starts the first process, PID 1 (init or systemd).
+7. PID 1 starts the services and the login screen or shell.
+
+### 10. What is the difference between BIOS and UEFI? What is PID 1?
+
+BIOS is the old firmware. UEFI is the modern one, with faster startup, support for large disks (GPT), and features like Secure Boot.
+
+PID 1 is the first user-space process, started by the kernel at the end of boot (init or systemd). Every other process is a child, directly or indirectly, of PID 1.
