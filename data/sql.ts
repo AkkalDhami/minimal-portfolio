@@ -2,7 +2,6 @@ import { IModule } from "@/types/app.types";
 import { createModules } from "@/utils/networking";
 import {
   IconDatabase,
-  IconDatabaseCog,
   IconDatabaseEdit,
   IconDatabaseExclamation,
   IconDatabaseSearch
