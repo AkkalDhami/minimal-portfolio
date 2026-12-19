@@ -5,22 +5,32 @@ import { Heading } from "@/components/ui/heading";
 import { SubHeading } from "@/components/ui/sub-heading";
 import { IModule } from "@/types/app.types";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import { Section } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
-import { IconSearch, IconX } from "@tabler/icons-react";
-import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
+import {
+  IconBook,
+  IconLayoutGrid,
+  IconSearch,
+  IconX
+} from "@tabler/icons-react";
+import { CORE_MODULES } from "@/data/system-design";
 import { NetworkingModule } from "@/components/networking/networking-module";
-import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { Stat } from "@/components/shared/stat";
+
+const totalModules = CORE_MODULES.length;
+const totalChapters = CORE_MODULES.reduce(
+  (acc, module) => acc + module.topics.length,
+  0
+);
 
 export function SystemDesignSection({ home = false }: { home?: boolean }) {
   const [search, setSearch] = useState("");
 
   const limit = home ? 10 : 100;
 
-  const systemDesigns = home
-    ? SYSTEM_DESIGN_DATA.slice(0, limit)
-    : SYSTEM_DESIGN_DATA;
+  const systemDesigns = home ? CORE_MODULES.slice(0, limit) : CORE_MODULES;
 
   const filteredSystemDesigns = useMemo(() => {
     const query = search.toLowerCase().trim();
@@ -74,6 +84,16 @@ export function SystemDesignSection({ home = false }: { home?: boolean }) {
             </button>
           </div>
         )}
+
+        <div className="mt-4 flex flex-wrap justify-end gap-4">
+          <Stat
+            icon={IconLayoutGrid}
+            label="Total Modules"
+            value={totalModules}
+          />
+
+          <Stat icon={IconBook} label="Total Chapters" value={totalChapters} />
+        </div>
       </div>
 
       <div
@@ -85,22 +105,6 @@ export function SystemDesignSection({ home = false }: { home?: boolean }) {
           <NetworkingModule key={module.slug} module={module} />
         ))}
       </div>
-
-      {/* <div
-        className={cn(
-          "screen-line-after divide-edge grid"
-          // "sm:grid-cols-2 sm:divide-x"
-        )}>
-        {filteredSystemDesigns.length > 0 ? (
-          filteredSystemDesigns.map((playbook: IPlaybook) => (
-            <PlaybookCard data={playbook} key={playbook.slug} />
-          ))
-        ) : (
-          <div className="col-span-full px-4 py-10 text-center">
-            <p className="text-muted-foreground">No system designs found.</p>
-          </div>
-        )}
-      </div> */}
 
       {home && limit > 10 && (
         <div className="animate-fade-in-blur mt-2 flex items-center justify-center pb-2">
