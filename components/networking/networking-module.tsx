@@ -14,6 +14,7 @@ import { Route } from "next";
 import { cardSlide5Sound } from "@/sounds/card-slide-5";
 import { useSound } from "@/hooks/use-sound";
 import { Stat } from "@/components/shared/stat";
+import { ModuleBadge } from "@/components/shared/module-badge";
 
 export function NetworkingModule({ module }: { module: IModule }) {
   const [open, setOpen] = useState(false);
@@ -56,7 +57,10 @@ export function NetworkingModule({ module }: { module: IModule }) {
             {module.description}
           </p>
 
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-3">
+            {module.isCore !== undefined && (
+              <ModuleBadge isCore={module.isCore || false} className="hidden" />
+            )}
             <Stat label="Total Chapters" value={totalChapters} />
           </div>
         </div>
