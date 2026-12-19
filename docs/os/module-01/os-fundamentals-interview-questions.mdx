@@ -1,0 +1,132 @@
+---
+title: OS Fundamentals Interview Questions
+description: Commonly asked OS basics questions with simple, clear answers.
+publishedAt: 2026-12-19
+---
+
+This topic mixes everything from Module 01: what an OS is, how the CPU and memory work, user and kernel mode, system calls, kernel structures, and booting.
+
+Each topic had its own questions. Here the questions **connect** the topics, which is how real interviews feel.
+
+## Rapid fire
+
+Answer each one in one line.
+
+| Question                          | One-line answer                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| What is an OS?                    | System software that manages hardware and gives programs a safe, easy way to use it. |
+| What is the kernel?               | The core of the OS. It always runs in memory and controls the hardware.              |
+| What does the PC register hold?   | The address of the next instruction to run.                                          |
+| What is a cache hit?              | The data was found in the cache, so no slow trip to RAM.                             |
+| What is a privileged instruction? | A CPU instruction only kernel mode may run.                                          |
+| What is a system call?            | The controlled way for a program to ask the kernel for help.                         |
+| What is an ISR?                   | The function the kernel runs when an interrupt happens.                              |
+| What is a microkernel?            | A tiny kernel. File system, drivers, and network run in user space.                  |
+| What is PID 1?                    | The first user process, started by the kernel at the end of boot.                    |
+| What is a file descriptor?        | A small number the kernel gives a process for an open file, pipe, or socket.         |
+
+## Compare these
+
+The most common interview style is "what is the difference between A and B?" Know these pairs well.
+
+| Pair                            | Key difference                                                     |
+| ------------------------------- | ------------------------------------------------------------------ |
+| User mode vs kernel mode        | Limited power vs full power                                        |
+| Interrupt vs trap vs exception  | Hardware device vs program on purpose vs program by mistake        |
+| Mode switch vs context switch   | Same process changes privilege vs the CPU moves to another process |
+| Polling vs interrupt            | CPU keeps asking vs the device tells the CPU                       |
+| Stack vs heap                   | Automatic function memory vs memory you manage yourself            |
+| Library function vs system call | May stay in user space vs always enters the kernel                 |
+| Monolithic vs microkernel       | All services in the kernel vs only the basics in the kernel        |
+| BIOS vs UEFI                    | Old firmware vs modern firmware (faster, big disks, Secure Boot)   |
+
+## Interview Questions
+
+### 1. What happens when you type `ls` in the terminal and press Enter?
+
+At a high level:
+
+1. The shell (a user program) reads your command.
+2. The shell asks the kernel to create a new process (a system call, `fork`).
+3. In the new process, the shell asks the kernel to load the `ls` program (`execve`).
+4. `ls` uses system calls to read the directory, then `write` to print the names on the screen.
+5. `ls` ends with `exit`. The shell, which was waiting, shows the prompt again.
+
+We will study each of these steps in the Processes module.
+
+### 2. A program is stuck in an infinite loop. How does the OS get the CPU back?
+
+Using a **timer interrupt**. A hardware timer sends an interrupt at regular intervals. The CPU saves the program's state and jumps into the kernel (the ISR). The kernel can then decide to give the CPU to another program.
+
+The program cannot stop this, because the timer is controlled by the kernel and the interrupt is handled in kernel mode.
+
+### 3. Trace `printf("Hello")` from your code to the screen.
+
+- `printf` (library, user mode) formats the text.
+- It calls `write` (still the library).
+- `write` puts the syscall number and arguments in registers and runs the `syscall` instruction (a trap). The CPU switches to kernel mode.
+- The kernel checks the arguments and permission, and passes the bytes to the terminal driver.
+- The driver sends them to the screen.
+- The kernel returns, the CPU switches back to user mode, and your program continues.
+
+### 4. Who changes the mode bit? Can a user program change it?
+
+The **hardware** switches to kernel mode automatically on an interrupt, a trap (system call), or an exception. The **kernel** switches back to user mode when it returns to a user program.
+
+A user program cannot change it directly, because changing the mode bit is a privileged instruction. The only way into kernel mode is through the fixed doors: interrupts, traps, and exceptions.
+
+### 5. Why is a crash in the kernel worse than a crash in an application?
+
+An application crash only kills that one process, and the OS keeps running. The kernel controls everything, and it runs with full power. If it crashes, nothing is left to manage the system, so the whole system stops (a kernel panic on Linux, a blue screen on Windows).
+
+### 6. What happens if a user program tries to read kernel memory?
+
+The hardware blocks it, because user mode is not allowed to access kernel space. The CPU raises an exception and jumps into the kernel. The kernel sees the program broke the rules and stops it. On Linux you see **Segmentation fault**.
+
+### 7. How much slower is disk than RAM? Why does it matter?
+
+Roughly: RAM is about 100 ns, an SSD is about 100 microseconds (about 1000 times slower), and a hard disk is about 10 milliseconds (about 100,000 times slower).
+
+That is why the OS keeps data in RAM and cache whenever it can, and why programs avoid going to disk again and again.
+
+### 8. Why does the OS need hardware support? Could it protect the system with software only?
+
+No. If the CPU had no hardware protection, any program could simply ignore the OS and do what it wants. The OS needs help from the hardware:
+
+- The **mode bit** and privileged instructions, so only the kernel does dangerous things.
+- The **timer interrupt**, so the kernel can take the CPU back.
+- **Memory protection**, so programs cannot read each other's memory.
+
+### 9. Is a microkernel always better because it is safer?
+
+No, it is a trade-off. A microkernel is safer and easier to extend, because services run in user space and a failing service does not crash the kernel. But it is slower, because services talk through messages, which means more mode switches.
+
+That is why real systems like Windows and macOS use a hybrid design, and Linux stays monolithic for speed.
+
+### 10. Linux is monolithic and drivers run in the kernel. How does it handle the risk?
+
+- Strict code review and wide testing before code enters the kernel.
+- Loadable modules, so only the needed drivers are loaded.
+- Some things run in user space on purpose, for example file systems through FUSE.
+
+Linux accepts the risk because the speed gain is big, and the process around the code keeps quality high.
+
+### 11. Why do we need a bootloader? Why can't the firmware load the kernel directly?
+
+The firmware (BIOS or UEFI) is small and general. It does not know every file system, and it does not know where each OS keeps its kernel. A bootloader like GRUB understands the file system, finds the kernel, lets you choose between kernels or operating systems, passes options to the kernel, and loads it into RAM.
+
+### 12. What is the difference between a system call and an API?
+
+A system call is the low-level entry into the kernel (like `write`). An API is the set of functions a programmer uses (like POSIX or the C library). The API functions often call system calls inside. The same API can work on different systems, while the system calls underneath may be different.
+
+### 13. Name three events that make the CPU enter the kernel, and explain each.
+
+- **Interrupt**: a hardware device needs attention, for example a key press or the timer.
+- **Trap**: a program asks on purpose, for example a system call.
+- **Exception**: a program made a mistake, for example divide by zero or a bad memory access.
+
+### 14. A program is slow because it reads a file one byte at a time. What is wrong and how do you fix it?
+
+Each one-byte `read` is a system call, and every system call costs a mode switch. Thousands of them add up to a lot of wasted time. You can confirm it with `strace -c` (it counts the system calls).
+
+The fix is to read in bigger chunks, for example 4096 bytes at a time, or to use buffered I/O like `fread`, which reads big blocks and gives you the bytes from memory.
