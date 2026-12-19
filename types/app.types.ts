@@ -19,5 +19,6 @@ export interface IDocument extends IPlaybook {
 export interface IModule extends IPlaybook {
   order: number;
   topics: IDocument[];
+  isCore?: boolean;
   icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>;
 }

@@ -1,1182 +1,978 @@
-// import { IPlaybook } from "@/types/app.types";
-
 import { IModule } from "@/types/app.types";
 import { createModules } from "@/utils/networking";
 import {
   IconLayoutGrid,
   IconNetwork,
   IconApi,
-  IconRouter,
   IconDatabase,
   IconBolt,
   IconServer,
   IconMessage,
   IconScale,
-  IconSearch,
-  IconBroadcast,
   IconShieldCheck,
-  IconChartLine,
-  IconApps,
-  IconLock,
   IconCloud,
   IconTrendingUp,
-  IconGauge,
-  IconWorld,
-  IconPuzzle,
   IconBuildingSkyscraper,
-  IconArrowsExchange
+  IconListSearch,
+  IconSitemap,
+  IconStack2
 } from "@tabler/icons-react";
-
-// const SYSTEM_DESIGN_URL = "/docs/system-design";
-
-// export const SYSTEM_DESIGN_DATA = [
-//   {
-//     slug: "getting-started",
-//     title: "Getting Started",
-//     description:
-//       "Get started with system design by learning the basics of system design.",
-//     docs: `${SYSTEM_DESIGN_URL}/getting-started`
-//   },
-//   {
-//     slug: "magic-of-dns",
-//     title: "The Magic of DNS - How Does The Internet Work?",
-//     description:
-//       "DNS internals, resolution flow, and internet fundamentals from a system design perspective, with interview questions.",
-//     docs: `${SYSTEM_DESIGN_URL}/magic-of-dns`
-//   },
-//   {
-//     slug: "load-balancing",
-//     title: "Load Balancing - Distributing Traffic the Right Way",
-//     description:
-//       "How load balancers sit between users and servers, the algorithms they use, L4 vs L7, health checks, sticky sessions, and the trade-offs that come up in real systems.",
-//     docs: `${SYSTEM_DESIGN_URL}/load-balancing`
-//   }
-// ] satisfies IPlaybook[];
 
 export const SYSTEM_DESIGN_DATA: IModule[] = createModules([
   {
     slug: "module-01",
     title: "Module 01 - System Design Fundamentals",
     description:
-      "Learn how to translate requirements into system boundaries, guarantees, and trade-offs.",
+      "Learn how to turn requirements into system boundaries, guarantees, and trade-offs.",
     docs: "/docs/system-design/module-01",
     icon: IconLayoutGrid,
+    isCore: true,
     topics: [
       {
         slug: "what-is-system-design",
         title: "What System Design Actually Is",
         docs: "/what-is-system-design",
         description:
-          "Understand how to translate a fuzzy business requirement into a system with defined boundaries, guarantees, and trade-offs, not just a list of technologies."
+          "Turn a fuzzy business need into a system with clear boundaries, guarantees, and trade-offs."
       },
       {
         slug: "magic-of-dns",
         title: "The Magic of DNS - How Does The Internet Work?",
+        docs: "/magic-of-dns",
         description:
-          "DNS internals, resolution flow, and internet fundamentals from a system design perspective, with interview questions.",
-        docs: `/magic-of-dns`
+          "How DNS works and how a request travels across the internet."
       },
       {
         slug: "functional-vs-nonfunctional-requirements",
         title: "Functional vs Non-Functional Requirements",
         docs: "/functional-vs-nonfunctional-requirements",
         description:
-          "Learn how to separate what a system must do from how well it must do it, and why both shape the final architecture."
+          "Separate what a system must do from how well it must do it."
       },
       {
         slug: "capacity-estimation",
         title: "Capacity Estimation & Back-of-Envelope Math",
         docs: "/capacity-estimation",
-        description:
-          "Learn to estimate QPS, storage growth, and bandwidth from user counts so you can decide between one server and a thousand."
+        description: "Estimate QPS, storage, and bandwidth from user numbers."
       },
       {
         slug: "latency-budgeting",
         title: "Latency Budgeting",
         docs: "/latency-budgeting",
         description:
-          "Understand how to allocate a total latency budget across network hops, cache, and database calls, using p50/p95/p99 targets."
+          "Split a total latency target across network, cache, and database using p50, p95, and p99."
       },
       {
         slug: "load-balancing",
         title: "Load Balancing - Distributing Traffic the Right Way",
-        description:
-          "How load balancers sit between users and servers, the algorithms they use, L4 vs L7, health checks, sticky sessions, and the trade-offs that come up in real systems.",
-        docs: `/load-balancing`
+        docs: "/load-balancing",
+        description: "Algorithms, L4 vs L7, health checks, and sticky sessions."
       },
       {
         slug: "client-server-model",
         title: "Client-Server Model",
         docs: "/client-server-model",
         description:
-          "Learn the fundamental request-response relationship between clients and servers that underlies almost every system."
-      },
-      {
-        slug: "monolith-vs-distributed-system",
-        title: "Monolith vs Distributed System",
-        docs: "/monolith-vs-distributed-system",
-        description:
-          "Compare single-deployable monoliths with distributed systems and understand when each is the right starting point."
+          "The request-response relationship behind almost every system."
       },
       {
         slug: "trade-off-driven-design",
         title: "Trade-off Driven Decision-Making",
         docs: "/trade-off-driven-design",
         description:
-          "Understand why every architectural choice trades something for something else, and how to articulate those trade-offs clearly."
+          "Why every choice gives something up, and how to explain it."
+      },
+      {
+        slug: "module-01-interview-questions",
+        title: "Fundamentals Interview Questions",
+        docs: "/module-01-interview-questions",
+        description: "Mixed questions and comparisons for Module 01."
       }
     ]
   },
 
   {
     slug: "module-02",
-    title: "Module 02 - Networking & Internet Architecture",
+    title: "Module 02 - Networking & Internet Basics",
     description:
-      "Learn how requests travel across the network and how the edge speeds them up.",
+      "Learn how data travels between machines and how the edge makes it faster.",
     docs: "/docs/system-design/module-02",
     icon: IconNetwork,
+    isCore: true,
     topics: [
       {
         slug: "osi-tcp-ip-model",
         title: "OSI & TCP/IP Layers",
         docs: "/osi-tcp-ip-model",
         description:
-          "Understand how data is layered and transmitted from application to physical wire, and why this model underlies all networking."
-      },
-      {
-        slug: "dns-resolution",
-        title: "DNS Resolution",
-        docs: "/dns-resolution",
-        description:
-          "Learn how a domain name is resolved into an IP address before any request can reach a server."
+          "How data is layered from the application down to the wire."
       },
       {
         slug: "tcp-vs-udp",
         title: "TCP vs UDP",
         docs: "/tcp-vs-udp",
         description:
-          "Compare reliable, ordered TCP delivery with lightweight, connectionless UDP, and when to choose each."
+          "Reliable ordered delivery vs fast connectionless delivery, and when to pick each."
       },
       {
         slug: "http-1-2-3",
         title: "HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)",
         docs: "/http-1-2-3",
-        description:
-          "Learn how each HTTP generation changed connection handling and latency, and why QUIC matters for modern apps."
-      },
-      {
-        slug: "websockets-and-sse",
-        title: "WebSockets, Long Polling & Server-Sent Events",
-        docs: "/websockets-and-sse",
-        description:
-          "Compare real-time delivery mechanisms and understand their trade-offs in connection overhead and latency."
-      },
-      {
-        slug: "grpc-basics",
-        title: "gRPC over HTTP/2",
-        docs: "/grpc-basics",
-        description:
-          "Learn how gRPC uses HTTP/2 and protocol buffers for efficient, strongly-typed service-to-service communication."
+        description: "How each HTTP version changed connections and latency."
       },
       {
         slug: "tls-handshake-and-pki",
-        title: "TLS Handshake & PKI",
+        title: "HTTPS, TLS Handshake & Certificates",
         docs: "/tls-handshake-and-pki",
         description:
-          "Understand how encryption and identity verification happen over an untrusted network, including certificates and mTLS."
+          "How encryption and identity checks work over an open network."
       },
       {
         slug: "cdn-architecture",
-        title: "CDN & Edge Architecture",
+        title: "CDN & Edge Basics",
         docs: "/cdn-architecture",
         description:
-          "Learn how content delivery networks cache and serve data from edge locations to cut latency and origin load."
+          "How edge locations cut latency and protect the origin server."
       },
       {
-        slug: "edge-compute",
-        title: "Edge Compute & Anycast Routing",
-        docs: "/edge-compute",
-        description:
-          "Understand how compute pushed to the edge and anycast routing reduce global latency without re-architecting the backend."
+        slug: "module-02-interview-questions",
+        title: "Networking Interview Questions",
+        docs: "/module-02-interview-questions",
+        description: "Mixed questions and comparisons for Module 02."
       }
     ]
   },
+
   {
     slug: "module-03",
-    title: "Module 03 - API & Service Design",
+    title: "Module 03 - API Design & Service Resilience",
     description:
-      "Learn how to design contracts between services that stay stable as systems evolve.",
+      "Learn how to design stable APIs and keep calls between services safe.",
     docs: "/docs/system-design/module-03",
     icon: IconApi,
+    isCore: true,
     topics: [
       {
         slug: "api-design-paradigms",
-        title: "REST vs RPC vs GraphQL",
+        title: "REST vs RPC (gRPC) vs GraphQL",
         docs: "/api-design-paradigms",
         description:
-          "Compare API interaction models and learn to choose the right one for the consumer and use case."
+          "Compare API styles and pick the right one for the consumer."
       },
       {
         slug: "api-versioning",
-        title: "API Versioning & Backward Compatibility",
+        title: "API Versioning, Pagination & Backward Compatibility",
         docs: "/api-versioning",
         description:
-          "Learn how to evolve an API contract without breaking existing consumers, using additive changes and deprecation policies."
+          "Change an API without breaking clients, and page through big results safely."
       },
       {
         slug: "idempotency",
         title: "Idempotency & Safe Retries",
         docs: "/idempotency",
         description:
-          "Understand how to design operations so repeating them has no unintended side effect, using idempotency keys and dedup tables."
+          "Design operations that are safe to repeat, using idempotency keys."
+      },
+      {
+        slug: "retries-and-circuit-breakers",
+        title: "Timeouts, Retries, Backoff & Circuit Breakers",
+        docs: "/retries-and-circuit-breakers",
+        description:
+          "Call other services safely and stop failures from spreading."
       },
       {
         slug: "rate-limiting-algorithms",
         title: "Rate Limiting (Token Bucket, Sliding Window)",
         docs: "/rate-limiting-algorithms",
         description:
-          "Learn the major rate-limiting algorithms and how to enforce fair usage and protect services from overload."
+          "The main rate-limiting algorithms and how to protect a service."
       },
       {
         slug: "api-gateways",
-        title: "API Gateways & BFF Pattern",
+        title: "Reverse Proxy, API Gateway & BFF",
         docs: "/api-gateways",
         description:
-          "Understand how gateways centralize auth, routing, and throttling, and when a Backend-for-Frontend layer helps."
+          "Forward vs reverse proxy, central auth and routing, and Backend-for-Frontend."
+      },
+      {
+        slug: "module-03-interview-questions",
+        title: "API Design Interview Questions",
+        docs: "/module-03-interview-questions",
+        description: "Mixed questions and comparisons for Module 03."
       }
     ]
   },
+
   {
     slug: "module-04",
-    title: "Module 04 - Load Balancing & Traffic Management",
+    title: "Module 04 - Database Engineering I: Modeling & Storage Engines",
     description:
-      "Learn how traffic is distributed and how failures are contained before they cascade.",
+      "Learn how data is modeled and how databases store it on disk.",
     docs: "/docs/system-design/module-04",
-    icon: IconRouter,
+    icon: IconDatabase,
+    isCore: true,
     topics: [
       {
-        slug: "load-balancing-fundamentals",
-        title: "Load Balancing Fundamentals",
-        docs: "/load-balancing-fundamentals",
+        slug: "database-landscape",
+        title: "The Database Landscape: OLTP, OLAP & Choosing a Type",
+        docs: "/database-landscape",
         description:
-          "Learn how L4 and L7 load balancers distribute traffic using round robin, least connections, and consistent hashing."
+          "Map the database families and learn how to choose one from the workload."
       },
       {
-        slug: "health-checks-and-sticky-sessions",
-        title: "Health Checks & Sticky Sessions",
-        docs: "/health-checks-and-sticky-sessions",
-        description:
-          "Understand how load balancers detect unhealthy instances and route session-affine traffic correctly."
+        slug: "relational-modeling-and-normalization",
+        title: "Relational Modeling & Normalization (1NF to BCNF)",
+        docs: "/relational-modeling-and-normalization",
+        description: "Keys, relationships, ER diagrams, and normal forms."
       },
       {
-        slug: "global-traffic-management",
-        title: "Global Traffic Management (GeoDNS, Anycast)",
-        docs: "/global-traffic-management",
+        slug: "denormalization-and-access-patterns",
+        title: "Denormalization & Access-Pattern-First Modeling",
+        docs: "/denormalization-and-access-patterns",
         description:
-          "Learn how systems route users to the nearest healthy region using GeoDNS, anycast, and multi-region failover."
+          "Design the schema from the queries, and know when to break normal forms."
       },
       {
-        slug: "circuit-breakers",
-        title: "Circuit Breakers",
-        docs: "/circuit-breakers",
+        slug: "sql-query-essentials",
+        title: "SQL for System Design: Joins, Aggregates & Window Functions",
+        docs: "/sql-query-essentials",
         description:
-          "Learn how circuit breakers stop calling a failing downstream service to prevent cascading failure."
+          "The SQL you need to reason about query cost and data shape."
       },
       {
-        slug: "retries-and-backoff",
-        title: "Retries with Exponential Backoff & Jitter",
-        docs: "/retries-and-backoff",
+        slug: "how-databases-store-data",
+        title:
+          "How Databases Store Data: Pages, Rows, Columns & the Buffer Pool",
+        docs: "/how-databases-store-data",
         description:
-          "Understand how to retry failed requests safely without overwhelming a recovering service."
+          "Disk pages, heap files, row vs column layout, and memory caching inside a database."
       },
       {
-        slug: "bulkheads-and-timeouts",
-        title: "Bulkheads, Timeouts & Graceful Degradation",
-        docs: "/bulkheads-and-timeouts",
+        slug: "btree-storage-engines",
+        title: "B-Trees and B+Trees",
+        docs: "/btree-storage-engines",
         description:
-          "Learn how to isolate failures and degrade gracefully instead of failing the entire request."
+          "The read-optimized structure behind most relational databases."
       },
       {
-        slug: "backpressure-and-load-shedding",
-        title: "Backpressure & Load Shedding",
-        docs: "/backpressure-and-load-shedding",
+        slug: "lsm-tree-storage-engines",
+        title: "LSM-Trees, SSTables & Compaction",
+        docs: "/lsm-tree-storage-engines",
         description:
-          "Understand how systems protect themselves by slowing producers down or shedding excess load under pressure."
+          "The write-optimized structure behind Cassandra, RocksDB, and LevelDB."
+      },
+      {
+        slug: "write-ahead-log-and-recovery",
+        title: "Write-Ahead Log & Crash Recovery",
+        docs: "/write-ahead-log-and-recovery",
+        description:
+          "How databases stay durable and recover cleanly after a crash."
+      },
+      {
+        slug: "module-04-interview-questions",
+        title: "Database Modeling and Storage Interview Questions",
+        docs: "/module-04-interview-questions",
+        description: "Mixed questions and comparisons for Module 04."
       }
     ]
   },
+
   {
     slug: "module-05",
-    title: "Module 05 - Databases & Data Modeling",
+    title:
+      "Module 05 - Database Engineering II: Indexing, Queries & Transactions",
     description:
-      "Learn how to model, replicate, and partition data for real-world access patterns.",
+      "Learn how queries run fast and how concurrent writes stay correct.",
     docs: "/docs/system-design/module-05",
-    icon: IconDatabase,
+    icon: IconListSearch,
+    isCore: true,
     topics: [
       {
-        slug: "relational-vs-nonrelational-modeling",
-        title: "Relational vs Non-Relational Modeling",
-        docs: "/relational-vs-nonrelational-modeling",
+        slug: "indexing-fundamentals",
+        title:
+          "Indexing Fundamentals: Primary, Secondary, Composite & Covering",
+        docs: "/indexing-fundamentals",
         description:
-          "Learn to choose schema shape based on access patterns, comparing SQL with document, key-value, wide-column, and graph stores."
+          "How indexes speed up reads, what they cost on writes, and the leftmost-prefix rule."
       },
       {
-        slug: "normalization-and-denormalization",
-        title: "Normalization & Denormalization",
-        docs: "/normalization-and-denormalization",
-        description:
-          "Understand the trade-offs between normalized schemas and denormalized schemas optimized for read performance."
+        slug: "advanced-index-types",
+        title: "Advanced Indexes: Hash, Partial, Full-Text, Spatial & Bitmap",
+        docs: "/advanced-index-types",
+        description: "Specialised index types and when each one fits."
       },
       {
-        slug: "database-internals-btree-lsm",
-        title: "Database Internals: B-Trees vs LSM-Trees",
-        docs: "/database-internals-btree-lsm",
+        slug: "query-execution-and-optimizer",
+        title: "Query Execution & the Cost-Based Optimizer",
+        docs: "/query-execution-and-optimizer",
         description:
-          "Learn how storage engines organize data on disk, and why this explains the strengths of different databases."
+          "How a query is parsed, planned, and run, including join algorithms."
       },
       {
-        slug: "write-ahead-log-and-mvcc",
-        title: "Write-Ahead Log (WAL) & MVCC",
-        docs: "/write-ahead-log-and-mvcc",
+        slug: "query-optimization-practice",
+        title:
+          "Query Optimization in Practice: EXPLAIN, N+1 & Keyset Pagination",
+        docs: "/query-optimization-practice",
         description:
-          "Understand how databases guarantee durability with a WAL and handle concurrent access with multi-version concurrency control."
+          "Find and fix slow queries hands-on with real execution plans."
       },
       {
-        slug: "indexing-strategies",
-        title: "Indexing Strategies",
-        docs: "/indexing-strategies",
+        slug: "transactions-and-acid",
+        title: "Transactions & ACID",
+        docs: "/transactions-and-acid",
         description:
-          "Learn how primary, secondary, and covering indexes speed up queries, and their write-side costs."
+          "What atomicity, consistency, isolation, and durability really promise."
       },
       {
-        slug: "database-replication",
-        title: "Database Replication",
-        docs: "/database-replication",
+        slug: "isolation-levels-and-anomalies",
+        title: "Isolation Levels & Anomalies",
+        docs: "/isolation-levels-and-anomalies",
         description:
-          "Learn how leader-follower, multi-leader, and leaderless replication copy data for availability and read scaling."
+          "Dirty reads, phantoms, write skew, and which isolation level prevents each."
+      },
+      {
+        slug: "mvcc-and-snapshot-isolation",
+        title: "MVCC & Snapshot Isolation",
+        docs: "/mvcc-and-snapshot-isolation",
+        description:
+          "How databases let readers and writers work together without blocking."
+      },
+      {
+        slug: "locking-and-concurrency-control",
+        title: "Locking, Deadlocks & Optimistic vs Pessimistic Control",
+        docs: "/locking-and-concurrency-control",
+        description:
+          "Two-phase locking, row locks, deadlock handling, and version-based updates."
+      },
+      {
+        slug: "module-05-interview-questions",
+        title: "Indexing and Transactions Interview Questions",
+        docs: "/module-05-interview-questions",
+        description: "Mixed questions and comparisons for Module 05."
+      }
+    ]
+  },
+
+  {
+    slug: "module-06",
+    title:
+      "Module 06 - Database Engineering III: Replication, Sharding & NoSQL",
+    description:
+      "Learn how to scale a database across machines and when to use NoSQL.",
+    docs: "/docs/system-design/module-06",
+    icon: IconSitemap,
+    isCore: true,
+    topics: [
+      {
+        slug: "replication-fundamentals",
+        title: "Replication: Leader-Follower, Lag & Failover",
+        docs: "/replication-fundamentals",
+        description:
+          "Sync vs async replication, replication lag, and how failover works."
+      },
+      {
+        slug: "multi-leader-and-leaderless-replication",
+        title: "Multi-Leader & Leaderless Replication",
+        docs: "/multi-leader-and-leaderless-replication",
+        description:
+          "Write conflicts, conflict resolution, and Dynamo-style replication."
       },
       {
         slug: "partitioning-and-sharding",
         title: "Partitioning & Sharding",
         docs: "/partitioning-and-sharding",
         description:
-          "Understand how to split data across nodes using range, hash, and consistent-hash partitioning to scale writes."
+          "Range, hash, and directory partitioning, and secondary indexes across shards."
       },
       {
-        slug: "hot-partitions",
-        title: "Hot Partitions & Resharding",
-        docs: "/hot-partitions",
+        slug: "consistent-hashing",
+        title: "Consistent Hashing",
+        docs: "/consistent-hashing",
         description:
-          "Learn why uneven key distribution creates hot partitions, and how resharding fixes it without downtime."
+          "Add or remove nodes while moving only a small part of the data."
+      },
+      {
+        slug: "hot-partitions-and-resharding",
+        title: "Hot Partitions & Resharding",
+        docs: "/hot-partitions-and-resharding",
+        description:
+          "Why keys become uneven and how to rebalance without downtime."
+      },
+      {
+        slug: "nosql-databases-deep-dive",
+        title:
+          "NoSQL Deep Dive: Key-Value, Document, Wide-Column, Graph & Time-Series",
+        docs: "/nosql-databases-deep-dive",
+        description:
+          "How each NoSQL family works inside and which workload suits it."
       },
       {
         slug: "schema-migration",
-        title: "Data Migration & Schema Evolution",
+        title: "Zero-Downtime Schema Migration (Expand-Contract)",
         docs: "/schema-migration",
-        description:
-          "Learn how to change schema and storage in a live system with zero downtime, using expand-contract migrations."
+        description: "Change schema and storage in a live system safely."
+      },
+      {
+        slug: "module-06-interview-questions",
+        title: "Replication, Sharding and NoSQL Interview Questions",
+        docs: "/module-06-interview-questions",
+        description: "Mixed questions and comparisons for Module 06."
       }
     ]
   },
+
   {
-    slug: "module-06",
-    title: "Module 06 - Caching",
+    slug: "module-07",
+    title: "Module 07 - Caching",
     description:
-      "Learn how caching trades staleness for latency, from a single node to a distributed cluster.",
-    docs: "/docs/system-design/module-06",
+      "Learn how caching trades freshness for speed, from one node to a cluster.",
+    docs: "/docs/system-design/module-07",
     icon: IconBolt,
+    isCore: true,
     topics: [
       {
         slug: "caching-fundamentals",
         title: "Caching Fundamentals",
         docs: "/caching-fundamentals",
         description:
-          "Learn cache-aside, write-through, and write-back strategies, and how they trade staleness for latency."
+          "Cache-aside, write-through, and write-back, and what each trades away."
       },
       {
         slug: "cache-eviction-policies",
         title: "Cache Eviction Policies (LRU, LFU, ARC)",
         docs: "/cache-eviction-policies",
         description:
-          "Understand how caches decide what to keep when full, and how eviction policy choice affects hit rate."
+          "How a full cache decides what to drop and how that affects hit rate."
+      },
+      {
+        slug: "cache-invalidation-and-consistency",
+        title: "Cache Invalidation & Consistency",
+        docs: "/cache-invalidation-and-consistency",
+        description:
+          "Keep a cache and its source of truth close using invalidation and TTLs."
       },
       {
         slug: "cache-stampede",
         title: "Cache Stampede & Thundering Herd",
         docs: "/cache-stampede",
         description:
-          "Learn why simultaneous cache misses can overwhelm a database, and how to prevent it."
+          "Why many misses at once can crush a database, and how to prevent it."
       },
       {
-        slug: "cache-consistency",
-        title: "Cache Consistency & Invalidation",
-        docs: "/cache-consistency",
+        slug: "distributed-caching-and-redis",
+        title: "Distributed Caching with Redis & Memcached",
+        docs: "/distributed-caching-and-redis",
         description:
-          "Understand how to keep a cache and its source of truth in sync using invalidation and TTL-based staleness tolerance."
+          "Scale caching across machines and see the ideas in a real system."
       },
       {
-        slug: "distributed-caching",
-        title: "Distributed Caching",
-        docs: "/distributed-caching",
-        description:
-          "Learn how to scale caching beyond one machine using partitioned caches and consistent hashing across nodes."
-      },
-      {
-        slug: "redis-as-implementation",
-        title: "Redis & Memcached as Implementations",
-        docs: "/redis-as-implementation",
-        description:
-          "See how Redis and Memcached implement the caching concepts above in a production-ready system."
+        slug: "module-07-interview-questions",
+        title: "Caching Interview Questions",
+        docs: "/module-07-interview-questions",
+        description: "Mixed questions and comparisons for Module 07."
       }
     ]
   },
+
   {
-    slug: "module-07",
-    title: "Module 07 - Distributed Systems Foundations",
+    slug: "module-08",
+    title: "Module 08 - Distributed Systems Essentials",
     description:
-      "Learn why distributed systems are hard, and how nodes agree despite failure.",
-    docs: "/docs/system-design/module-07",
-    icon: IconServer,
+      "Learn the core rules of distributed data and how multi-node writes stay correct.",
+    docs: "/docs/system-design/module-08",
+    icon: IconScale,
+    isCore: true,
     topics: [
       {
         slug: "why-distributed-systems-are-hard",
         title: "Why Distributed Systems Are Hard",
         docs: "/why-distributed-systems-are-hard",
         description:
-          "Understand partial failure, unreliable networks, and the lack of a shared clock or shared memory."
+          "Partial failure, unreliable networks, and no shared clock or memory."
       },
       {
-        slug: "logical-clocks",
-        title: "Logical & Vector Clocks",
-        docs: "/logical-clocks",
+        slug: "cap-theorem-and-pacelc",
+        title: "CAP Theorem & PACELC",
+        docs: "/cap-theorem-and-pacelc",
         description:
-          "Learn how systems establish a notion of event ordering without a synchronized physical clock."
-      },
-      {
-        slug: "consensus-paxos-raft",
-        title: "Consensus: Paxos & Raft",
-        docs: "/consensus-paxos-raft",
-        description:
-          "Learn how multiple nodes agree on a single value despite failures, using Raft's leader election and log replication."
-      },
-      {
-        slug: "quorum-reads-writes",
-        title: "Quorum Reads & Writes",
-        docs: "/quorum-reads-writes",
-        description:
-          "Understand how quorum-based reads and writes trade consistency for availability in replicated systems."
-      },
-      {
-        slug: "leader-election",
-        title: "Leader Election & Coordination Services",
-        docs: "/leader-election",
-        description:
-          "Learn how systems pick a single coordinator among peers and handle its failure using services like ZooKeeper or etcd."
-      },
-      {
-        slug: "gossip-protocols",
-        title: "Gossip Protocols & Failure Detection",
-        docs: "/gossip-protocols",
-        description:
-          "Understand how state and health propagate across a cluster without a central coordinator."
-      }
-    ]
-  },
-  {
-    slug: "module-08",
-    title: "Module 08 - Messaging & Event-Driven Architecture",
-    description:
-      "Learn how systems decouple producers and consumers and process events reliably.",
-    docs: "/docs/system-design/module-08",
-    icon: IconMessage,
-    topics: [
-      {
-        slug: "messaging-fundamentals",
-        title: "Messaging Fundamentals",
-        docs: "/messaging-fundamentals",
-        description:
-          "Learn how queues and pub/sub topics decouple producers and consumers for independent scaling."
-      },
-      {
-        slug: "delivery-semantics",
-        title: "Delivery Semantics (At-Least-Once vs Exactly-Once)",
-        docs: "/delivery-semantics",
-        description:
-          "Understand the guarantees a messaging system actually gives, and why exactly-once is so hard to achieve."
-      },
-      {
-        slug: "message-ordering",
-        title: "Message Ordering & Partitioning",
-        docs: "/message-ordering",
-        description:
-          "Learn how partitioning affects ordering guarantees, and how to design for order-sensitive consumers."
-      },
-      {
-        slug: "consumer-groups-and-backpressure",
-        title: "Consumer Groups & Backpressure",
-        docs: "/consumer-groups-and-backpressure",
-        description:
-          "Understand how consumer groups scale processing, and how backpressure prevents slow consumers from causing failure."
-      },
-      {
-        slug: "dead-letter-queues",
-        title: "Dead-Letter Queues & Poison Messages",
-        docs: "/dead-letter-queues",
-        description:
-          "Learn how systems isolate messages that repeatedly fail processing instead of blocking the whole pipeline."
-      },
-      {
-        slug: "kafka-internals",
-        title: "Kafka Internals",
-        docs: "/kafka-internals",
-        description:
-          "Learn how Kafka implements partitions, replication, offsets, and in-sync replicas as a log-based broker."
-      },
-      {
-        slug: "change-data-capture",
-        title: "Change Data Capture (CDC)",
-        docs: "/change-data-capture",
-        description:
-          "Understand how CDC captures database changes as a stream of events for downstream consumers."
-      },
-      {
-        slug: "event-sourcing-cqrs",
-        title: "Event Sourcing & CQRS",
-        docs: "/event-sourcing-cqrs",
-        description:
-          "Learn how storing state as a sequence of events and separating reads from writes powers audit trails and scale."
-      }
-    ]
-  },
-  {
-    slug: "module-09",
-    title: "Module 09 - Consistency & Availability",
-    description:
-      "Learn the theoretical guardrails that frame every distributed data trade-off.",
-    docs: "/docs/system-design/module-09",
-    icon: IconScale,
-    topics: [
-      {
-        slug: "cap-theorem",
-        title: "CAP Theorem",
-        docs: "/cap-theorem",
-        description:
-          "Learn why a system must choose consistency or availability under a network partition, and common misreadings of CAP."
-      },
-      {
-        slug: "pacelc",
-        title: "PACELC",
-        docs: "/pacelc",
-        description:
-          "Understand how PACELC extends CAP to describe latency-consistency trade-offs even without a partition."
+          "The partition trade-off, common mistakes, and the latency trade-off without a partition."
       },
       {
         slug: "consistency-models",
         title: "Consistency Models",
         docs: "/consistency-models",
         description:
-          "Learn the spectrum from strong to eventual consistency, including causal and read-your-writes guarantees."
+          "From strong to eventual, including causal and read-your-writes."
       },
       {
-        slug: "quorum-and-replication-consistency",
-        title: "Quorum & Replication Consistency",
-        docs: "/quorum-and-replication-consistency",
+        slug: "quorum-reads-writes",
+        title: "Quorum Reads & Writes",
+        docs: "/quorum-reads-writes",
         description:
-          "Understand how tuning N/W/R quorum values lets you dial consistency per-operation rather than system-wide."
+          "Tune N, W, and R to trade consistency against availability."
       },
       {
-        slug: "read-repair-and-anti-entropy",
-        title: "Read Repair & Anti-Entropy (Merkle Trees)",
-        docs: "/read-repair-and-anti-entropy",
-        description:
-          "Learn how replicas reconcile differences in the background using read repair, hinted handoff, and Merkle trees."
-      }
-    ]
-  },
-  {
-    slug: "module-10",
-    title: "Module 10 - Distributed Transactions",
-    description:
-      "Learn how systems keep multi-node writes correct without blocking everything.",
-    docs: "/docs/system-design/module-10",
-    icon: IconArrowsExchange,
-    topics: [
-      {
-        slug: "transaction-fundamentals",
-        title: "Transaction Fundamentals (ACID)",
-        docs: "/transaction-fundamentals",
-        description:
-          "Learn atomicity, consistency, isolation, and durability, and why these guarantees are hard across nodes."
-      },
-      {
-        slug: "isolation-levels",
-        title: "Isolation Levels",
-        docs: "/isolation-levels",
-        description:
-          "Understand read committed, repeatable read, and serializable isolation, and the anomalies each one prevents."
+        slug: "consensus-and-leader-election",
+        title: "Consensus & Leader Election (Raft, ZooKeeper, etcd)",
+        docs: "/consensus-and-leader-election",
+        description: "How nodes agree on one value and pick one leader."
       },
       {
         slug: "two-phase-commit",
-        title: "Two-Phase & Three-Phase Commit",
+        title: "Two-Phase Commit",
         docs: "/two-phase-commit",
         description:
-          "Learn how coordinator-based protocols achieve atomic commits across nodes, and why they can block on failure."
+          "Atomic commits across nodes and why the protocol can block."
       },
       {
         slug: "saga-pattern",
         title: "Saga Pattern",
         docs: "/saga-pattern",
         description:
-          "Learn how sagas achieve eventual atomicity through local transactions and compensations, without locking resources."
+          "Local transactions plus compensations instead of global locks."
       },
       {
         slug: "distributed-locks",
         title: "Distributed Locks",
         docs: "/distributed-locks",
         description:
-          "Understand how to ensure mutual exclusion across nodes using consensus stores, leases, and fencing tokens."
+          "Mutual exclusion across nodes using leases and fencing tokens."
+      },
+      {
+        slug: "module-08-interview-questions",
+        title: "Distributed Systems Interview Questions",
+        docs: "/module-08-interview-questions",
+        description: "Mixed questions and comparisons for Module 08."
       }
     ]
   },
+
   {
-    slug: "module-11",
-    title: "Module 11 - Storage Systems",
+    slug: "module-09",
+    title: "Module 09 - Messaging & Real-Time Systems",
     description:
-      "Learn the storage abstractions behind files, blobs, and billion-scale lookups.",
-    docs: "/docs/system-design/module-11",
-    icon: IconCloud,
+      "Learn how to decouple services with events and push live updates to users.",
+    docs: "/docs/system-design/module-09",
+    icon: IconMessage,
+    isCore: true,
     topics: [
       {
-        slug: "object-block-file-storage",
-        title: "Object, Block & File Storage",
-        docs: "/object-block-file-storage",
+        slug: "messaging-fundamentals",
+        title: "Messaging Fundamentals",
+        docs: "/messaging-fundamentals",
         description:
-          "Compare storage abstractions and learn which access pattern each one is built for."
+          "Queues and pub/sub topics, and how they let producers and consumers scale on their own."
       },
       {
-        slug: "distributed-file-systems",
-        title: "Distributed File Systems (HDFS/GFS)",
-        docs: "/distributed-file-systems",
+        slug: "delivery-semantics",
+        title: "Delivery Semantics, Retries & Dead-Letter Queues",
+        docs: "/delivery-semantics",
         description:
-          "Learn how distributed file systems replicate and serve large files across many machines."
+          "At-least-once vs exactly-once, and how to isolate poison messages."
       },
       {
-        slug: "erasure-coding",
-        title: "Erasure Coding vs Replication",
-        docs: "/erasure-coding",
+        slug: "message-ordering",
+        title: "Message Ordering, Partitioning & Consumer Groups",
+        docs: "/message-ordering",
         description:
-          "Understand how erasure coding achieves durability with less storage overhead than full replication."
+          "What order you can promise and how consumer groups scale processing."
       },
       {
-        slug: "chunked-blob-storage",
-        title: "Chunked & Content-Addressable Storage",
-        docs: "/chunked-blob-storage",
+        slug: "kafka-internals",
+        title: "Kafka Internals",
+        docs: "/kafka-internals",
         description:
-          "Learn how large files are split into chunks for parallel upload, resumability, and deduplication."
+          "Partitions, offsets, replication, and in-sync replicas in a log-based broker."
       },
       {
-        slug: "bloom-filters",
-        title: "Bloom Filters",
-        docs: "/bloom-filters",
+        slug: "change-data-capture",
+        title: "CDC & the Transactional Outbox",
+        docs: "/change-data-capture",
         description:
-          "Learn how Bloom filters test set membership with massive space savings at the cost of false positives."
+          "Turn database changes into events without losing or duplicating them."
       },
-      {
-        slug: "hyperloglog-count-min-sketch",
-        title: "HyperLogLog & Count-Min Sketch",
-        docs: "/hyperloglog-count-min-sketch",
-        description:
-          "Understand how probabilistic structures estimate cardinality and frequency at billion-scale."
-      },
-      {
-        slug: "merkle-trees",
-        title: "Merkle Trees",
-        docs: "/merkle-trees",
-        description:
-          "Learn how Merkle trees efficiently detect data differences between replicas without comparing everything."
-      }
-    ]
-  },
-  {
-    slug: "module-12",
-    title: "Module 12 - Search Systems",
-    description:
-      "Learn how text, attributes, and embeddings become efficiently queryable.",
-    docs: "/docs/system-design/module-12",
-    icon: IconSearch,
-    topics: [
-      {
-        slug: "inverted-index",
-        title: "Inverted Index & Ranking (TF-IDF, BM25)",
-        docs: "/inverted-index",
-        description:
-          "Learn how inverted indexes and ranking algorithms make text efficiently searchable beyond simple DB queries."
-      },
-      {
-        slug: "distributed-search-architecture",
-        title: "Distributed Search Architecture",
-        docs: "/distributed-search-architecture",
-        description:
-          "Learn how a search index is sharded and replicated across nodes, with scatter-gather query fan-out."
-      },
-      {
-        slug: "near-real-time-indexing",
-        title: "Near Real-Time Indexing",
-        docs: "/near-real-time-indexing",
-        description:
-          "Understand how search systems make newly written data searchable within seconds."
-      },
-      {
-        slug: "vector-and-semantic-search",
-        title: "Vector & Semantic Search",
-        docs: "/vector-and-semantic-search",
-        description:
-          "Learn how embeddings and approximate nearest neighbor algorithms power similarity and semantic search."
-      }
-    ]
-  },
-  {
-    slug: "module-13",
-    title: "Module 13 - Real-Time Systems",
-    description:
-      "Learn how systems push updates to millions of concurrently connected users.",
-    docs: "/docs/system-design/module-13",
-    icon: IconBroadcast,
-    topics: [
       {
         slug: "real-time-delivery-models",
-        title: "Real-Time Delivery Models",
+        title: "Real-Time Delivery: Polling, WebSockets, SSE & Presence",
         docs: "/real-time-delivery-models",
         description:
-          "Compare polling, long polling, WebSockets, and push notifications for delivering real-time updates."
-      },
-      {
-        slug: "presence-and-connection-management",
-        title: "Presence & Connection Management",
-        docs: "/presence-and-connection-management",
-        description:
-          "Learn how systems track who is online and route messages to the right server at massive connection scale."
+          "Ways to push updates and how to track who is online at scale."
       },
       {
         slug: "fan-out-strategies",
         title: "Fan-Out on Write vs Fan-Out on Read",
         docs: "/fan-out-strategies",
         description:
-          "Understand the trade-offs of pushing updates to followers immediately versus computing them on read."
+          "Push updates to followers now or build the view when they ask."
       },
       {
-        slug: "operational-transformation-crdts",
-        title: "Operational Transformation & CRDTs",
-        docs: "/operational-transformation-crdts",
-        description:
-          "Learn how real-time collaborative apps merge concurrent edits from multiple users without conflict."
+        slug: "module-09-interview-questions",
+        title: "Messaging and Real-Time Interview Questions",
+        docs: "/module-09-interview-questions",
+        description: "Mixed questions and comparisons for Module 09."
       }
     ]
   },
+
   {
-    slug: "module-14",
-    title: "Module 14 - Reliability & Fault Tolerance",
-    description: "Learn how systems detect, contain, and recover from failure.",
-    docs: "/docs/system-design/module-14",
-    icon: IconShieldCheck,
-    topics: [
-      {
-        slug: "failure-modes",
-        title: "Failure Modes (SPOF, Cascading Failures, Noisy Neighbors)",
-        docs: "/failure-modes",
-        description:
-          "Learn how individual and cascading failures actually happen, from single points of failure to noisy neighbors."
-      },
-      {
-        slug: "redundancy-and-failover",
-        title: "Redundancy & Automated Failover",
-        docs: "/redundancy-and-failover",
-        description:
-          "Understand how active-active and active-passive redundancy eliminate single points of failure."
-      },
-      {
-        slug: "slo-sli-sla",
-        title: "SLO, SLI & SLA",
-        docs: "/slo-sli-sla",
-        description:
-          "Learn how to quantify and contract reliability using service level indicators, objectives, and agreements."
-      },
-      {
-        slug: "error-budgets",
-        title: "Error Budgets",
-        docs: "/error-budgets",
-        description:
-          "Understand how error budgets balance release velocity against reliability targets."
-      },
-      {
-        slug: "disaster-recovery",
-        title: "Disaster Recovery (RPO/RTO)",
-        docs: "/disaster-recovery",
-        description:
-          "Learn how systems plan to survive the loss of an entire region, using backup strategies and recovery targets."
-      },
-      {
-        slug: "chaos-engineering",
-        title: "Chaos Engineering",
-        docs: "/chaos-engineering",
-        description:
-          "Learn how proactively injecting failure validates that your resilience design actually works."
-      }
-    ]
-  },
-  {
-    slug: "module-15",
-    title: "Module 15 - Observability",
-    description: "Learn how to see inside a running distributed system.",
-    docs: "/docs/system-design/module-15",
-    icon: IconChartLine,
-    topics: [
-      {
-        slug: "metrics-and-monitoring",
-        title: "Metrics & Monitoring",
-        docs: "/metrics-and-monitoring",
-        description:
-          "Learn how time-series metrics, dashboards, and alerting give quantitative signals of system health."
-      },
-      {
-        slug: "structured-logging",
-        title: "Structured Logging & Aggregation",
-        docs: "/structured-logging",
-        description:
-          "Understand how centralized, structured logs become the primary tool for root-causing incidents."
-      },
-      {
-        slug: "distributed-tracing",
-        title: "Distributed Tracing",
-        docs: "/distributed-tracing",
-        description:
-          "Learn how to follow a single request across many services to find where latency or errors originate."
-      }
-    ]
-  },
-  {
-    slug: "module-16",
-    title: "Module 16 - Microservices",
+    slug: "module-10",
+    title: "Module 10 - Scalability, Reliability & Observability",
     description:
-      "Learn how to split systems along the right boundaries and keep data consistent across them.",
-    docs: "/docs/system-design/module-16",
-    icon: IconApps,
-    topics: [
-      {
-        slug: "service-decomposition",
-        title: "Service Decomposition & Bounded Contexts",
-        docs: "/service-decomposition",
-        description:
-          "Learn how to split a system along the right boundaries using domain-driven design's bounded contexts."
-      },
-      {
-        slug: "strangler-fig-pattern",
-        title: "Monolith-to-Microservices Migration",
-        docs: "/strangler-fig-pattern",
-        description:
-          "Understand how the strangler fig pattern incrementally migrates a monolith to microservices."
-      },
-      {
-        slug: "service-discovery",
-        title: "Service Discovery & Service Mesh",
-        docs: "/service-discovery",
-        description:
-          "Learn how services find and communicate with each other reliably as the fleet grows past a handful of instances."
-      },
-      {
-        slug: "data-ownership-across-services",
-        title: "Data Ownership & Consistency Across Services",
-        docs: "/data-ownership-across-services",
-        description:
-          "Understand how to avoid shared-database anti-patterns while keeping data consistent enough across services."
-      }
-    ]
-  },
-  {
-    slug: "module-17",
-    title: "Module 17 - Security",
-    description:
-      "Learn how to protect identity, data, and the system itself from abuse.",
-    docs: "/docs/system-design/module-17",
-    icon: IconLock,
-    topics: [
-      {
-        slug: "authentication-vs-authorization",
-        title: "Authentication vs Authorization",
-        docs: "/authentication-vs-authorization",
-        description:
-          "Understand the difference between verifying identity and verifying permission, and how sessions and tokens implement each."
-      },
-      {
-        slug: "oauth2-oidc",
-        title: "OAuth2 & OIDC",
-        docs: "/oauth2-oidc",
-        description:
-          "Learn how modern authorization delegation and identity protocols work, including JWTs and their pitfalls."
-      },
-      {
-        slug: "rbac-abac",
-        title: "RBAC & ABAC",
-        docs: "/rbac-abac",
-        description:
-          "Compare role-based and attribute-based access control models for enforcing permissions."
-      },
-      {
-        slug: "encryption-and-key-management",
-        title: "Encryption at Rest/Transit & Key Management",
-        docs: "/encryption-and-key-management",
-        description:
-          "Learn how systems protect data at rest and in transit, and how key management services keep secrets safe."
-      },
-      {
-        slug: "ddos-mitigation",
-        title: "DDoS Mitigation & Abuse Prevention",
-        docs: "/ddos-mitigation",
-        description:
-          "Understand how systems defend against abuse and denial-of-service traffic at the edge and API layer."
-      }
-    ]
-  },
-  {
-    slug: "module-18",
-    title: "Module 18 - Cloud & Infrastructure",
-    description:
-      "Learn how workloads are deployed, scaled, and isolated in modern cloud infrastructure.",
-    docs: "/docs/system-design/module-18",
-    icon: IconCloud,
-    topics: [
-      {
-        slug: "compute-models",
-        title: "VMs vs Containers vs Serverless",
-        docs: "/compute-models",
-        description:
-          "Compare execution models and understand how each affects cost, cold-start latency, and operational overhead."
-      },
-      {
-        slug: "autoscaling",
-        title: "Autoscaling",
-        docs: "/autoscaling",
-        description:
-          "Learn how systems automatically add or remove capacity in response to load."
-      },
-      {
-        slug: "infrastructure-as-code",
-        title: "Infrastructure as Code",
-        docs: "/infrastructure-as-code",
-        description:
-          "Understand how declarative infrastructure definitions make environments reproducible and auditable."
-      },
-      {
-        slug: "deployment-strategies",
-        title: "Blue-Green & Canary Deployments",
-        docs: "/deployment-strategies",
-        description:
-          "Learn how to roll out changes safely using blue-green deployments, canary releases, and feature flags."
-      },
-      {
-        slug: "zero-downtime-deployment",
-        title: "Zero-Downtime Deployment",
-        docs: "/zero-downtime-deployment",
-        description:
-          "Understand the techniques that let production systems deploy changes without interrupting traffic."
-      },
-      {
-        slug: "multi-tenancy",
-        title: "Multi-Tenancy & Isolation",
-        docs: "/multi-tenancy",
-        description:
-          "Learn how to share infrastructure across tenants without data leakage or noisy-neighbor performance issues."
-      }
-    ]
-  },
-  {
-    slug: "module-19",
-    title: "Module 19 - Scalability",
-    description:
-      "Learn the fundamental levers for scaling reads, writes, and compute.",
-    docs: "/docs/system-design/module-19",
+      "Learn how to scale a system, keep it up, and see what it is doing.",
+    docs: "/docs/system-design/module-10",
     icon: IconTrendingUp,
+    isCore: true,
     topics: [
       {
-        slug: "horizontal-vs-vertical-scaling",
-        title: "Horizontal vs Vertical Scaling",
-        docs: "/horizontal-vs-vertical-scaling",
+        slug: "scaling-fundamentals",
+        title: "Horizontal vs Vertical Scaling & Autoscaling",
+        docs: "/scaling-fundamentals",
         description:
-          "Learn the two axes of scaling, their limits, and why statelessness enables horizontal scale."
-      },
-      {
-        slug: "bottleneck-identification",
-        title: "Bottleneck Identification",
-        docs: "/bottleneck-identification",
-        description:
-          "Learn how to find the actual constraint in a system, whether it's CPU, I/O, network, or lock contention."
+          "The two axes of scaling, why stateless services scale out, and how autoscaling reacts."
       },
       {
         slug: "scaling-reads-vs-writes",
         title: "Scaling Reads vs Writes",
         docs: "/scaling-reads-vs-writes",
+        description: "Why reads and writes need different toolkits."
+      },
+      {
+        slug: "latency-throughput-and-concurrency",
+        title: "Bottlenecks, Latency vs Throughput & Connection Pooling",
+        docs: "/latency-throughput-and-concurrency",
         description:
-          "Understand why read-scaling and write-scaling require almost entirely different toolkits."
+          "Find the real limit, then tune with batching, pools, and async I/O."
+      },
+      {
+        slug: "failure-modes-and-redundancy",
+        title: "Failure Modes, Redundancy & Failover",
+        docs: "/failure-modes-and-redundancy",
+        description:
+          "SPOF, cascading failure, and active-active vs active-passive designs."
+      },
+      {
+        slug: "slo-sli-sla",
+        title: "SLI, SLO, SLA & Error Budgets",
+        docs: "/slo-sli-sla",
+        description: "Measure reliability and balance it against release speed."
+      },
+      {
+        slug: "disaster-recovery",
+        title: "Backups & Disaster Recovery (RPO/RTO)",
+        docs: "/disaster-recovery",
+        description:
+          "Backups, point-in-time recovery, and surviving the loss of a region."
+      },
+      {
+        slug: "observability",
+        title: "Observability: Metrics, Logs & Distributed Tracing",
+        docs: "/observability",
+        description:
+          "See what a running system is doing and find root causes fast."
+      },
+      {
+        slug: "module-10-interview-questions",
+        title: "Scalability and Reliability Interview Questions",
+        docs: "/module-10-interview-questions",
+        description: "Mixed questions and comparisons for Module 10."
       }
     ]
   },
+
   {
-    slug: "module-20",
-    title: "Module 20 - Performance Engineering",
+    slug: "module-11",
+    title: "Module 11 - Microservices, Deployment & Security Essentials",
     description:
-      "Learn to optimize for latency, throughput, and resource efficiency.",
-    docs: "/docs/system-design/module-20",
-    icon: IconGauge,
+      "Learn how to split services, ship changes safely, and handle login and access.",
+    docs: "/docs/system-design/module-11",
+    icon: IconCloud,
+    isCore: true,
     topics: [
       {
-        slug: "latency-vs-throughput",
-        title: "Latency vs Throughput Optimization",
-        docs: "/latency-vs-throughput",
-        description:
-          "Learn why optimizing latency and throughput are often in tension, and how batching and pipelining trade one for the other."
+        slug: "service-decomposition",
+        title: "Monolith vs Microservices & Service Decomposition",
+        docs: "/service-decomposition",
+        description: "When to split, bounded contexts, and who owns which data."
       },
       {
-        slug: "connection-pooling",
-        title: "Connection Pooling & Async I/O",
-        docs: "/connection-pooling",
+        slug: "service-discovery",
+        title: "Service Discovery",
+        docs: "/service-discovery",
         description:
-          "Understand how connection pooling and asynchronous I/O reduce overhead under high concurrency."
+          "How services find and call each other as instances come and go."
       },
       {
-        slug: "resource-level-tuning",
-        title: "Resource-Level Tuning (GC Pauses, CPU vs I/O Bound)",
-        docs: "/resource-level-tuning",
+        slug: "compute-models",
+        title: "VMs vs Containers vs Serverless",
+        docs: "/compute-models",
+        description: "Compare cost, cold starts, and operational effort."
+      },
+      {
+        slug: "deployment-strategies",
+        title: "Blue-Green, Canary & Zero-Downtime Deployments",
+        docs: "/deployment-strategies",
+        description: "Roll out changes safely, with feature flags."
+      },
+      {
+        slug: "authentication-and-authorization",
+        title: "Authentication & Authorization (Sessions, Tokens, RBAC)",
+        docs: "/authentication-and-authorization",
+        description: "Verify who a user is, then decide what they may do."
+      },
+      {
+        slug: "oauth2-oidc",
+        title: "OAuth2, OIDC & JWT",
+        docs: "/oauth2-oidc",
         description:
-          "Learn where time and memory actually go inside a service, and how to profile before optimizing."
+          "Delegated access and login flows, and common JWT mistakes."
+      },
+      {
+        slug: "module-11-interview-questions",
+        title: "Microservices and Security Interview Questions",
+        docs: "/module-11-interview-questions",
+        description: "Mixed questions and comparisons for Module 11."
       }
     ]
   },
+
   {
-    slug: "module-21",
-    title: "Module 21 - Advanced Distributed Systems",
+    slug: "module-12",
+    title: "Module 12 - Case Studies & Interview Practice",
     description:
-      "Learn the advanced coordination techniques behind globally consistent systems.",
-    docs: "/docs/system-design/module-21",
-    icon: IconWorld,
-    topics: [
-      {
-        slug: "time-and-ordering-at-scale",
-        title: "Time & Ordering at Scale (TrueTime, HLC)",
-        docs: "/time-and-ordering-at-scale",
-        description:
-          "Learn how globally distributed databases establish a consistent notion of time without a shared clock."
-      },
-      {
-        slug: "distributed-job-scheduling",
-        title: "Distributed Job Scheduling",
-        docs: "/distributed-job-scheduling",
-        description:
-          "Understand how systems coordinate thousands of nodes and jobs reliably using leader-follower assignment."
-      },
-      {
-        slug: "multi-region-architecture",
-        title: "Multi-Region Architecture",
-        docs: "/multi-region-architecture",
-        description:
-          "Learn how to design systems that operate correctly and performantly across multiple geographic regions."
-      }
-    ]
-  },
-  {
-    slug: "module-22",
-    title: "Module 22 - System Design Patterns",
-    description:
-      "Learn the reusable vocabulary for structuring, syncing, and hardening distributed systems.",
-    docs: "/docs/system-design/module-22",
-    icon: IconPuzzle,
-    topics: [
-      {
-        slug: "structural-patterns",
-        title: "Structural Patterns (API Gateway, Sidecar, Strangler Fig)",
-        docs: "/structural-patterns",
-        description:
-          "Learn reusable structural patterns for composing services and communicating design intent quickly."
-      },
-      {
-        slug: "data-patterns",
-        title: "Data Patterns (CQRS, Outbox, Saga)",
-        docs: "/data-patterns",
-        description:
-          "Learn reusable patterns for keeping data in sync across services, including the transactional outbox pattern."
-      },
-      {
-        slug: "resilience-patterns",
-        title: "Resilience Patterns (Circuit Breaker, Bulkhead, Fallback)",
-        docs: "/resilience-patterns",
-        description:
-          "Consolidate the standard vocabulary for surviving failure that reviewers expect in production designs."
-      }
-    ]
-  },
-  {
-    slug: "module-23",
-    title: "Module 23 - Real-World Case Studies",
-    description:
-      "Study how major companies applied these concepts to solve problems at massive scale.",
-    docs: "/docs/system-design/module-23",
+      "Put every module together on classic designs and real company systems.",
+    docs: "/docs/system-design/module-12",
     icon: IconBuildingSkyscraper,
+    isCore: true,
     topics: [
+      {
+        slug: "interview-framework",
+        title: "A Framework for Any System Design Interview",
+        docs: "/interview-framework",
+        description:
+          "A repeatable step-by-step approach, from requirements to trade-offs."
+      },
       {
         slug: "case-study-url-shortener",
         title: "Case Study: URL Shortener at Scale",
         docs: "/case-study-url-shortener",
         description:
-          "Study hashing, key generation, and caching decisions behind large-scale URL shortening services."
+          "Key generation, hashing, and caching for a read-heavy service."
       },
       {
         slug: "case-study-news-feed",
         title: "Case Study: News Feed Generation",
         docs: "/case-study-news-feed",
         description:
-          "Study fan-out and ranking trade-offs behind Facebook and Twitter-style feed generation."
-      },
-      {
-        slug: "case-study-uber-dispatch",
-        title: "Case Study: Uber's Dispatch System",
-        docs: "/case-study-uber-dispatch",
-        description:
-          "Study geospatial indexing and real-time matching behind Uber's rider-driver dispatch system."
-      },
-      {
-        slug: "case-study-netflix-streaming",
-        title: "Case Study: Netflix's Streaming Architecture",
-        docs: "/case-study-netflix-streaming",
-        description:
-          "Study the CDN, multi-region, and chaos engineering decisions behind Netflix's streaming platform."
+          "Fan-out and ranking trade-offs in feeds like Facebook and Twitter."
       },
       {
         slug: "case-study-whatsapp-messaging",
         title: "Case Study: WhatsApp at Billions of Messages",
         docs: "/case-study-whatsapp-messaging",
         description:
-          "Study connection management and delivery guarantees behind billion-user messaging scale."
+          "Connection management and delivery guarantees at huge scale."
       },
       {
-        slug: "case-study-google-spanner",
-        title: "Case Study: Google Spanner",
-        docs: "/case-study-google-spanner",
+        slug: "case-study-netflix-streaming",
+        title: "Case Study: Netflix's Streaming Architecture",
+        docs: "/case-study-netflix-streaming",
         description:
-          "Study how TrueTime and distributed consensus deliver global strong consistency in Spanner."
+          "Video storage, CDN, and multi-region design for streaming."
+      },
+      {
+        slug: "case-study-uber-dispatch",
+        title: "Case Study: Uber's Dispatch System",
+        docs: "/case-study-uber-dispatch",
+        description: "Geospatial indexing and real-time rider-driver matching."
       },
       {
         slug: "case-study-amazon-dynamo",
         title: "Case Study: Amazon Dynamo",
         docs: "/case-study-amazon-dynamo",
         description:
-          "Study the quorum, consistent hashing, and vector clock design that defined leaderless replication."
+          "Quorums, consistent hashing, and vector clocks in leaderless replication."
       },
       {
-        slug: "case-study-kafka-linkedin",
-        title: "Case Study: Kafka at LinkedIn",
-        docs: "/case-study-kafka-linkedin",
+        slug: "module-12-interview-questions",
+        title: "Final Mixed Interview Questions",
+        docs: "/module-12-interview-questions",
+        description: "Questions that connect topics from every module."
+      }
+    ]
+  },
+
+  {
+    slug: "module-13",
+    title: "Module 13 - Advanced Distributed Systems",
+    description:
+      "Time, gossip, replica repair, and Google Spanner, for senior-level depth.",
+    docs: "/docs/system-design/module-13",
+    icon: IconServer,
+    isCore: false,
+    topics: [
+      {
+        slug: "logical-clocks-and-time",
+        title: "Logical, Vector & Hybrid Clocks (TrueTime)",
+        docs: "/logical-clocks-and-time",
+        description: "Order events across machines without one perfect clock."
+      },
+      {
+        slug: "gossip-protocols",
+        title: "Gossip Protocols & Failure Detection",
+        docs: "/gossip-protocols",
         description:
-          "Study the log-based architecture, partitioning, and replication behind Kafka's origin at LinkedIn."
+          "Spread state and health across a cluster with no central coordinator."
+      },
+      {
+        slug: "anti-entropy-and-merkle-trees",
+        title: "Read Repair, Anti-Entropy & Merkle Trees",
+        docs: "/anti-entropy-and-merkle-trees",
+        description: "How replicas find and fix differences in the background."
+      },
+      {
+        slug: "case-study-google-spanner",
+        title: "Case Study: Google Spanner",
+        docs: "/case-study-google-spanner",
+        description:
+          "How TrueTime and consensus give global strong consistency."
+      },
+      {
+        slug: "module-13-interview-questions",
+        title: "Advanced Distributed Systems Interview Questions",
+        docs: "/module-13-interview-questions",
+        description: "Mixed questions and comparisons for Module 13."
+      }
+    ]
+  },
+  {
+    slug: "module-14",
+    title: "Module 14 - Advanced Architecture, Resilience & Security",
+    description:
+      "Global traffic, overload control, event sourcing, multi-region design, and deeper security.",
+    docs: "/docs/system-design/module-14",
+    icon: IconShieldCheck,
+    isCore: false,
+    topics: [
+      {
+        slug: "global-traffic-management",
+        title: "Global Traffic Management (GeoDNS, Anycast)",
+        docs: "/global-traffic-management",
+        description:
+          "Route users to the nearest healthy region and fail over across regions."
+      },
+      {
+        slug: "backpressure-and-load-shedding",
+        title: "Backpressure, Load Shedding & Graceful Degradation",
+        docs: "/backpressure-and-load-shedding",
+        description:
+          "Protect a system under pressure by slowing producers, dropping load, or serving less."
+      },
+      {
+        slug: "event-sourcing-cqrs",
+        title: "Event Sourcing & CQRS",
+        docs: "/event-sourcing-cqrs",
+        description: "Store state as events and split reads from writes."
+      },
+      {
+        slug: "multi-region-architecture",
+        title: "Multi-Region Architecture",
+        docs: "/multi-region-architecture",
+        description:
+          "Design for low latency and high availability across regions."
+      },
+      {
+        slug: "chaos-engineering",
+        title: "Chaos Engineering",
+        docs: "/chaos-engineering",
+        description: "Test resilience by injecting failures on purpose."
+      },
+      {
+        slug: "encryption-and-key-management",
+        title: "Encryption at Rest, in Transit & Key Management",
+        docs: "/encryption-and-key-management",
+        description: "Protect data on disk and on the wire, and keep keys safe."
+      },
+      {
+        slug: "ddos-mitigation",
+        title: "DDoS Mitigation & Abuse Prevention",
+        docs: "/ddos-mitigation",
+        description:
+          "Defend the edge and the API layer against floods and abuse."
+      },
+      {
+        slug: "module-14-interview-questions",
+        title: "Advanced Architecture Interview Questions",
+        docs: "/module-14-interview-questions",
+        description: "Mixed questions and comparisons for Module 14."
+      }
+    ]
+  },
+  {
+    slug: "module-15",
+    title: "Module 15 - Advanced Data Systems & Search",
+    description:
+      "Data warehouses, large-scale storage, search engines, and probabilistic structures.",
+    docs: "/docs/system-design/module-15",
+    icon: IconStack2,
+    isCore: false,
+    topics: [
+      {
+        slug: "olap-and-data-warehousing",
+        title: "OLAP, Data Warehouses & Data Lakes",
+        docs: "/olap-and-data-warehousing",
+        description: "Columnar storage, ETL vs ELT, and analytics at scale."
+      },
+      {
+        slug: "object-block-file-storage",
+        title: "Object, Block & File Storage",
+        docs: "/object-block-file-storage",
+        description:
+          "Compare storage types and the access pattern each is built for."
+      },
+      {
+        slug: "distributed-file-systems-and-erasure-coding",
+        title: "Distributed File Systems & Erasure Coding",
+        docs: "/distributed-file-systems-and-erasure-coding",
+        description:
+          "HDFS and GFS style storage, and durability with less overhead than replication."
+      },
+      {
+        slug: "inverted-index-and-ranking",
+        title: "Inverted Index & Ranking (TF-IDF, BM25)",
+        docs: "/inverted-index-and-ranking",
+        description: "How text becomes searchable and how results are ranked."
+      },
+      {
+        slug: "distributed-search-architecture",
+        title: "Distributed Search & Near Real-Time Indexing",
+        docs: "/distributed-search-architecture",
+        description:
+          "Sharded search indexes, scatter-gather queries, and fresh data in seconds."
+      },
+      {
+        slug: "vector-and-semantic-search",
+        title: "Vector & Semantic Search",
+        docs: "/vector-and-semantic-search",
+        description: "Embeddings and approximate nearest neighbor search."
+      },
+      {
+        slug: "probabilistic-data-structures",
+        title: "Bloom Filters, HyperLogLog & Count-Min Sketch",
+        docs: "/probabilistic-data-structures",
+        description:
+          "Trade a little accuracy for huge memory savings at billion scale."
+      },
+      {
+        slug: "module-15-interview-questions",
+        title: "Advanced Data Systems Interview Questions",
+        docs: "/module-15-interview-questions",
+        description: "Mixed questions and comparisons for Module 15."
       }
     ]
   }
 ]);
+
+export const CORE_MODULES = SYSTEM_DESIGN_DATA.filter(module => module.isCore);
+export const LATER_MODULES = SYSTEM_DESIGN_DATA.filter(
+  module => !module.isCore
+);
