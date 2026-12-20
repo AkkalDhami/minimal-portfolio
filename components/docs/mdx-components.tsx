@@ -22,6 +22,7 @@ import { InstructionCycle } from "@/components/visuals/instruction-cycle";
 import { SyscallFlow } from "@/components/visuals/syscall-flow";
 import { BootProcess } from "@/components/visuals/boot-process";
 import { KernelStructures } from "@/components/visuals/kernel-structures";
+import { ProcessStates } from "@/components/visuals/process-states";
 
 import {
   Accordion,
@@ -77,6 +78,7 @@ export const mdxComponents: MDXComponents = {
   SyscallFlow,
   BootProcess,
   KernelStructures,
+  ProcessStates,
 
   pre: Pre,
   PackageManagerTabs,
