@@ -41,6 +41,7 @@ import {
 } from "./interview-q";
 import { HLink } from "./link";
 import React from "react";
+import { DocsTopics } from "./docs-topics";
 
 export const mdxComponents: MDXComponents = {
   Table,
@@ -79,6 +80,7 @@ export const mdxComponents: MDXComponents = {
   BootProcess,
   KernelStructures,
   ProcessStates,
+  DocsTopics,
 
   pre: Pre,
   PackageManagerTabs,
