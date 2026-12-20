@@ -1,0 +1,227 @@
+---
+title: 01. Processes
+description: Process vs program, memory layout, process states, and the PCB.
+publishedAt: 2026-12-20
+---
+
+[Module 01](/docs/os/module-01) showed how the OS and the hardware fit together. Now we look at the thing the OS spends most of its time managing: **the running program**.
+
+## Program vs process
+
+A **program** is a file on disk. It is just a list of instructions waiting to be used. It does nothing by itself.
+
+A **process** is a program that is **running**. It has memory, a position in the code, and a place in the OS.
+
+<Note text="A program is a file on disk. A process is that program running in memory." />
+
+Think of a **recipe** and **cooking**:
+
+- The recipe (program) is written on paper. It stays the same.
+- Cooking (process) is the recipe being followed right now, with real food, a stove, and a timer.
+- Two cooks can follow the same recipe at the same time. That is two processes from one program.
+
+![One program can run as many processes](/docs/program-vs-process.png)
+
+You can see this yourself: open Chrome twice, or open two terminals. Same program, different processes, each with its own memory.
+
+## What does a process have?
+
+When the OS starts a process, it gives it:
+
+| Part | What it is |
+| --- | --- |
+| Code | The program instructions |
+| Memory | Its own private space for data (see the layout below) |
+| CPU state | The PC and registers: where it is in the code and what it is working on |
+| Open files | Files, pipes, and sockets it has opened |
+| PID | A unique number that identifies the process |
+| State | Running, ready, waiting... (see below) |
+
+Each process thinks it has the whole memory to itself. The OS and the hardware keep processes separated, so one process cannot read another's memory.
+
+## Memory layout of a process
+
+The memory of a process is divided into areas called **segments**.
+
+![Memory layout of a process](/docs/process-memory-layout.svg)
+
+| Segment | What lives here | Notes |
+| --- | --- | --- |
+| Text | The program code | Read-only. Many processes of the same program can share it. |
+| Data | Global variables with a starting value | Fixed size |
+| BSS | Global variables with no starting value | Starts as zeros. Fixed size. |
+| Heap | Memory you ask for with `malloc` | Grows up. You must `free` it. |
+| Stack | Function calls and local variables | Grows down. Freed automatically. |
+
+The heap grows up and the stack grows down. They grow toward each other through the free space in the middle.
+
+Here is where each piece of a C program lives:
+
+```c showLineNumbers
+#include <stdlib.h>
+
+int counter = 10;   // Data  (global with a value)
+int total;          // BSS   (global with no value)
+
+int main() {                       // the code of main is in Text
+  int x = 5;                       // Stack (local variable)
+  int *p = malloc(sizeof(int));    // p is on the Stack, the int it points to is on the Heap
+  *p = 20;
+  free(p);                         // give the heap memory back
+  return 0;
+}
+```
+
+## Process states
+
+A process is not always running. Over its life it moves between **states**.
+
+![Process state diagram](/docs/process-states.svg)
+
+| State | Meaning |
+| --- | --- |
+| New | The process is being created. |
+| Ready | It can run, and is waiting for the CPU. |
+| Running | Its instructions are running on the CPU right now. |
+| Waiting (Blocked) | It cannot continue until something happens, like a disk read or a key press. |
+| Terminated | It has finished. The OS cleans up. |
+
+How a process moves between them:
+
+| Move | Why it happens |
+| --- | --- |
+| New to Ready | The OS finished creating it (admit). |
+| Ready to Running | The scheduler chose it and gave it the CPU (dispatch). |
+| Running to Ready | Its time slice ended. A timer interrupt gave the CPU to someone else. |
+| Running to Waiting | It asked for I/O or waits for an event. |
+| Waiting to Ready | The I/O finished or the event happened. |
+| Running to Terminated | It exited or was killed. |
+
+<Note text="A waiting process never goes straight to Running. When its I/O finishes it goes to Ready first and waits for the scheduler to pick it." />
+
+Try it. Move the process around and watch the CPU line. Only **Running** uses the CPU.
+
+<ProcessStates />
+
+On a computer with one CPU core, **only one process is Running at any moment**. All the others are Ready or Waiting. The OS switches between them so fast that it looks like they all run together.
+
+## The PCB (Process Control Block)
+
+How does the OS keep track of all these processes? For every process, the kernel keeps a record called the **PCB (Process Control Block)**. In Linux it is a structure called `task_struct`.
+
+| PCB field | What it holds |
+| --- | --- |
+| PID | The process ID |
+| Parent PID | The process that created this one |
+| State | New, ready, running, waiting, terminated |
+| PC and registers | Saved here when the process is not running |
+| Memory information | Where its memory is (page tables) |
+| Scheduling information | Priority and how much CPU time it used |
+| Open files | List of its open file descriptors |
+| Accounting | CPU time, start time, and so on |
+
+The PCB is the reason the OS can pause a process and continue it later. The registers and PC are saved in the PCB when the process stops, and loaded back when it runs again. This is the main part of a **context switch**, which is our next-but-one topic.
+
+## Try it yourself
+
+In Ubuntu (WSL):
+
+```bash
+ps -o pid,ppid,stat,comm       # your shell and ps, with PID, parent PID, and state
+sleep 100 &                    # start a process in the background
+ps -o pid,ppid,stat,comm -p $! # $! is the PID of the last background process
+cat /proc/self/maps | head -20 # the memory segments of the cat process itself
+```
+
+Look at these:
+
+- The `STAT` column shows the state as a letter: `R` is running or ready, `S` is waiting for an event, `D` is waiting for I/O, `T` is stopped, and `Z` is a zombie. The `sleep` process should show `S`.
+- In `/proc/self/maps` look for the lines marked `[heap]` and `[stack]`. These are the segments from the diagram.
+
+Kill the sleep process when you are done: `kill $!`
+
+## Quick recap
+
+- A **program** is a file. A **process** is a program that is running.
+- A process has code, memory (text, data, BSS, heap, stack), CPU state, open files, and a PID.
+- The heap grows up. The stack grows down.
+- States: New, Ready, Running, Waiting, Terminated.
+- Only one process runs per CPU core at a time. The others are Ready or Waiting.
+- Waiting always goes to Ready, never straight to Running.
+- The kernel keeps a **PCB** for every process. It holds the PID, state, saved registers, memory info, and open files.
+
+## Interview Questions
+
+### 1. What is the difference between a program and a process?
+
+A program is a passive file on disk with instructions. A process is a program in execution. It has its own memory, CPU state (PC and registers), open files, and a PID. One program can create many processes.
+
+### 2. What is stored in the memory of a process?
+
+Five segments:
+
+- **Text**: the program code (read-only).
+- **Data**: global variables with a starting value.
+- **BSS**: global variables with no starting value (zeros).
+- **Heap**: dynamic memory (like `malloc`). Grows up.
+- **Stack**: function calls and local variables. Grows down.
+
+### 3. What are the states of a process?
+
+New, Ready, Running, Waiting (Blocked), and Terminated.
+
+- Ready: can run, waits for the CPU.
+- Running: is using the CPU.
+- Waiting: waits for I/O or an event.
+
+### 4. What is the difference between the Ready and Waiting states?
+
+A Ready process could run right now, but the CPU is busy with someone else. A Waiting process cannot run even if the CPU is free, because it needs something to happen first, like a disk read to finish.
+
+### 5. Why can't a Waiting process go straight to Running?
+ 
+When the I/O finishes, the device sends an interrupt. The kernel's handler only marks the process as **Ready**, because the CPU may be busy with another process. Only the **scheduler** decides who gets the CPU next.
+ 
+So the process goes to Ready, waits in the ready queue, and the scheduler later moves it to Running.
+ 
+<Note text="Finishing the wait only means the process is able to run. It does not mean it has the CPU." />
+
+### 6. What is a PCB? What does it contain?
+
+The Process Control Block is the data structure the kernel keeps for each process. It contains the PID, parent PID, state, saved PC and registers, memory information (page tables), scheduling information, open files, and accounting data. It lets the OS stop a process and continue it later.
+
+### 7. How many processes can be in the Running state on one CPU core?
+
+Only one. Other processes are Ready or Waiting. With multiple cores, one process can run on each core at the same time.
+
+### 8. What is a PID?
+
+A Process ID is a unique number the kernel gives to each process. The kernel uses it to find the process's PCB. Tools like `ps` and `kill` use it to refer to a process.
+
+### 9. What is the difference between stack and heap in a process?
+
+The stack stores function calls and local variables. It is fast, freed automatically when a function returns, and has a limited size. The heap stores dynamic memory (`malloc`). It is larger and more flexible, but slower, and you must free it yourself, or you get a memory leak.
+
+### 10. Why can many processes share the same text segment?
+
+The code is read-only, so no process can change it. This means the OS can keep a single copy of the code in RAM and let all processes of that program use it. This saves memory.
+
+### 11. In `int *p = malloc(sizeof(int));`, where does `p` live and where does the int live?
+ 
+`p` is a local variable, so it lives on the **stack**. The `int` it points to was created by `malloc`, so it lives on the **heap**.
+ 
+```c
+int *p = malloc(sizeof(int));   // p is on the stack, the new int is on the heap
+*p = 10;                        // now the heap int holds 10
+free(p);                        // give the heap memory back
+```
+ 
+Two small points: use `sizeof(int)` (or `sizeof(*p)`), not `sizeof(p)`, which is the size of the pointer. And the heap memory has no value until you write one.
+ 
+### 12. What does the kernel save in the PCB when a process stops running, and why?
+ 
+It saves the **PC and the registers**.
+ 
+The CPU has only one set of registers, and every process uses them. When another process runs, it overwrites them, so the old values must be saved somewhere safe. The PCB is that place.
+ 
+When the process runs again, the kernel loads the saved PC and registers back. The process continues at the exact instruction where it stopped, as if nothing happened.
