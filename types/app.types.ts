@@ -14,11 +14,14 @@ export interface IPlaybook {
 export interface IDocument extends IPlaybook {
   module: number;
   order: number;
+  locked?: boolean;
+  isLab?: boolean;
 }
 
 export interface IModule extends IPlaybook {
   order: number;
   topics: IDocument[];
   isCore?: boolean;
+  locked?: boolean;
   icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>;
 }
