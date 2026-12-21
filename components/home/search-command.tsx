@@ -112,13 +112,13 @@ export const navigations: Item[] = [
     link: true,
     key: "u"
   },
-  {
-    icon: IconWorld,
-    label: "Computer Networking",
-    value: "/networking",
-    link: true,
-    key: "n"
-  },
+  // {
+  //   icon: IconWorld,
+  //   label: "Computer Networking",
+  //   value: "/networking",
+  //   link: true,
+  //   key: "n"
+  // },
   {
     icon: IconDatabase,
     label: "SQL - MySQL",

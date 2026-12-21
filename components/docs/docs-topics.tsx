@@ -19,6 +19,7 @@ export function DocsTopics({
     <div className="not-typeset divide-edge mt-6 grid w-full divide-y">
       {topics.map(topic => (
         <NetworkingCard
+          moduleOrder={docsModule.order}
           key={topic.slug}
           data={topic}
           docs={docsModule.docs}
