@@ -14,13 +14,13 @@ import {
   IconSearch,
   IconX
 } from "@tabler/icons-react";
-import { CORE_MODULES } from "@/data/system-design";
+import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
 import { NetworkingModule } from "@/components/networking/networking-module";
 import { buttonVariants } from "@/components/ui/button";
 import { Stat } from "@/components/shared/stat";
 
-const totalModules = CORE_MODULES.length;
-const totalChapters = CORE_MODULES.reduce(
+const totalModules = SYSTEM_DESIGN_DATA.length;
+const totalChapters = SYSTEM_DESIGN_DATA.reduce(
   (acc, module) => acc + module.topics.length,
   0
 );
@@ -30,7 +30,9 @@ export function SystemDesignSection({ home = false }: { home?: boolean }) {
 
   const limit = home ? 10 : 100;
 
-  const systemDesigns = home ? CORE_MODULES.slice(0, limit) : CORE_MODULES;
+  const systemDesigns = home
+    ? SYSTEM_DESIGN_DATA.slice(0, limit)
+    : SYSTEM_DESIGN_DATA;
 
   const filteredSystemDesigns = useMemo(() => {
     const query = search.toLowerCase().trim();
@@ -66,7 +68,7 @@ export function SystemDesignSection({ home = false }: { home?: boolean }) {
         </SubHeading>
 
         {!home && (
-          <div className="animate-fade-in-blur relative mt-4">
+          <div className="animate-fade-in-blur relative mt-6">
             <IconSearch className="text-muted-foreground absolute top-1/2 left-2 size-4 -translate-y-1/2" />
 
             <Input

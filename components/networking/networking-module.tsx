@@ -32,6 +32,7 @@ export function NetworkingModule({ module }: { module: IModule }) {
       controls.stopAnimation();
     }
   }, [open]);
+
   return (
     <div className={cn("not-typeset w-full", "screen-line-after")}>
       <div
@@ -48,7 +49,10 @@ export function NetworkingModule({ module }: { module: IModule }) {
             </div>
             <Link
               href={module.docs as Route}
-              className="hover:text-primary text-xl font-medium tracking-tight underline-offset-2 hover:underline"
+              className={cn(
+                "hover:text-primary text-xl font-medium tracking-tight underline-offset-2 hover:underline",
+                module.locked && "pointer-events-none"
+              )}
               onClick={() => play()}>
               {module.title}
             </Link>
@@ -104,6 +108,7 @@ export function NetworkingModule({ module }: { module: IModule }) {
             {module.topics.map(topic => (
               <NetworkingCard
                 key={topic.slug}
+                moduleOrder={module.order}
                 data={topic}
                 docs={module.docs}
                 className="p-0 px-6 py-2 last:border-r"
