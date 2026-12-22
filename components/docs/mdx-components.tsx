@@ -23,6 +23,7 @@ import { SyscallFlow } from "@/components/visuals/syscall-flow";
 import { BootProcess } from "@/components/visuals/boot-process";
 import { KernelStructures } from "@/components/visuals/kernel-structures";
 import { ProcessStates } from "@/components/visuals/process-states";
+import { ForkExecWait } from "@/components/visuals/fork-exec-wait";
 
 import {
   Accordion,
@@ -80,6 +81,7 @@ export const mdxComponents: MDXComponents = {
   BootProcess,
   KernelStructures,
   ProcessStates,
+  ForkExecWait,
   DocsTopics,
 
   pre: Pre,
