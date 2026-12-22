@@ -1,0 +1,285 @@
+---
+title: 02. Process Creation (fork, exec, wait)
+description: How processes are created and terminated, plus zombie and orphan processes.
+publishedAt: 2026-12-22
+---
+
+In the last topic you saw that every process has a **parent PID**. In your `ps` output, `sleep` and `ps` both had `bash` as their parent.
+
+So where do processes come from? **From other processes.** This topic shows exactly how.
+
+## Parent and child
+
+On Linux and Unix, every process (except the very first one) is created by another process.
+
+- The creator is the **parent**.
+- The new process is the **child**.
+- The first user process is **PID 1** (init or systemd). All others come from it.
+
+This makes a **tree** of processes.
+
+```bash
+sudo apt install psmisc -y    # only if pstree is missing
+pstree -p | head -20          # see the process tree with PIDs
+```
+
+## The three calls you must know
+
+Creating and running a program on Unix uses three system calls working together.
+
+| Call | What it does |
+| --- | --- |
+| `fork()` | Creates a new process that is a **copy** of the caller |
+| `exec()` | **Replaces** the program inside the current process with a different program |
+| `wait()` | Makes the parent **wait** until a child finishes |
+
+And one more for the end: `exit()` ends the process.
+
+## fork()
+
+`fork()` makes a copy of the process that called it.
+
+- The child gets a **copy** of the parent's memory (code, data, heap, stack) and registers.
+- The child has a **new PID**.
+- The child continues from the **same place**, right after the `fork()` call.
+- The child also gets copies of the parent's open file descriptors.
+
+<Note text="fork is called once but it returns twice: once in the parent and once in the child." />
+
+The two returns are different. This is how each process knows who it is:
+
+| Return value | Who gets it | Meaning |
+| --- | --- | --- |
+| `0` | The child | I am the child |
+| A positive number | The parent | This is my child's PID |
+| `-1` | The parent | fork failed, no child was created |
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+
+int main() {
+  pid_t pid = fork();
+
+  if (pid == 0) {
+    printf("I am the child, my PID is %d\n", getpid());
+  } else if (pid > 0) {
+    printf("I am the parent, my child is %d\n", pid);
+  } else {
+    perror("fork failed");
+  }
+  return 0;
+}
+```
+
+After `fork()` there are **two processes running the same code**. The `if` decides which part each one runs.
+
+The memory is copied, so the processes are separate. If the child changes a variable, the parent's copy does not change. (Linux does this efficiently with **copy-on-write**: it shares the pages and only copies one when somebody writes to it. We cover this in the Virtual Memory module.)
+
+## exec()
+
+After `fork()`, the child is just a copy of the parent. To run a **different program**, the child calls `exec()`.
+
+`exec()` throws away the current memory of the process and loads a new program into it.
+
+- The **PID stays the same**. It is the same process, but with a new program inside.
+- If `exec()` works, it **never returns**, because the old code is gone.
+- It returns only if it fails.
+
+<Note text="exec does not create a new process. It replaces the program inside the current one." />
+
+There are several versions (`execl`, `execlp`, `execv`, `execvp`, `execve`). They differ in how you pass the arguments. The real system call underneath is `execve`.
+
+```c
+execlp("ls", "ls", "-l", NULL);   // run: ls -l
+perror("exec failed");            // only runs if exec fails
+```
+
+## wait()
+
+The parent calls `wait()` to pause until a child finishes. It also receives the child's **exit status** (0 usually means success).
+
+```c
+int status;
+waitpid(pid, &status, 0);                          // wait for this child
+printf("Exit status: %d\n", WEXITSTATUS(status));  // read the exit code
+```
+
+While the parent waits, it is in the **Waiting** state and does not use the CPU.
+
+## How the shell runs ls
+
+Put the three together. This is what your shell does for **every command** you type.
+
+<ForkExecWait />
+
+Here is the whole thing as a C program, the heart of a tiny shell:
+
+```c showLineNumbers
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main() {
+  pid_t pid = fork();
+
+  if (pid < 0) {
+    perror("fork failed");
+    exit(1);
+  } else if (pid == 0) {
+    // child: replace myself with ls
+    execlp("ls", "ls", "-l", NULL);
+    perror("exec failed");   // only runs if exec fails
+    exit(1);
+  } else {
+    // parent: wait for the child to finish
+    int status;
+    waitpid(pid, &status, 0);
+    printf("Child finished with status %d\n", WEXITSTATUS(status));
+  }
+  return 0;
+}
+```
+
+Compile and run it:
+
+```bash
+gcc shell1.c -o shell1 && ./shell1
+```
+
+### Why are fork and exec separate?
+
+It looks odd: why not one call "create a process and run this program"? (Windows does it this way with `CreateProcess`.)
+
+Because the gap between `fork` and `exec` is useful. The child can change its own setup **before** the new program starts, for example:
+
+- Redirect output to a file: `ls > out.txt`
+- Connect two programs with a pipe: `ls | grep txt`
+- Change the working directory or the environment.
+
+The shell does this setup in the child, then calls `exec`. The new program does not need to know anything about it. This is a classic and elegant Unix design.
+
+## How a process ends
+
+A process can end in these ways:
+
+| Way | Example |
+| --- | --- |
+| Normal exit | `return` from `main`, or calling `exit(0)` |
+| Error exit | `exit(1)` after a problem |
+| Killed by a signal | `kill`, or Ctrl+C, or a segmentation fault |
+
+When a process ends, the OS closes its files and frees its memory. But it keeps the **PCB** with the exit status, until the parent has read it with `wait()`. It also sends the parent a `SIGCHLD` signal to say "your child finished".
+
+## Zombie and orphan processes
+
+Two special cases happen when parent and child do not end in the normal order.
+
+![Zombie process vs orphan process](/docs/zombie-orphan.svg)
+
+| | Zombie | Orphan |
+| --- | --- | --- |
+| What happened | The child **finished**, but the parent did not call `wait()` | The parent **finished first**, while the child is still running |
+| State | Terminated, but the PCB is still in the process table | Running normally |
+| PPID | Still the parent | Changes to **1** (adopted by init or systemd) |
+| Is it a problem? | Yes, if there are many. They fill the process table. | No. init takes care of it. |
+| How to clear it | Parent calls `wait()`, or the parent is killed | Nothing needed. It ends normally. |
+
+A zombie uses almost no memory, only a PCB entry. But the process table has a limit. A buggy program that creates thousands of zombies can stop the system from creating new processes.
+
+You **cannot kill a zombie** with `kill`, because it is already dead. You fix it by making the parent call `wait()`, or by killing the parent. Then init adopts the zombie and cleans it up.
+
+<Note text="A zombie is a dead child nobody has collected. An orphan is a living child whose parent died." />
+
+Some programs create orphans on purpose. They become **daemons**: background services like a web server that keep running after you close the terminal.
+
+## Try it yourself
+
+Make a zombie. Save this as `zombie.c`:
+
+```c
+#include <stdlib.h>
+#include <unistd.h>
+
+int main() {
+  if (fork() == 0) exit(0);   // child exits immediately
+  sleep(60);                  // parent sleeps and never calls wait()
+  return 0;
+}
+```
+
+Run it:
+
+```bash
+gcc zombie.c -o zombie
+./zombie &
+ps -o pid,ppid,stat,comm
+```
+
+Look for a line with `Z` in the `STAT` column and `<defunct>` in the command. That is the zombie. After 60 seconds the parent exits, init adopts the zombie, and it disappears.
+
+Make an orphan:
+
+```bash
+sh -c 'sleep 100 & echo "parent exits now"'
+ps -o pid,ppid,comm -C sleep
+```
+
+The parent shell exits at once. The `sleep` process is still running and its PPID is now `1` (or a similar init process on WSL).
+
+Clean up when you are done: `pkill sleep`
+
+## Quick recap
+
+- Processes are created by other processes, forming a **tree**.
+- `fork()` copies the process. It returns **0 in the child** and the **child's PID in the parent**.
+- `exec()` replaces the program inside the current process. Same PID, new program. It does not return on success.
+- `wait()` makes the parent wait for the child and read its exit status.
+- The shell runs every command with fork, then exec in the child, then wait in the parent.
+- Fork and exec are separate so the child can set up redirection and pipes before the new program starts.
+- A **zombie** is a finished child that the parent has not waited for. An **orphan** is a running child whose parent died. It is adopted by PID 1.
+
+## Interview Questions
+
+### 1. What does fork() do? What does it return?
+
+`fork()` creates a new process that is a copy of the calling process, with its own PID. It returns twice: `0` in the child, the child's PID in the parent, and `-1` if it fails.
+
+### 2. How many processes are created by `fork(); fork();`?
+
+Four processes in total (the original plus 3 new ones). The first `fork` makes 2 processes, and then each of them runs the second `fork`, which makes 4. In general, `n` forks in a row give `2^n` processes.
+
+### 3. What does exec() do? Does it create a new process?
+
+No, it does not create a process. `exec()` replaces the code, data, heap, and stack of the current process with a new program. The PID stays the same. If it succeeds, it never returns, because the old program is gone.
+
+### 4. Why are fork() and exec() separate calls?
+
+Between the two, the child can change its own environment before the new program starts, for example redirect input or output, set up pipes, or change directories. This is how the shell does `ls > file` and `ls | grep x`. The new program does not need to know about any of it.
+
+### 5. What does wait() do?
+
+It makes the parent pause until one of its children finishes. It also returns the child's exit status. It lets the kernel remove the child's PCB, so no zombie is left behind.
+
+### 6. What is a zombie process? How do you get rid of it?
+
+A zombie is a child that has finished, but whose parent has not called `wait()` yet, so its PCB is still in the process table. It shows as `Z` in `ps`.
+
+You cannot kill it, because it is already dead. Make the parent call `wait()`, or kill the parent so that init adopts and cleans up the zombie.
+
+### 7. What is an orphan process?
+
+An orphan is a child that is still running after its parent has ended. The kernel gives it to PID 1 (init or systemd), which becomes its new parent. It keeps running normally.
+
+### 8. What is the difference between a zombie and an orphan?
+
+A zombie is a **finished** child that nobody has collected. An orphan is a **running** child that lost its parent. A zombie is a problem if there are many. An orphan is harmless, because init adopts it.
+
+### 9. How does the shell run a command like ls?
+
+The shell calls `fork()` to create a child. In the child it calls `exec` to load `ls`. In the parent it calls `wait()` and pauses. `ls` runs and calls `exit`. The parent's `wait()` returns, and the shell prints the prompt.
+
+### 10. After fork(), do the parent and child share memory?
+
+No. The child gets a **copy** of the parent's memory, so a change in one does not affect the other. Linux makes this cheap with copy-on-write: the pages are shared at first, and a page is copied only when one of the processes writes to it.
