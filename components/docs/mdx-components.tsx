@@ -26,6 +26,8 @@ import { ProcessStates } from "@/components/visuals/process-states";
 import { ForkExecWait } from "@/components/visuals/fork-exec-wait";
 import { TimeSliceTradeoff } from "@/components/visuals/time-slice-tradeoff";
 import { ContextSwitch } from "@/components/visuals/context-switch";
+import { ThreadsVsProcesses } from "@/components/visuals/threads-vs-processes";
+import { ThreadPool } from "@/components/visuals/thread-pool";
 
 import {
   Accordion,
@@ -87,6 +89,8 @@ export const mdxComponents: MDXComponents = {
   DocsTopics,
   ContextSwitch,
   TimeSliceTradeoff,
+  ThreadsVsProcesses,
+  ThreadPool,
 
   pre: Pre,
   PackageManagerTabs,
