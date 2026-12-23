@@ -1,0 +1,202 @@
+---
+title: 03. Context Switching
+description: What gets saved and restored, and why a context switch is expensive.
+publishedAt: 2026-12-22
+---
+
+You know that a CPU core runs **one process at a time**, yet your computer seems to run dozens of programs together.
+
+The trick is that the OS **switches** the CPU from one process to another, thousands of times per second. This switch is called a **context switch**.
+
+## What is a context switch?
+
+A context switch is when the OS **stops one process and starts another** on the CPU. The OS must save where the old process was, so it can continue later, and load where the new process was.
+
+Think of reading two books at once with one bookmark each:
+
+- You put a bookmark in book A (**save**).
+- You open book B at its bookmark (**load**).
+- Later you come back to book A and continue from your bookmark.
+
+You lose nothing, but while you swap books you are not reading. That is the cost.
+
+## What is the "context"?
+
+The **context** is everything the CPU needs to continue a process from the exact same point.
+
+| Part of the context | Why it is needed |
+| --- | --- |
+| PC (Program Counter) | Which instruction to run next |
+| General registers | The numbers the process was working with |
+| Stack pointer | Where its stack is |
+| Flags (status register) | Small results like "last result was zero" |
+| Memory mapping (page table pointer) | Which memory belongs to this process |
+
+All of this is saved in the process's **PCB**. You met the PCB in the Processes topic.
+
+<Note text="A context switch copies only the CPU state, not the process memory. The memory stays in RAM." />
+
+## When does a context switch happen?
+
+| Reason | Type | Example |
+| --- | --- | --- |
+| The time slice ended | Involuntary | A timer interrupt tells the OS the process had its turn |
+| The process waits for I/O | Voluntary | It asks to read a file and cannot continue |
+| The process ends | Voluntary | It calls `exit` |
+| A more important process becomes ready | Involuntary | A high-priority task wakes up |
+| The process gives up the CPU | Voluntary | It calls `sleep` or `yield` |
+
+- **Voluntary**: the process gives up the CPU by itself.
+- **Involuntary** (also called **preemption**): the OS takes the CPU away.
+
+## The steps
+
+Step through a switch from Process A to Process B. Watch the CPU's PC and R1 change, and watch which PCB gets updated.
+
+<ContextSwitch />
+
+In short:
+
+1. An interrupt or system call enters the kernel (a **mode switch**).
+2. The kernel **saves** the old process's PC and registers into its PCB, and updates its state.
+3. The **scheduler** picks the next process.
+4. The kernel **loads** the new process's PC and registers from its PCB, and switches the page tables.
+5. The kernel returns to user mode, and the new process continues.
+
+![Context switches as gaps between running processes](/docs/context-switch-timeline.svg)
+
+## Scheduler vs dispatcher
+
+These two are often mixed up.
+
+| | Scheduler | Dispatcher |
+| --- | --- | --- |
+| Job | **Decides** which process runs next | **Hands over** the CPU to that process |
+| Does | Looks at the ready queue and picks one | Saves and loads context, switches page tables, jumps to user mode |
+| Related word | Scheduling algorithm (FCFS, Round Robin...) | **Dispatch latency**: the time it takes to stop one process and start another |
+
+## Why is a context switch expensive?
+
+During a switch, the CPU does **no useful work for any program**. It is pure overhead. There are two kinds of cost.
+
+**Direct costs** (the work of switching itself):
+
+- Entering and leaving the kernel (mode switches).
+- Saving and loading registers.
+- Running the scheduler.
+- Switching the page tables.
+
+**Indirect costs** (they hurt after the switch):
+
+- The **cache** is full of the old process's data, so the new process gets many cache misses at first.
+- The **TLB** (a small cache for address translation) also holds the old process's entries, so it has to refill.
+
+A switch itself takes roughly a few microseconds. The indirect cost can be larger than the direct one, because the new process runs slower until the caches warm up.
+
+<Note text="A context switch does no useful work for any program. It is pure overhead, so the OS tries to do as few as it can." />
+
+## The time slice trade-off
+
+How long should a process run before the OS switches? This is the **time slice** (or quantum).
+
+- **Too short**: lots of switches, lots of wasted time.
+- **Too long**: other processes wait too long, and the system feels slow.
+
+Back-of-envelope example. Say a switch costs 10 microseconds and 10 processes are ready.
+
+- Time slice **100 microseconds**: overhead is 10 / (100 + 10) = about **9%** wasted. Too much.
+- Time slice **10 milliseconds**: overhead is 10 / (10,000 + 10) = about **0.1%**. A process waits at most about 9 x 10 ms = **90 ms** for its turn. Good.
+- Time slice **100 milliseconds**: overhead is tiny, but the wait can be about **0.9 s**. Feels slow.
+
+Try different values:
+
+<TimeSliceTradeoff />
+
+Real systems pick something in the range of a few milliseconds to tens of milliseconds.
+
+## Context switch vs mode switch
+
+You saw this in Module 01. Here is the key point again:
+
+- A **system call** causes a **mode switch** (user to kernel and back). It does **not** switch processes.
+- A context switch happens **only if** the kernel decides to run a different process. For example, a `read` that has to wait for the disk blocks the process, so the kernel switches to another one.
+
+Switching between **threads of the same process** is cheaper than switching between processes, because threads share memory: no page table switch, and the cache stays warm. We cover this in the next topic.
+
+## Try it yourself
+
+Linux counts the context switches of every process. In Ubuntu (WSL):
+
+```bash
+grep ctxt /proc/self/status       # the grep process itself
+grep ctxt /proc/$$/status         # your shell, waiting for you to type
+
+yes > /dev/null &                 # a process that wants the CPU all the time
+grep ctxt /proc/$!/status         # check yes
+sleep 3
+grep ctxt /proc/$!/status         # check again, the numbers have grown
+kill $!
+
+vmstat 1 5                        # the cs column = context switches per second, whole system
+```
+
+What you see:
+
+- `voluntary_ctxt_switches`: the process gave up the CPU itself (it was waiting). Your shell has mostly these.
+- `nonvoluntary_ctxt_switches`: the OS took the CPU away (the time slice ended). A busy process like `yes` has mostly these.
+- `vmstat` `cs` column: the number of context switches per second on the whole machine. It is usually in the thousands, even on an idle computer.
+
+On a computer with many idle cores, the `yes` process may rarely be preempted, so its non-voluntary number can grow slowly. It still grows.
+
+## Quick recap
+
+- A **context switch** stops one process and starts another on the CPU.
+- The **context** is the PC, registers, stack pointer, flags, and memory mapping. It is saved in the PCB.
+- Only CPU state is copied. The process memory stays in RAM.
+- Triggers: time slice ends, I/O wait, exit, a higher-priority process, or yield.
+- Steps: enter the kernel, save the old context, schedule, load the new context, return to user mode.
+- The **scheduler** decides. The **dispatcher** does the handover.
+- A switch is pure overhead, with direct costs (save, load, scheduler) and indirect costs (cold cache and TLB).
+- A short time slice wastes time on switching. A long one makes the system slow to respond.
+
+## Interview Questions
+
+### 1. What is a context switch?
+
+A context switch is when the OS stops running one process on the CPU and starts another. It saves the old process's state in its PCB and loads the new process's state, so each process can later continue from exactly where it stopped.
+
+### 2. What is saved and restored in a context switch, and where?
+
+The CPU state: the program counter, general registers, stack pointer, flags, and memory mapping information. It is saved in the process's PCB and loaded from the PCB of the next process. The process memory itself is not copied.
+
+### 3. When does a context switch happen?
+
+When the time slice ends (timer interrupt), when a process waits for I/O or an event, when a process exits, when a higher-priority process becomes ready, or when a process calls `sleep` or `yield`.
+
+### 4. Why is a context switch considered overhead?
+
+During the switch, the CPU does no useful work for any user program. It only saves and loads state and runs the scheduler. So more switches mean less time for real work.
+
+### 5. What are the direct and indirect costs of a context switch?
+
+Direct: entering and leaving the kernel, saving and loading registers, running the scheduler, and switching page tables. Indirect: after the switch, the CPU cache and the TLB still hold the old process's data, so the new process suffers cache and TLB misses until they warm up.
+
+### 6. What is the difference between the scheduler and the dispatcher?
+
+The scheduler decides which process runs next. The dispatcher gives the CPU to that process: it switches the context, switches to user mode, and jumps to the right place in the process.
+
+### 7. What is dispatch latency?
+
+It is the time the dispatcher needs to stop one process and start another. It is part of the cost of a context switch, and the OS tries to keep it small.
+
+### 8. What is the difference between a voluntary and an involuntary context switch?
+
+Voluntary: the process gives up the CPU by itself, for example when it waits for I/O or calls `sleep`. Involuntary (preemption): the OS takes the CPU away, for example when the time slice ends or a higher-priority process becomes ready. On Linux you can see both counts in `/proc/PID/status`.
+
+### 9. How does the time slice size affect performance?
+
+A very short time slice causes many context switches, so a large part of the CPU time is wasted. A very long time slice reduces the overhead, but other processes wait longer for their turn, so the system feels less responsive. Real systems choose a middle value, usually a few milliseconds to tens of milliseconds.
+
+### 10. Does a system call cause a context switch?
+
+Not by itself. A system call causes a mode switch (user to kernel and back) in the same process. A context switch happens only if the kernel then decides to run a different process, for example because the system call blocks to wait for I/O.
