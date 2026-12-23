@@ -5,10 +5,10 @@ import { CopyButton } from "./copy-button";
 
 export default function Note({ text }: { text: string }) {
   return (
-    <div className="animate-fade-in-blur group not-typeset max-w-code relative mx-1 my-4 overflow-hidden rounded-lg border border-emerald-500/10 bg-emerald-500/10 py-3 pr-10 pl-4">
+    <div className="animate-fade-in-blur group not-typeset max-w-code bg-muted relative mx-1 my-4 overflow-hidden rounded-lg border py-3 pr-10 pl-4">
       <div className="flex gap-4">
-        <div className="mt-0.5 size-4">
-          <IconInfoCircle className="size-5 text-emerald-500" />
+        <div className="mt-1 size-4">
+          <IconInfoCircle className="size-5" />
         </div>
 
         <p className="not-typeset text-foreground">
@@ -21,7 +21,7 @@ export default function Note({ text }: { text: string }) {
         text={text}
         docs={false}
         className={
-          "absolute right-1.5 bottom-1.5 py-1.5 opacity-0 duration-200 group-hover:opacity-100 hover:bg-emerald-500/20"
+          "absolute right-1.5 bottom-1.5 py-1.5 opacity-0 duration-200 group-hover:opacity-100"
         }
       />
     </div>
