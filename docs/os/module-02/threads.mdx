@@ -1,0 +1,211 @@
+---
+title: 04. Threads
+description: User vs kernel threads, multithreading models, thread vs process, and thread pools.
+publishedAt: 2026-12-23
+---
+
+So far, one process had **one flow of execution**: one PC, one stack, running one instruction at a time.
+
+But a real program often needs to do several things at once. A browser downloads a page, draws the screen, and plays a video, all in the same program. **Threads** make this possible.
+
+## What is a thread?
+
+A **thread** is a flow of execution **inside a process**. A process can have one thread or many.
+
+<Note text="A thread is the unit of CPU scheduling. A process is the container that holds the resources its threads share." />
+
+Think of a **house**:
+
+- The house is the **process**. It has a kitchen, rooms, and a fridge that everyone uses.
+- The people living in it are the **threads**. They share the house, but each person has their own hands, their own to-do list, and their own place in what they are doing.
+
+Every process starts with one thread (the **main thread**). It can create more.
+
+## Processes vs threads
+
+Compare two separate processes with one process that has several threads. Add and remove threads, and read the summary below.
+
+<ThreadsVsProcesses />
+
+### What threads share and what is private
+
+| Shared by all threads of a process | Private to each thread |
+| --- | --- |
+| Code (text) | Thread ID |
+| Global data | PC (what it runs next) and registers |
+| Heap | Stack (its own function calls and local variables) |
+| Open files | Thread-local storage |
+| Same PID | Its own scheduling state |
+
+Why does each thread need its own stack? Each thread is in a different place in the code and has a different chain of function calls. Those calls and local variables must be kept separate.
+
+<Note text="Because threads share memory, one thread that crashes can bring down the whole process." />
+
+## Why use threads?
+
+| Benefit | Example |
+| --- | --- |
+| **Responsiveness** | A UI thread keeps the app alive while another thread loads data |
+| **Resource sharing** | Threads see the same memory, so no IPC is needed |
+| **Cheaper** | Creating and switching threads costs less than processes (no new memory space) |
+| **Use many cores** | A big job is split across cores and finishes sooner |
+
+A web server is a classic case. One thread accepts connections, and a thread (or a worker) handles each request, so one slow client does not block the others.
+
+## Concurrency vs parallelism
+
+These two words are mixed up often, and interviewers love them.
+
+| | Concurrency | Parallelism |
+| --- | --- | --- |
+| Meaning | Many tasks **make progress** during the same period | Many tasks run **at the exact same moment** |
+| Needs multiple cores? | No. One core can switch between tasks. | Yes |
+| Picture | One cook switching between two dishes | Two cooks, one dish each |
+
+<Note text="Concurrency is about dealing with many things at once. Parallelism is about doing many things at the same moment." />
+
+A multithreaded program is **concurrent** on any machine, and **parallel** only if it has more than one core.
+
+## Kernel threads and user threads
+
+Who knows about the thread: the OS, or only the program?
+
+| | User-level thread | Kernel-level thread |
+| --- | --- | --- |
+| Managed by | A thread library in user space | The OS kernel |
+| Does the kernel know about it? | No | Yes |
+| Create and switch | Very fast (no system call) | Slower (needs the kernel) |
+| One thread blocks on I/O | The **whole process** may block | Only that thread blocks |
+| Multiple cores | Cannot use them (kernel sees one thread) | Can run on different cores |
+
+## Multithreading models
+
+Programs use user threads, and the kernel runs kernel threads. The **model** says how the two are connected.
+
+![Multithreading models](/docs/threading-models.svg)
+
+| Model | How | Good | Bad |
+| --- | --- | --- | --- |
+| Many-to-one | Many user threads on one kernel thread | Fast, simple | One blocking call blocks all. No parallelism. |
+| One-to-one | Each user thread has its own kernel thread | True parallelism. One blocking thread does not block others. | Every thread costs a kernel thread, so you cannot create huge numbers. |
+| Many-to-many | Many user threads share a smaller number of kernel threads | Flexible, cheap to create many | Complex to build |
+
+Which one is used today?
+
+- **Linux, Windows, macOS, Java**: one-to-one.
+- **Go** (goroutines) and **Erlang**: many-to-many style. They create thousands of lightweight threads on top of a few OS threads.
+
+## Threads in Linux
+
+Linux has no separate "thread" object. Both a process and a thread are a **task**, created with the `clone()` system call. The difference is what they **share**:
+
+- `fork()` is like `clone()` with nothing shared (a new memory space).
+- Creating a thread is `clone()` with memory, open files, and so on **shared**.
+
+So to the Linux scheduler, a thread is just a task that happens to share memory with other tasks. This is why `ps` shows threads with a **LWP** (light-weight process) number.
+
+## Thread pools
+
+Imagine a server that creates a **new thread for every request**.
+
+- Creating and destroying a thread each time costs time.
+- If 100,000 requests arrive, you try to create 100,000 threads and run out of memory.
+
+A **thread pool** fixes this:
+
+1. Create a fixed number of worker threads **once**, at the start.
+2. Put incoming work in a **queue**.
+3. Each worker takes a task from the queue, runs it, and then takes the next one.
+
+Workers are **reused**, and the number of threads stays under control. Step through a pool of 3 workers handling 6 tasks:
+
+<ThreadPool />
+
+Notice that when a worker finishes, it picks the next task right away, and the workers are never created or destroyed. Pools are used everywhere: web servers, databases, and Java's `ExecutorService`.
+
+## Problems with threads
+
+Threads share memory, and this is both their strength and their danger.
+
+| Problem | What happens |
+| --- | --- |
+| Race condition | Two threads change the same variable at the same time and the result is wrong |
+| Deadlock | Threads wait for each other forever |
+| Crash spreads | A bad memory access in one thread kills all threads |
+| Hard to debug | The bug may appear only in some runs, depending on timing |
+
+The fix is **synchronization** (locks, semaphores). That is the whole of **Module 04**, so we will not go deeper here.
+
+## Try it yourself
+
+In Ubuntu (WSL):
+
+```bash
+nproc                                       # how many CPU cores you have
+ps -eo pid,nlwp,comm --sort=-nlwp | head    # processes with the most threads (NLWP = number of threads)
+```
+
+## Quick recap
+
+- A **thread** is a flow of execution inside a process. A process can have many.
+- Threads **share** code, data, heap, and open files. Each thread has its own **PC, registers, and stack**.
+- Threads are cheaper to create and switch than processes, and they communicate through shared memory.
+- The downside: shared memory causes races, and one crash kills the whole process.
+- **Concurrency** is many tasks progressing. **Parallelism** is many tasks running at the same moment.
+- Models: many-to-one, one-to-one (Linux, Windows, Java), many-to-many (Go).
+- A **thread pool** reuses a fixed set of worker threads for many tasks.
+- In Linux, threads and processes are both tasks created with `clone()`. Threads share memory.
+
+## Interview Questions
+
+### 1. What is a thread? Why do we need threads?
+
+A thread is the smallest unit of execution that the OS can schedule. It runs inside a process and shares the process's memory with other threads.
+
+We use threads to keep programs responsive, to share data easily, to create and switch more cheaply than processes, and to use multiple CPU cores.
+
+### 2. What is the difference between a process and a thread?
+
+A process is an independent program in execution, with its own memory space. A thread is a flow of execution inside a process, and threads of the same process share its memory.
+
+Processes are isolated and heavy, so they need IPC to talk. Threads are light and talk through shared memory, but one thread can corrupt data for the others or crash the whole process.
+
+### 3. What do threads share, and what is private to each thread?
+
+Shared: code, global data, heap, and open files. Private: thread ID, PC and registers, and the stack (plus thread-local storage).
+
+### 4. Why does each thread need its own stack?
+
+Each thread is at a different point in the code and has its own chain of function calls and its own local variables. Without a separate stack, the threads would overwrite each other's calls and variables.
+
+### 5. Why is creating or switching threads cheaper than processes?
+
+A new thread does not need a new memory space. It shares the code, data, and heap, and needs only a new stack and a few registers. On a switch between threads of the same process, there is no page table switch, and the cache stays useful, because the memory is the same.
+
+### 6. What is the difference between user-level and kernel-level threads?
+
+User-level threads are managed by a library in user space, and the kernel does not know about them. They are fast to create and switch, but a blocking system call can block the whole process, and they cannot use multiple cores.
+
+Kernel-level threads are managed by the OS. They cost more, but one thread can block without blocking the others, and threads can run on different cores.
+
+### 7. What are the multithreading models?
+
+- **Many-to-one**: many user threads on one kernel thread. Simple, but one block blocks all, with no parallelism.
+- **One-to-one**: each user thread has a kernel thread. True parallelism, but each thread costs a kernel thread. Used by Linux and Windows.
+- **Many-to-many**: many user threads on a smaller number of kernel threads. Flexible, but complex. Go does something like this.
+
+### 8. What is the difference between concurrency and parallelism?
+
+Concurrency means many tasks make progress during the same period, even on one core by switching between them. Parallelism means many tasks run at the exact same time, which needs multiple cores.
+
+### 9. What is a thread pool and why do we use it?
+
+A thread pool is a fixed set of worker threads created once. Tasks go into a queue, and free workers take them. We use it because creating a thread per task is costly, and too many threads use up memory and make the scheduler busy. A pool reuses threads and limits their number.
+
+### 10. Can a multithreaded program run faster on a single core?
+
+For CPU-heavy work, no. There is only one core, so threads just take turns, and switching adds overhead. For I/O-heavy work, yes: while one thread waits for the disk or the network, another can use the CPU.
+
+### 11. How are threads implemented in Linux?
+
+Linux treats a thread as a task, like a process. Both are created with the `clone()` system call. A thread is a task created with flags that share memory, open files, and other resources with its creator. A normal process (`fork`) gets its own copy instead.
