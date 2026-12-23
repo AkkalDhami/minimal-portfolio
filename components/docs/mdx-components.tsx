@@ -24,6 +24,8 @@ import { BootProcess } from "@/components/visuals/boot-process";
 import { KernelStructures } from "@/components/visuals/kernel-structures";
 import { ProcessStates } from "@/components/visuals/process-states";
 import { ForkExecWait } from "@/components/visuals/fork-exec-wait";
+import { TimeSliceTradeoff } from "@/components/visuals/time-slice-tradeoff";
+import { ContextSwitch } from "@/components/visuals/context-switch";
 
 import {
   Accordion,
@@ -83,6 +85,8 @@ export const mdxComponents: MDXComponents = {
   ProcessStates,
   ForkExecWait,
   DocsTopics,
+  ContextSwitch,
+  TimeSliceTradeoff,
 
   pre: Pre,
   PackageManagerTabs,
