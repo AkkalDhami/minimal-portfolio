@@ -41,23 +41,20 @@ export const SYSTEM_DESIGN_DATA: IModule[] = createModules([
         title: "The Magic of DNS - How Does The Internet Work?",
         docs: "/magic-of-dns",
         description:
-          "How DNS works and how a request travels across the internet.",
-        locked: true
+          "How DNS works and how a request travels across the internet."
       },
       {
         slug: "functional-vs-nonfunctional-requirements",
         title: "Functional vs Non-Functional Requirements",
         docs: "/functional-vs-nonfunctional-requirements",
         description:
-          "Separate what a system must do from how well it must do it.",
-        locked: true
+          "Separate what a system must do from how well it must do it."
       },
       {
         slug: "capacity-estimation",
         title: "Capacity Estimation & Back-of-Envelope Math",
         docs: "/capacity-estimation",
-        description: "Estimate QPS, storage, and bandwidth from user numbers.",
-        locked: true
+        description: "Estimate QPS, storage, and bandwidth from user numbers."
       },
       {
         slug: "latency-budgeting",
