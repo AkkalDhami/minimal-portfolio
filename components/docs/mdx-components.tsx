@@ -28,6 +28,7 @@ import { TimeSliceTradeoff } from "@/components/visuals/time-slice-tradeoff";
 import { ContextSwitch } from "@/components/visuals/context-switch";
 import { ThreadsVsProcesses } from "@/components/visuals/threads-vs-processes";
 import { ThreadPool } from "@/components/visuals/thread-pool";
+import { IpcModels } from "@/components/visuals/ipc-models";
 
 import {
   Accordion,
@@ -91,6 +92,7 @@ export const mdxComponents: MDXComponents = {
   TimeSliceTradeoff,
   ThreadsVsProcesses,
   ThreadPool,
+  IpcModels,
 
   pre: Pre,
   PackageManagerTabs,
