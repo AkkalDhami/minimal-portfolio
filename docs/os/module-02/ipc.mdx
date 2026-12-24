@@ -1,0 +1,308 @@
+---
+title: 05. Inter-Process Communication
+description: Pipes, message queues, shared memory, sockets, and signals.
+publishedAt: 2026-12-24
+---
+
+You learned that every process has its **own private memory**. This protects processes from each other. But it creates a problem: how can two processes **share data** or **tell each other something**?
+
+The answer is **IPC**, short for **Inter-Process Communication**. It is a set of ways, provided by the OS, for processes to talk to each other.
+
+## Why do we need IPC?
+
+- **Information sharing**: two programs use the same data, for example a database server and its clients.
+- **Modularity**: split a big program into small processes that work together, like Chrome with one process per tab.
+- **Speed**: split a job across processes and run them on different cores.
+- **Convenience**: connect small tools, like `ls | grep txt`.
+
+Threads inside one process can simply share variables. Processes are isolated, so they need **help from the kernel**.
+
+## The two basic models
+
+Every IPC method is one of these two ideas.
+
+| | Message passing | Shared memory |
+| --- | --- | --- |
+| How it works | The kernel carries messages between processes | The kernel sets up one memory region that both processes can see |
+| Kernel involved | In **every** send and receive | Only at the **setup** |
+| Speed | Slower (system calls and copies) | Fastest |
+| Synchronization | Easier. The kernel helps. | You must do it yourself |
+| Good for | Small amounts of data, simple designs | Large data, high speed |
+
+Step through both models and compare the number of system calls and copies:
+
+<IpcModels />
+
+<Note text="Shared memory is the fastest IPC, because after the setup the kernel is not involved in each transfer." />
+
+## The IPC methods
+
+### 1. Pipes
+
+A **pipe** is a one-way channel. One process writes bytes into one end, and another reads them from the other end. The data waits in a buffer inside the kernel.
+
+You use pipes every day in the shell:
+
+```bash
+ls | grep txt
+```
+
+![How a pipe connects ls to grep](/docs/pipe-diagram.svg)
+
+Rules to remember:
+
+- A pipe is **one-way**. For two-way talk you need two pipes.
+- If the pipe is **empty**, the reader waits. If it is **full**, the writer waits.
+- If nobody is left to read, the writer gets a `SIGPIPE` signal.
+
+<Note text="A pipe is one-way. To talk in both directions you need two pipes." />
+
+There are two kinds:
+
+| | Anonymous pipe | Named pipe (FIFO) |
+| --- | --- | --- |
+| Created by | `pipe()` | `mkfifo` |
+| Has a name in the file system? | No | Yes |
+| Who can use it | Related processes only (parent and child), because the child inherits it through `fork` | Any processes, using the file name |
+
+Here a parent sends a message to its child through an anonymous pipe:
+
+```c
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+int main() {
+  int fd[2];
+  pipe(fd);                       // fd[0] = read end, fd[1] = write end
+
+  if (fork() == 0) {
+    close(fd[1]);                 // child only reads
+    char buf[64];
+    int n = read(fd[0], buf, sizeof(buf) - 1);
+    buf[n] = '\0';
+    printf("Child got: %s\n", buf);
+    close(fd[0]);
+    return 0;
+  }
+
+  close(fd[0]);                   // parent only writes
+  const char *msg = "hello from parent";
+  write(fd[1], msg, strlen(msg));
+  close(fd[1]);
+  wait(NULL);
+  return 0;
+}
+```
+
+How does the shell run `ls | grep txt`? It creates a pipe, then calls `fork` twice. In the first child it connects stdout to the pipe's write end (`dup2`) and runs `ls`. In the second child it connects stdin to the read end and runs `grep`. This is another reason `fork` and `exec` are separate: the shell sets up the plumbing in between.
+
+### 2. Message queues
+
+A **message queue** is a list of messages that the **kernel** keeps. A process adds a message, and another process takes one out later.
+
+| | Pipe | Message queue |
+| --- | --- | --- |
+| Data | A stream of bytes, no boundaries | Separate **messages** with boundaries |
+| Order | Strictly first in, first out | Can pick by **type** or priority |
+| Both processes running together? | Yes | No. Messages stay in the queue until read. |
+
+Linux has two APIs: POSIX (`mq_open`, `mq_send`, `mq_receive`) and the older System V (`msgget`, `msgsnd`, `msgrcv`).
+
+The same idea at a larger scale is used in system design: message brokers like RabbitMQ or Kafka.
+
+### 3. Shared memory
+
+Two processes **map the same physical memory** into their address spaces. After that, one writes and the other reads like normal variables. No system call per transfer, and no copy.
+
+In this tiny example the child writes a value and the parent reads it. Normally, `fork` gives each process a separate copy of memory, but `MAP_SHARED` makes this one region shared:
+
+```c
+#include <stdio.h>
+#include <sys/mman.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+int main() {
+  int *shared = mmap(NULL, sizeof(int), PROT_READ | PROT_WRITE,
+                     MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+  *shared = 0;
+
+  if (fork() == 0) {          // child writes
+    *shared = 42;
+    return 0;
+  }
+
+  wait(NULL);                 // parent waits, then reads
+  printf("Parent sees: %d\n", *shared);   // prints 42
+  return 0;
+}
+```
+
+Try changing `MAP_SHARED` to `MAP_PRIVATE`. The parent will print `0`, because the child then changes only its own copy.
+
+The big catch: **the OS does not coordinate access**. If two processes write at the same time, you get a race condition. You must protect the region with semaphores or mutexes (Module 04).
+
+Other APIs: POSIX `shm_open` with `mmap`, and System V `shmget` with `shmat`. A **memory-mapped file** (`mmap` on a file) also works as shared memory.
+
+### 4. Sockets
+
+A **socket** is a two-way communication endpoint. It is the only method here that also works **between different computers**.
+
+| Type | Used for |
+| --- | --- |
+| Unix domain socket | Processes on the **same** machine (fast, uses a file path) |
+| Network socket (TCP or UDP) | Processes on **different** machines, over a network |
+
+A server **listens**, and a client **connects**. Your browser talking to a web server, or an app talking to a database, uses sockets. We will study sockets in more detail with networking.
+
+### 5. Signals
+
+A **signal** is a small notification sent to a process. It carries **no data**, only which signal it is. It is **asynchronous**: it can arrive at any time and interrupts the process.
+
+| Signal | Number | Meaning |
+| --- | --- | --- |
+| `SIGINT` | 2 | Interrupt. Sent by Ctrl+C. |
+| `SIGTERM` | 15 | Polite request to end. The default of `kill`. |
+| `SIGKILL` | 9 | Kill now. Cannot be caught or ignored. |
+| `SIGSTOP` | 19 | Pause the process. Cannot be caught. |
+| `SIGCONT` | 18 | Continue a stopped process. |
+| `SIGSEGV` | 11 | Bad memory access (segmentation fault). |
+| `SIGCHLD` | 17 | A child process ended. |
+
+A process can handle each signal in one of three ways: **run the default action**, **ignore it**, or **catch it** with its own handler function. The exceptions are `SIGKILL` and `SIGSTOP`, which always work.
+
+<Note text="SIGKILL and SIGSTOP cannot be caught or ignored, so the OS always keeps control of a process." />
+
+A program that catches Ctrl+C:
+
+```c
+#include <signal.h>
+#include <unistd.h>
+
+void on_int(int sig) {
+  write(1, "Caught Ctrl+C\n", 14);   // write, not printf: printf is not safe in a signal handler
+}
+
+int main() {
+  signal(SIGINT, on_int);   // run on_int when Ctrl+C is pressed
+  while (1) pause();        // sleep until a signal arrives
+}
+```
+
+This program cannot be stopped with Ctrl+C anymore. Stop it with `Ctrl+\` or `kill -9`.
+
+**SIGTERM vs SIGKILL**: `SIGTERM` asks the program to end, so it can clean up (close files, save data). `SIGKILL` ends it at once with no cleanup. Use `SIGTERM` first.
+
+## Comparing the methods
+
+| Method | Direction | Data | Speed | Who can use it | Typical use |
+| --- | --- | --- | --- | --- | --- |
+| Pipe | One-way | Byte stream | Medium | Related processes (named pipes: any) | Shell pipelines |
+| Message queue | One-way per message | Separate messages | Medium | Any process on the machine | Passing tasks between programs |
+| Shared memory | Both | Raw memory | Fastest | Any process on the machine | Sharing large data quickly |
+| Socket | Both | Stream or packets | Slower | Same machine or over a network | Client-server, networking |
+| Signal | One-way | None (only the signal number) | Fast | Any process, with permission | Stop, pause, notify |
+
+How to choose:
+
+- Large data, speed matters: **shared memory** (and add locks).
+- Simple stream between a parent and child: **pipe**.
+- Separate messages, with a type: **message queue**.
+- Different machines, or a client and a server: **socket**.
+- Just a notification: **signal**.
+
+## IPC and the OS structures
+
+Remember the microkernel from Module 01? Its file system, drivers, and network server are separate processes. They can only talk through **message passing IPC**, and every message costs system calls and copies. This is why a microkernel is slower than a monolithic kernel.
+
+## Try it yourself
+
+In Ubuntu (WSL):
+
+```bash
+# 1. A pipe
+echo hello | wc -c                 # echo writes into the pipe, wc counts the bytes (6)
+
+# 2. A named pipe (FIFO)
+mkfifo /tmp/myfifo
+cat /tmp/myfifo &                  # the reader waits in the background
+echo "hi from the fifo" > /tmp/myfifo
+rm /tmp/myfifo
+
+# 3. Signals
+sleep 100 &
+kill -STOP $!                      # pause it
+ps -o pid,stat,comm -p $!          # STAT shows T (stopped)
+kill -CONT $!                      # continue it
+kill -TERM $!                      # end it politely
+
+# 4. A socket (two terminals)
+nc -l 5000                         # terminal 1: listen
+echo "hello" | nc localhost 5000   # terminal 2: connect and send
+```
+
+Also try the C programs in this note. Compile them with `gcc file.c -o name`, and watch the pipe, shared memory, and signal examples work.
+
+If `nc` is missing, install it with `sudo apt install netcat-openbsd -y`.
+
+## Quick recap
+
+- Processes are isolated, so they need the kernel's help to communicate. This is **IPC**.
+- Two models: **message passing** (the kernel carries messages, simpler but slower) and **shared memory** (fastest, but you must synchronize).
+- **Pipes**: one-way byte streams. Anonymous for related processes, named (FIFO) for any.
+- **Message queues**: kernel-held list of separate messages.
+- **Shared memory**: the same physical memory mapped into two processes.
+- **Sockets**: two-way, and also work over a network.
+- **Signals**: small notifications with no data. `SIGKILL` and `SIGSTOP` cannot be caught.
+
+## Interview Questions
+
+### 1. What is IPC and why do we need it?
+
+IPC (Inter-Process Communication) is the set of mechanisms the OS gives processes to exchange data and coordinate. We need it because processes have separate memory spaces and cannot directly read each other's data. It is used for sharing information, splitting work into modules, speed, and convenience.
+
+### 2. What are the two models of IPC?
+
+**Message passing**: processes send and receive messages through the kernel. **Shared memory**: processes map the same memory region and read and write it directly.
+
+### 3. What is the difference between shared memory and message passing?
+
+In shared memory, the kernel is involved only in the setup. After that, the processes exchange data at memory speed, with no system calls or copies, but they must synchronize access themselves. In message passing, the kernel is involved in every send and receive, so it is slower, but it is simpler and safer, because the kernel does the coordination.
+
+### 4. What is a pipe? What is the difference between an anonymous and a named pipe?
+
+A pipe is a one-way byte channel in the kernel. An anonymous pipe, made with `pipe()`, has no name and can be used only by related processes, such as a parent and its child. A named pipe (FIFO), made with `mkfifo`, has a name in the file system, so unrelated processes can use it.
+
+### 5. How does the shell run `ls | grep txt`?
+
+The shell creates a pipe and forks two child processes. In the first child it connects stdout to the pipe's write end with `dup2` and runs `ls`. In the second child it connects stdin to the read end and runs `grep txt`. The shell then waits for both.
+
+### 6. What happens when a pipe is full, empty, or has no reader?
+
+If the pipe is empty, a reader blocks until data arrives. If it is full, a writer blocks until there is space. If no process has the read end open anymore, a write fails and the writer receives a `SIGPIPE` signal.
+
+### 7. What is a message queue and how is it different from a pipe?
+
+A message queue is a list of messages managed by the kernel. Unlike a pipe, it keeps message boundaries, can select messages by type or priority, and keeps the messages until they are read, so the sender and receiver do not need to run at the same time.
+
+### 8. Why is shared memory the fastest IPC method, and what is its main problem?
+
+After the setup, processes read and write the shared region like normal memory, with no system call and no copying. The problem is synchronization: the OS does not protect the region, so simultaneous writes cause race conditions. You must use semaphores or mutexes.
+
+### 9. What is a socket? What is the difference between Unix domain and network sockets?
+
+A socket is a two-way communication endpoint. Unix domain sockets connect processes on the same machine and are fast. Network sockets (TCP or UDP) connect processes on different machines over a network.
+
+### 10. What is a signal? Name a few.
+
+A signal is a small asynchronous notification sent to a process. It carries no data, only its number. Examples: `SIGINT` (Ctrl+C), `SIGTERM` (ask to end), `SIGKILL` (force end), `SIGSEGV` (bad memory access), and `SIGCHLD` (child ended). A process can use the default action, ignore a signal, or catch it with a handler, except for `SIGKILL` and `SIGSTOP`.
+
+### 11. What is the difference between SIGTERM and SIGKILL?
+
+`SIGTERM` politely asks a process to end, and the process can catch it to clean up. `SIGKILL` cannot be caught or ignored, and the kernel ends the process at once without cleanup. Use `SIGTERM` first and `SIGKILL` only if the process does not respond.
+
+### 12. Which IPC method would you choose to send a large video frame between two local processes, and why?
+
+Shared memory, because it avoids copying large data through the kernel and has no per-transfer system call. I would protect it with a semaphore or mutex so that the reader never reads a frame that is half written.
