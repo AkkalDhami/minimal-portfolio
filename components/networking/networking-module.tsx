@@ -50,7 +50,7 @@ export function NetworkingModule({ module }: { module: IModule }) {
             <Link
               href={module.docs as Route}
               className={cn(
-                "hover:text-primary text-xl font-medium tracking-tight underline-offset-2 hover:underline",
+                "hover:text-primary text-xl font-medium tracking-tight underline-offset-4 hover:underline",
                 module.locked && "pointer-events-none"
               )}
               onClick={() => play()}>

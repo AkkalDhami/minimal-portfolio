@@ -21,6 +21,7 @@ import { NextSteps } from "@/components/docs/next-docs";
 import { Metadata } from "next";
 import { OS_DATA } from "@/data/os";
 import { ModuleSection } from "@/types/app.types";
+import { CYBERSECURITY_DATA } from "@/data/cybersecurity";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -59,6 +60,17 @@ export async function generateStaticParams() {
     return [moduleSlug, ...topicSlugs];
   });
 
+  const cybersecurityParams = CYBERSECURITY_DATA.flatMap(module => {
+    const moduleSlug = module.docs
+      .replace("/docs/", "")
+      .split("/")
+      .filter(Boolean);
+
+    const topicSlugs = module.topics.map(topic => [...moduleSlug, topic.slug]);
+
+    return [moduleSlug, ...topicSlugs];
+  });
+
   const systemDesignParams = SYSTEM_DESIGN_DATA.flatMap(module => {
     const moduleSlug = module.docs
       .replace("/docs/", "")
@@ -87,6 +99,7 @@ export async function generateStaticParams() {
     ...dsaParams,
     ...networkingParams,
     ...osParams,
+    ...cybersecurityParams,
     ...sqlParams
   ].map(slug => ({
     slug

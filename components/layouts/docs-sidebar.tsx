@@ -18,6 +18,7 @@ import { useState } from "react";
 import { uChatScrollButtonSound } from "@/sounds/chat-scroll";
 import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
 import { OS_DATA } from "@/data/os";
+import { CYBERSECURITY_DATA } from "@/data/cybersecurity";
 
 const title = {
   dsa: "DSA",
@@ -25,7 +26,8 @@ const title = {
   playbook: "Playbook",
   networking: "Computer Networking",
   sql: "SQL - MySQL",
-  "system-design": "System Design"
+  "system-design": "System Design",
+  cybersecurity: "Cybersecurity"
 };
 
 export function DocsSidebar({ className }: { className?: string }) {
@@ -41,6 +43,7 @@ export function DocsSidebar({ className }: { className?: string }) {
   const isSql = pathname.includes("/docs/sql");
   const isSystemDesign = pathname.includes("/docs/system-design");
   const isOs = pathname.includes("/docs/os");
+  const isCybersecurity = pathname.includes("/docs/cybersecurity");
 
   const items = getDocsItems(
     isDsa
@@ -53,7 +56,9 @@ export function DocsSidebar({ className }: { className?: string }) {
             ? "system-design"
             : isOs
               ? "os"
-              : "sql"
+              : isCybersecurity
+                ? "cybersecurity"
+                : "sql"
   );
 
   const slug = isNetworking
@@ -62,7 +67,9 @@ export function DocsSidebar({ className }: { className?: string }) {
       ? pathname.split("/docs/system-design/")[1]
       : isOs
         ? pathname.split("/docs/os/")[1]
-        : pathname.split("/docs/sql/")[1];
+        : isCybersecurity
+          ? pathname.split("/docs/cybersecurity/")[1]
+          : pathname.split("/docs/sql/")[1];
 
   const moduleSlug = slug?.split("/")[0];
 
@@ -73,7 +80,9 @@ export function DocsSidebar({ className }: { className?: string }) {
         ? SYSTEM_DESIGN_DATA
         : isOs
           ? OS_DATA
-          : SQL_DATA || []
+          : isCybersecurity
+            ? CYBERSECURITY_DATA
+            : SQL_DATA || []
   ).map(m => ({
     title: m.title,
     href: `${m.docs}`,
