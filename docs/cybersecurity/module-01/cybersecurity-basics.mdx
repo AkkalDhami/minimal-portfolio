@@ -1,0 +1,456 @@
+---
+title: 01. Cybersecurity Basics
+description: Understand assets, threats, vulnerabilities, exploits, risks, attacks, and security controls.
+publishedAt: 2026-12-24
+---
+
+## 1. What is Cybersecurity?
+
+Cybersecurity is the practice of protecting computers, servers, networks, applications, and data from unauthorized access, cyberattacks, damage, or theft.
+
+In simple words:
+
+> Cybersecurity means protecting digital systems and information from cyber threats.
+
+### Real-world example
+
+Imagine an online banking application that stores:
+
+- Customer names and personal information.
+- Bank account details.
+- Transaction records.
+- Login credentials.
+- Payment information.
+
+Without proper security, attackers could:
+
+- Steal customer passwords.
+- Modify transaction amounts.
+- Access private customer information.
+- Take down banking services.
+- Exploit vulnerabilities in APIs.
+
+Cybersecurity aims to prevent these incidents, detect them when they happen, and respond effectively.
+
+
+## 2. Why is Cybersecurity Important?
+
+Cybersecurity protects three major areas.
+
+### 2.1 Individuals
+
+Protects people from:
+
+- Identity theft.
+- Password theft.
+- Financial fraud.
+- Personal data exposure.
+- Online scams.
+
+### 2.2 Organizations
+
+Protects businesses from:
+
+- Data breaches.
+- Financial losses.
+- Reputation damage.
+- Intellectual property theft.
+- Business disruptions.
+
+### 2.3 Critical Infrastructure
+
+Protects essential services such as:
+
+- Hospitals.
+- Banks.
+- Government systems.
+- Electricity networks.
+- Communication infrastructure.
+
+**Example:** If a hospital experiences a ransomware attack, doctors might lose access to important patient records. This could affect patient care and emergency services.
+
+
+## 3. Types of Cybersecurity
+
+### 3.1 Network Security
+
+Protects computer networks from unauthorized access, misuse, and attacks.
+
+Examples:
+
+- Firewalls.
+- Network monitoring.
+- Intrusion Detection Systems (IDS).
+- Intrusion Prevention Systems (IPS).
+
+### 3.2 Application Security (AppSec)
+
+Protects software applications from vulnerabilities and attacks.
+
+Examples:
+
+- Preventing SQL injection.
+- Implementing proper authentication.
+- Enforcing authorization checks.
+- Validating user input.
+- Securing APIs.
+
+### 3.3 Cloud Security
+
+Protects cloud infrastructure, services, and stored information.
+
+Examples:
+
+- Securing AWS resources.
+- Managing cloud permissions.
+- Protecting cloud databases.
+- Configuring cloud firewalls.
+
+### 3.4 Endpoint Security
+
+Protects devices such as:
+
+- Laptops.
+- Desktop computers.
+- Smartphones.
+- Servers.
+
+Examples:
+
+- Antivirus software.
+- Endpoint Detection and Response (EDR).
+- Device encryption.
+
+### 3.5 Digital Forensics and Incident Response (DFIR)
+
+Focuses on investigating security incidents, identifying what happened, and helping organizations recover.
+
+Examples:
+
+- Investigating a compromised server.
+- Analyzing suspicious files.
+- Collecting digital evidence.
+- Recovering from security incidents.
+
+### Other Cybersecurity Areas
+
+- Identity and Access Management (IAM).
+- Cryptography.
+- Security Operations Center (SOC).
+- Governance, Risk, and Compliance (GRC).
+- Penetration Testing.
+
+
+## 4. Important Cybersecurity Terminology
+
+Understanding these terms is essential because they appear throughout cybersecurity.
+
+| Term            | Definition                                                                 |
+| --------------- | -------------------------------------------------------------------------- |
+| Asset           | Something valuable that needs protection.                                  |
+| Threat          | Something capable of causing harm to a system.                             |
+| Vulnerability   | A weakness in a system that could be exploited.                            |
+| Exploit         | A technique or code used to take advantage of a vulnerability.             |
+| Risk            | The potential for harm or loss when a threat exploits a vulnerability.     |
+| Attack          | An attempt to compromise a system or its security.                         |
+| Attacker        | A person or group attempting to compromise a system.                       |
+| Malware         | Malicious software designed to harm, disrupt, or gain unauthorized access. |
+| Patch           | An update that fixes bugs or security vulnerabilities.                     |
+| Security Breach | An incident in which security is compromised.                              |
+
+### 4.1 Understanding the Difference
+
+Consider an online banking application with an API endpoint:
+
+`https://example.com/api/users`
+
+Imagine the API does not properly check user permissions.
+
+- **Asset:** Customer database.
+- **Threat:** An attacker trying to steal customer data.
+- **Vulnerability:** Missing authorization checks.
+- **Exploit:** The attacker accesses another user's private records by abusing the weakness.
+- **Risk:** Customer data exposure, financial losses, and reputation damage.
+
+Remember:
+
+- Vulnerability = Weakness.
+- Exploit = Method of abusing a weakness.
+- Threat = Potential source of harm.
+- Risk = Potential for harm or loss.
+
+
+## 5. Threat Actors and Their Motivations
+
+A threat actor is an individual or group that carries out, attempts, or facilitates malicious activity against a system.
+
+Common threat actors include:
+
+| Threat Actor        | Common Motivation                            |
+| ------------------- | -------------------------------------------- |
+| Cybercriminals      | Financial gain                               |
+| Hacktivists         | Political or social causes                   |
+| Nation-state actors | Espionage and national interests             |
+| Insider threats     | Revenge, financial gain, or misuse of access |
+| Script kiddies      | Experimentation, curiosity, or recognition   |
+
+Not every person who discovers a vulnerability is malicious. Security researchers also identify weaknesses to help organizations fix them.
+
+
+## 6. Attack Surface and Attack Vectors
+
+### 6.1 Attack Surface
+
+An attack surface is the total collection of points where an attacker might attempt to enter or interact with a system.
+
+Examples:
+
+- Login pages.
+- Public APIs.
+- Open network ports.
+- User accounts.
+- Cloud storage.
+- Third-party integrations.
+
+### 6.2 Attack Vector
+
+An attack vector is the method or path an attacker uses to compromise a system.
+
+Examples:
+
+- Phishing emails.
+- Stolen credentials.
+- Malicious attachments.
+- Vulnerable APIs.
+- Unpatched software.
+
+**Difference:**
+
+- Attack surface = Where a system might be attacked.
+- Attack vector = How an attacker attempts to attack it.
+
+
+## 7. Common Types of Cyberattacks
+
+| Attack                               | Explanation                                                             |
+| ------------------------------------ | ----------------------------------------------------------------------- |
+| Phishing                             | Tricking people into revealing sensitive information.                   |
+| Malware                              | Using malicious software to harm or compromise systems.                 |
+| Ransomware                           | Encrypting or blocking access to data and demanding payment.            |
+| Brute Force                          | Repeatedly trying possible passwords or credentials.                    |
+| SQL Injection                        | Manipulating database queries through unsafe input handling.            |
+| Cross-Site Scripting (XSS)           | Injecting malicious scripts into web pages viewed by other users.       |
+| Man-in-the-Middle (MITM)             | Intercepting or potentially manipulating communication between parties. |
+| Denial of Service (DoS)              | Making a service unavailable to legitimate users.                       |
+| Distributed Denial of Service (DDoS) | Disrupting a service using traffic from multiple sources.               |
+
+These attacks can affect different security properties, including confidentiality, integrity, and availability.
+
+
+## 8. Basic Security Principles
+
+### 8.1 Principle of Least Privilege
+
+Users and applications should receive only the permissions necessary to perform their tasks.
+
+**Example:** A normal user should not have administrator access to a banking application's database.
+
+### 8.2 Defense in Depth
+
+Use multiple layers of security instead of relying on a single security mechanism.
+
+**Example:**
+
+- Firewall.
+- Authentication.
+- Authorization.
+- Encryption.
+- Monitoring.
+- Backups.
+
+If one security layer fails, other layers may still protect the system.
+
+### 8.3 Zero Trust
+
+Never automatically trust a user or device simply because it is inside a network.
+
+Verify access requests based on identity, context, and permissions.
+
+### 8.4 Separation of Duties
+
+Divide sensitive responsibilities among multiple people or roles to reduce misuse and errors.
+
+**Example:** One employee initiates a large financial transfer, while another employee approves it.
+
+
+## 9. Security Controls
+
+Security controls are safeguards used to reduce security risks.
+
+### Based on their purpose
+
+| Control    | Purpose                       | Example                     |
+| ---------- | ----------------------------- | --------------------------- |
+| Preventive | Prevent incidents             | Firewall, MFA               |
+| Detective  | Detect incidents              | Monitoring, IDS             |
+| Corrective | Fix or recover from incidents | Patching, restoring backups |
+
+### Based on their nature
+
+| Control        | Purpose                     | Example                              |
+| -------------- | --------------------------- | ------------------------------------ |
+| Administrative | Policies and procedures     | Security policies, employee training |
+| Technical      | Technology-based protection | Encryption, firewalls                |
+| Physical       | Protect physical assets     | Locks, CCTV, access cards            |
+
+
+## 10. Authentication, Authorization and Accounting (AAA)
+
+AAA is a security framework commonly used to manage and monitor access.
+
+### Authentication
+
+Verifies who a user is.
+
+Example: Logging into an application using an email and password.
+
+### Authorization
+
+Determines what an authenticated user is allowed to do.
+
+Example: A normal user can view their own profile but cannot access another user's private information.
+
+### Accounting
+
+Records and tracks user activities.
+
+Example: Maintaining logs of login attempts, administrative actions, and financial transactions.
+
+**Remember:**
+
+- Authentication = Who are you?
+- Authorization = What can you do?
+- Accounting = What did you do?
+
+
+## 11. Cybersecurity Ethics and Legal Boundaries
+
+Cybersecurity skills must be used responsibly.
+
+Important principles:
+
+- Obtain explicit permission before testing a system.
+- Follow the agreed testing scope.
+- Never access or expose data unnecessarily.
+- Avoid disrupting services.
+- Report vulnerabilities responsibly.
+- Respect privacy and applicable laws.
+
+**Important:** Finding a vulnerability does not automatically give you permission to exploit it.
+
+Practice using intentionally vulnerable applications, personal lab environments, and authorized platforms.
+
+
+## 12. Security Lifecycle and Incident Response
+
+Organizations use security processes to manage cybersecurity risks.
+
+A useful framework is the NIST Cybersecurity Framework (CSF) 2.0.
+
+It contains six functions:
+
+| Function | Purpose                                                |
+| -------- | ------------------------------------------------------ |
+| Govern   | Establish cybersecurity strategy and responsibilities. |
+| Identify | Understand assets, risks, and vulnerabilities.         |
+| Protect  | Implement safeguards.                                  |
+| Detect   | Identify potential security incidents.                 |
+| Respond  | Take action when incidents occur.                      |
+| Recover  | Restore affected systems and services.                 |
+
+### Example: Responding to a Compromised Account
+
+1. **Identify:** Detect suspicious login activity.
+2. **Protect:** Apply additional safeguards and restrict access.
+3. **Detect:** Investigate related suspicious activity.
+4. **Respond:** Contain the incident and remove unauthorized access.
+5. **Recover:** Restore normal account operations.
+6. **Govern:** Review policies and improve security processes.
+
+
+## 13. Three Types of Security Controls
+
+Security controls are safeguards used to protect systems and reduce security risks.
+
+### 1. Preventive Controls
+
+**Purpose:** Stop security incidents before they happen.
+
+Examples:
+
+- Firewall
+- Multi-Factor Authentication (MFA)
+- Strong password policies
+- Access control
+
+### 2. Detective Controls
+
+**Purpose:** Identify security incidents when they happen or after they happen.
+
+Examples:
+
+- Security monitoring
+- Intrusion Detection Systems (IDS)
+- Audit logs
+- Suspicious activity alerts
+
+### 3. Corrective Controls
+
+**Purpose:** Fix problems and restore systems after a security incident.
+
+Examples:
+
+- Applying security patches
+- Restoring backups
+- Removing malware
+- Resetting compromised passwords
+
+### Quick Comparison
+
+| Control    | Main Purpose |
+| ---------- | ------------ |
+| Preventive | Stop it      |
+| Detective  | Find it      |
+| Corrective | Fix it       |
+
+**Remember:** Stop → Detect → Correct.
+
+
+## 14. Important Takeaways
+
+1. Cybersecurity protects digital systems, applications, networks, and information.
+2. Security is important for individuals, organizations, and critical infrastructure.
+3. Application Security focuses on protecting software applications.
+4. A vulnerability is a weakness; an exploit takes advantage of that weakness.
+5. An attack surface describes possible entry points, while an attack vector describes an attack method.
+6. Least privilege and defense in depth are important security principles.
+7. Authentication verifies identity; authorization controls permissions.
+8. Security testing must be performed with proper authorization.
+9. Security involves prevention, detection, response, and recovery.
+10. An Insider Threat is a security threat that originates from someone inside an organization who has legitimate access to its systems, information, or resources.
+
+
+## 15. Self-Assessment Questions
+
+Test your understanding:
+
+1. What is cybersecurity, and why is it important?
+2. What is the difference between a threat and a vulnerability?
+3. What is an exploit?
+4. Explain the difference between an attack surface and an attack vector.
+5. What is the principle of least privilege?
+6. Explain defense in depth with a real-world example.
+7. What is the difference between authentication and authorization?
+8. What are the differences between preventive, detective, and corrective controls?
+9. What is an insider threat?
+10. Why is authorization necessary before performing penetration testing?
