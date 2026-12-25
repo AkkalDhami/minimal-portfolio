@@ -36,5 +36,6 @@ export const MODULE_SECTIONS = [
   "playbook",
   "sql",
   "os",
-  "system-design"
+  "system-design",
+  "cybersecurity"
 ] as const;

@@ -6,6 +6,7 @@ import { NETWORKING_DATA } from "@/data/networking";
 import { SQL_DATA } from "@/data/sql";
 import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
 import { OS_DATA } from "@/data/os";
+import { CYBERSECURITY_DATA } from "@/data/cybersecurity";
 
 export const findNeighbour = (
   type: ModuleSection,
@@ -22,7 +23,8 @@ export const findNeighbour = (
     "system-design": moduleTopics(SYSTEM_DESIGN_DATA),
     networking: moduleTopics(NETWORKING_DATA),
     sql: moduleTopics(SQL_DATA),
-    os: moduleTopics(OS_DATA)
+    os: moduleTopics(OS_DATA),
+    cybersecurity: moduleTopics(CYBERSECURITY_DATA)
   };
 
   const DATA = options[type];
