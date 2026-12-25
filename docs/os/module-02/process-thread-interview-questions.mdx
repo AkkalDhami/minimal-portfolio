@@ -1,0 +1,225 @@
+---
+title: 06. Process and Thread Interview Questions
+description: Process vs thread, context switching, IPC, and zombie process questions answered.
+publishedAt: 2026-12-25
+---
+
+This is the revision topic for Module 02. It has three parts:
+
+1. **Short notes** for every topic in the module.
+2. **Quick tables** for rapid fire and "A vs B" questions.
+3. **Interview questions** that cover the whole module, including questions that connect the topics.
+
+![Module 02 in one picture](/docs/module-02-map.svg)
+
+## Short notes
+
+### 1. Processes
+
+- A **program** is a file on disk. A **process** is a program in execution, with memory, CPU state, open files, and a PID.
+- Memory segments: **text** (code), **data**, **BSS**, **heap** (grows up), **stack** (grows down).
+- States: **New, Ready, Running, Waiting, Terminated**. Waiting goes to Ready, never straight to Running.
+- The kernel keeps a **PCB** for each process: PID, parent PID, state, saved PC and registers, memory info, scheduling info, open files.
+- One CPU core runs **one process at a time**.
+
+### 2. Process creation
+
+- Processes form a **tree**. PID 1 (init or systemd) is the root.
+- `fork()` copies the process. It returns **0 in the child**, the **child's PID in the parent**, and **-1** on error.
+- `exec()` replaces the program inside the same process. Same PID. It does not return on success.
+- `wait()` makes the parent wait for a child and read its exit status.
+- The shell runs a command with **fork, then exec in the child, then wait in the parent**. They are separate so the child can set up redirection and pipes before `exec`.
+- **Zombie**: a finished child that nobody has waited for. **Orphan**: a running child whose parent died. It is adopted by PID 1.
+
+### 3. Context switching
+
+- The OS stops one process and starts another. It **saves** the PC, registers, stack pointer, flags, and memory mapping into the PCB, and **loads** the next process's.
+- Only CPU state is copied. The process memory stays in RAM.
+- Triggers: time slice ends (timer interrupt), I/O wait, exit, a higher-priority process, `yield`.
+- Steps: enter the kernel, save, scheduler picks, dispatcher loads, return to user mode.
+- It is **pure overhead**: direct cost (save, load, scheduler, page tables) and indirect cost (cold cache and TLB).
+- Time slice: too short wastes time on switching, too long makes the system slow to respond.
+- The **scheduler** decides who runs next. The **dispatcher** does the handover.
+
+### 4. Threads
+
+- A **thread** is a flow of execution inside a process, and the unit of CPU scheduling.
+- **Shared**: code, data, heap, open files. **Private**: PC and registers, stack, thread ID.
+- Threads are cheaper than processes and talk through shared memory, but they need **synchronization**, and one crash kills the whole process.
+- **Concurrency**: many tasks make progress. **Parallelism**: many tasks run at the same moment (needs multiple cores).
+- Models: **many-to-one**, **one-to-one** (Linux, Windows, Java), **many-to-many** (Go).
+- In Linux, threads and processes are both tasks made by `clone()`. Threads share memory.
+- A **thread pool** reuses a fixed set of worker threads for many tasks from a queue.
+
+### 5. IPC
+
+- Processes are isolated, so the kernel helps them communicate.
+- Two models: **message passing** (the kernel carries every message) and **shared memory** (fastest, but you must synchronize).
+- **Pipe**: one-way byte stream (anonymous for related processes, named FIFO for any).
+- **Message queue**: kernel-held list of separate messages.
+- **Shared memory**: the same physical memory mapped into two processes.
+- **Socket**: two-way, also works over a network.
+- **Signal**: a small notification with no data. `SIGTERM` asks politely. `SIGKILL` and `SIGSTOP` cannot be caught.
+
+<Note text="In interviews, connect the topics. A single shell command uses fork, exec, wait, pipes, signals, and context switches together." />
+
+## Rapid fire
+
+| Question                            | One-line answer                                                  |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| Program vs process?                 | A file on disk vs that program running.                          |
+| What does fork return in the child? | 0                                                                |
+| Does exec create a new process?     | No. It replaces the program inside the current one.              |
+| What is PID 1?                      | The first user process (init or systemd).                        |
+| What is a zombie?                   | A finished child that the parent has not waited for.             |
+| What is saved in a context switch?  | PC, registers, stack pointer, flags, memory mapping, in the PCB. |
+| Is a context switch useful work?    | No, it is pure overhead.                                         |
+| What is private to a thread?        | Its PC and registers, and its stack.                             |
+| Fastest IPC?                        | Shared memory.                                                   |
+| Which signals can't be caught?      | `SIGKILL` and `SIGSTOP`.                                         |
+
+## Compare these
+
+| Pair                             | Key difference                                                     |
+| -------------------------------- | ------------------------------------------------------------------ |
+| Process vs thread                | Own memory space vs shares the process's memory                    |
+| `fork` vs `exec`                 | Copies the process vs replaces the program inside it               |
+| Zombie vs orphan                 | Finished and not collected vs running with no parent               |
+| Ready vs Waiting                 | Can run, needs the CPU vs cannot run until an event                |
+| Mode switch vs context switch    | Same process changes privilege vs the CPU moves to another process |
+| Voluntary vs involuntary switch  | Process gives up the CPU vs the OS takes it away                   |
+| Scheduler vs dispatcher          | Decides who runs next vs hands over the CPU                        |
+| User vs kernel threads           | Managed by a library vs managed by the OS                          |
+| Concurrency vs parallelism       | Progress on many tasks vs many tasks at the same moment            |
+| Shared memory vs message passing | Fast, you synchronize vs slower, the kernel carries messages       |
+| Anonymous pipe vs FIFO           | No name, related processes vs has a name, any processes            |
+| `SIGTERM` vs `SIGKILL`           | Polite request, can clean up vs force kill, cannot be caught       |
+
+## Commands to remember
+
+| Command                               | What it shows                                |
+| ------------------------------------- | -------------------------------------------- |
+| `ps -o pid,ppid,stat,comm`            | PID, parent PID, state, and name             |
+| `pstree -p`                           | The process tree                             |
+| `cat /proc/self/maps`                 | The memory segments of a process             |
+| `grep ctxt /proc/PID/status`          | Voluntary and non-voluntary context switches |
+| `ps -L -o pid,lwp,nlwp,comm -p PID`   | The threads of a process                     |
+| `ls /proc/PID/task`                   | One folder per thread                        |
+| `kill -STOP PID` and `kill -CONT PID` | Pause and continue a process                 |
+| `mkfifo name`                         | Create a named pipe                          |
+
+## Interview Questions
+
+### 1. What is the difference between a program and a process?
+
+A program is a passive file on disk with instructions. A process is a program in execution, with its own memory, CPU state (PC and registers), open files, and a PID. One program can run as many processes.
+
+### 2. What is stored in the memory of a process?
+
+Text (code, read-only), data (globals with a value), BSS (globals without a value, zeroed), heap (dynamic memory, grows up), and stack (function calls and local variables, grows down).
+
+### 3. What are the process states? Can a Waiting process go straight to Running?
+
+New, Ready, Running, Waiting, and Terminated. No. When the event happens, the process goes to **Ready**, because the CPU may be busy. The scheduler then picks it from the ready queue and moves it to Running.
+
+### 4. What is a PCB and what does it contain?
+
+The Process Control Block is the kernel's record of a process. It holds the PID, parent PID, state, saved PC and registers, memory information (page tables), scheduling information, open files, and accounting data. It is what lets the OS stop a process and continue it later.
+
+### 5. What do `fork()`, `exec()`, and `wait()` do?
+
+`fork()` creates a child that is a copy of the caller. `exec()` replaces the program inside the current process with a new one, keeping the PID. `wait()` makes the parent wait for a child to finish and reads its exit status.
+
+### 6. How many processes exist after `fork(); fork(); fork();`?
+
+Eight (the original plus 7 new ones). Each `fork` doubles the number of processes, so `n` forks give `2^n`.
+
+### 7. Why are `fork()` and `exec()` separate calls?
+
+Between them, the child can change its own setup, such as redirecting output, connecting pipes, or changing the directory. The shell uses this for `ls > file` and `ls | grep x`, and the new program does not need to know about it.
+
+### 8. What is the difference between a zombie and an orphan? How do you remove a zombie?
+
+A zombie is a finished child whose parent has not called `wait()`, so its PCB stays in the process table. An orphan is a running child whose parent has died, and it is adopted by PID 1. You cannot kill a zombie, because it is already dead. Make the parent call `wait()`, or kill the parent so that init cleans it up.
+
+### 9. Explain everything that happens when you type `ls` and press Enter.
+
+The shell reads the command and calls `fork()`. In the child it calls `exec` to load `ls`, while the parent calls `wait()` and goes to Waiting. `ls` runs and uses system calls (`open`, `read`, `write`) to list the directory and print it. Each system call is a mode switch, and a timer interrupt may cause context switches in between. `ls` calls `exit`. The parent's `wait()` returns, the child's PCB is removed, and the shell prints the prompt.
+
+### 10. What is a context switch and what is saved?
+
+The OS stops one process and starts another on the CPU. It saves the PC, registers, stack pointer, flags, and memory mapping into the old process's PCB, and loads the same from the new process's PCB. The process memory itself is not copied.
+
+### 11. Why is a context switch expensive?
+
+During the switch the CPU does no useful work for any program. There are direct costs (entering and leaving the kernel, saving and loading registers, running the scheduler, switching page tables) and indirect costs (the cache and the TLB hold the old process's data, so the new process starts with many misses).
+
+### 12. What is the difference between the scheduler and the dispatcher?
+
+The scheduler decides which process runs next. The dispatcher gives the CPU to it: it switches the context, switches to user mode, and jumps to the right place in the process. The time the dispatcher needs is called dispatch latency.
+
+### 13. How does the time slice size affect performance?
+
+A very short time slice causes many switches, so a lot of CPU time is wasted. A very long one reduces overhead, but processes wait longer for their turn, so the system feels slow. Real systems use a few milliseconds to tens of milliseconds.
+
+### 14. Does a system call cause a context switch?
+
+Not by itself. It causes a mode switch (user to kernel and back) inside the same process. A context switch happens only if the kernel then decides to run another process, for example because the call blocks to wait for I/O.
+
+### 15. What is the difference between a process and a thread?
+
+A process is an independent program in execution with its own memory space. A thread is a flow of execution inside a process and shares its memory with the other threads. Processes are isolated but heavy and need IPC to communicate. Threads are light and communicate through shared memory, but they need synchronization, and one crash kills the whole process.
+
+### 16. What do threads share and what is private to each thread?
+
+Shared: code, global data, heap, and open files. Private: the thread ID, PC and registers, and the stack.
+
+### 17. Why is switching between threads cheaper than between processes?
+
+Threads of the same process share the memory space, so the OS does not need to switch page tables, and the cache and the TLB stay useful. Only the registers and the stack pointer need to change.
+
+### 18. What are the multithreading models? Which one does Linux use?
+
+Many-to-one (many user threads on one kernel thread: simple, but one block blocks all and there is no parallelism), one-to-one (each user thread has a kernel thread: real parallelism, used by Linux, Windows, and Java), and many-to-many (many user threads on a few kernel threads: flexible but complex, like Go).
+
+### 19. What is the difference between concurrency and parallelism?
+
+Concurrency means many tasks make progress during the same period, even on one core by switching between them. Parallelism means tasks run at the exact same moment, which needs multiple cores.
+
+### 20. What is a thread pool and why do we use it?
+
+A thread pool is a fixed set of worker threads created once. Tasks wait in a queue and free workers take them. It avoids the cost of creating a thread for every task, and it limits the number of threads so that memory and the scheduler are not overloaded.
+
+### 21. What happens to the other threads if one thread of a multithreaded process calls `fork()`?
+
+In POSIX, only the calling thread is copied into the child. The other threads do not exist in the child. This is risky: if another thread held a lock at that moment, the child can deadlock. So in multithreaded programs `fork` is usually followed right away by `exec`.
+
+### 22. What happens if `main()` returns while other threads are still running?
+
+The whole process ends, and all other threads are killed. To avoid this, wait for them with `pthread_join`, or end the main thread with `pthread_exit` so the others can keep running.
+
+### 23. What is the difference between shared memory and message passing?
+
+In shared memory the kernel only sets up the region. After that, the processes read and write it directly, with no system calls or copies, so it is the fastest, but you must synchronize access yourself. In message passing the kernel is involved in every send and receive, which is slower, but simpler and safer.
+
+### 24. What is the difference between an anonymous pipe and a named pipe? How does the shell run `ls | grep txt`?
+
+An anonymous pipe has no name and works only between related processes. A named pipe (FIFO) has a name in the file system, so any processes can use it. For `ls | grep txt` the shell creates a pipe and forks two children. In the first it connects stdout to the pipe's write end with `dup2` and runs `ls`. In the second it connects stdin to the read end and runs `grep`.
+
+### 25. What is the difference between `SIGTERM` and `SIGKILL`? Which signals cannot be caught?
+
+`SIGTERM` politely asks a process to end, so it can catch it and clean up. `SIGKILL` ends it at once with no chance to clean up. `SIGKILL` and `SIGSTOP` cannot be caught, blocked, or ignored. Use `SIGTERM` first.
+
+### 26. Which IPC method would you use to send large data between two processes on the same machine, and what must you add?
+
+Shared memory, because it avoids copying through the kernel and has no per-transfer system call. You must add synchronization (a mutex or semaphore) so that a reader never reads data that is half written.
+
+### 27. Why does Chrome use a separate process for each tab instead of threads?
+
+For isolation and security. If a tab crashes or hangs, only that process dies, and the rest of the browser keeps running. A malicious page also cannot read the memory of another tab. The cost is more memory and the need for IPC between processes. With threads, a crash in one tab would take down the whole browser.
+
+### 28. A server must handle many clients. Compare process per request, thread per request, and a thread pool.
+
+- **Process per request**: strong isolation, but creating a process is expensive and memory use is high.
+- **Thread per request**: cheaper, but with a huge number of clients you run out of memory and the scheduler suffers, and shared memory bugs are possible.
+- **Thread pool**: a fixed number of reused threads with a queue. It is cheaper, bounded, and the most common choice.
