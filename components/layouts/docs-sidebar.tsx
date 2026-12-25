@@ -136,7 +136,9 @@ export function DocsSidebar({ className }: { className?: string }) {
                       ? "os"
                       : isSystemDesign
                         ? "system-design"
-                        : "sql"
+                        : isCybersecurity
+                          ? "cybersecurity"
+                          : "sql"
             ]
           }
         </h2>
