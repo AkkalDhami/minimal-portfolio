@@ -1,0 +1,130 @@
+---
+title: Authentication and Authorization
+description: Understand identity verification, access permissions, access control, and the principle of least privilege.
+publishedAt: 2026-12-26
+---
+
+## 1. What Are Authentication and Authorization?
+
+- **Authentication (AuthN):** verifies _who you are_.
+- **Authorization (AuthZ):** decides _what you are allowed to do_.
+
+**Example:** In a hotel, showing your ID at reception is authentication. Your key card opening only your room is authorization.
+
+<AuthRequestFlow />
+
+<Note text="Authentication asks who you are. Authorization asks what you can do." />
+
+## 2. The Four Steps of Access
+
+| Step           | Question                | Example                  |
+| -------------- | ----------------------- | ------------------------ |
+| Identification | Who do you claim to be? | Entering an email        |
+| Authentication | Can you prove it?       | Password and passkey     |
+| Authorization  | What may you do?        | Edit only your own posts |
+| Accounting     | What did you do?        | Audit logs               |
+
+## 3. Authentication Factors
+
+| Factor     | Meaning            | Examples                        |
+| ---------- | ------------------ | ------------------------------- |
+| Knowledge  | Something you know | Password, PIN                   |
+| Possession | Something you have | Security key, authenticator app |
+| Inherence  | Something you are  | Fingerprint, face               |
+
+**Multi-Factor Authentication (MFA)** uses factors from _different_ categories. A password plus a PIN is **not** MFA, because both are things you know.
+
+SMS codes are better than a password alone, but weaker than authenticator apps. Passkeys and security keys also resist phishing.
+
+## 4. Staying Logged In
+
+HTTP does not remember users, so the server needs proof on every request.
+
+| Method      | How it works                                                | Watch out for                                   |
+| ----------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| Session     | Server stores the session, browser holds its ID in a cookie | Use `HttpOnly`, `Secure`, `SameSite` and expiry |
+| Token (JWT) | Client sends a signed token                                 | Verify signature, expiry, issuer and audience   |
+
+A JWT payload is **encoded, not encrypted**. Never put secrets in it.
+
+<LoginSessionFlow />
+
+Passwords must be stored as salted hashes using **Argon2id** or **bcrypt**, never as plain text.
+
+## 5. Authorization Models
+
+| Model | Access is based on        | Example                            |
+| ----- | ------------------------- | ---------------------------------- |
+| RBAC  | Role                      | Admins can delete users            |
+| ABAC  | Attributes and conditions | Finance staff, during office hours |
+| ReBAC | Relationship              | Project members can view tasks     |
+| DAC   | Owner's choice            | Sharing your own file              |
+| MAC   | Central security labels   | Top secret documents               |
+
+**Least privilege:** give only the access needed, only for as long as it is needed. **Deny by default.**
+
+## 6. 401 vs 403
+
+| Status             | Meaning                        |
+| ------------------ | ------------------------------ |
+| `401 Unauthorized` | You are not authenticated      |
+| `403 Forbidden`    | You are known, but not allowed |
+
+## 7. Real-World Example (Express)
+
+**Vulnerable:** any logged-in user can read any invoice by changing the ID.
+
+```ts
+app.get("/invoices/:id", requireAuth, async (req, res) => {
+  const invoice = await db.invoice.findById(req.params.id)
+  res.json(invoice)
+})
+```
+
+**Fixed:** the query also checks ownership.
+
+```ts
+app.get("/invoices/:id", requireAuth, async (req, res) => {
+  const invoice = await db.invoice.findOne({
+    id: req.params.id,
+    ownerId: req.user.id,
+  })
+  if (!invoice) return res.sendStatus(404)
+  res.json(invoice)
+})
+```
+
+#### Remember this bug
+
+This flaw is called **IDOR** (or **BOLA** in APIs).
+
+- `requireAuth` only proves who the user is.
+- The query must also check `ownerId`.
+- Returning `404` avoids revealing that the invoice exists.
+
+## 8. Common Mistakes
+
+- Hiding a button in the UI but not checking permission on the server.
+- Trusting a `role` or `userId` sent by the client.
+- Decoding a JWT without verifying it.
+- No rate limit on login and password reset.
+- Keeping sessions valid after a password reset.
+
+## 9. Key Takeaways
+
+- Authentication proves identity; authorization controls access.
+- MFA needs different factor types.
+- Check authorization on the server, for every request and every object.
+- Follow least privilege and deny by default.
+
+## 10. Self-Assessment Questions
+
+1. What is the difference between authentication and authorization?
+2. Why is a password plus a security question not MFA?
+3. When should a server return 401, and when 403?
+4. How does RBAC differ from ABAC?
+5. Why does `requireAuth` alone not prevent IDOR?
+
+## 11. Test Your Understanding
+
+<AuthenticationQuiz />
