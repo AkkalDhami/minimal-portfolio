@@ -1,0 +1,160 @@
+---
+title: 03. Security Principles
+description: Least privilege, defense in depth, zero trust, separation of duties, and fail-safe defaults.
+publishedAt: 2026-12-24
+---
+
+
+Security principles are fundamental guidelines used to design, develop, and maintain secure systems and applications.
+
+## 1. Principle of Least Privilege (PoLP)
+
+**Definition:** Every user, application, or system should receive only the minimum permissions necessary to perform its tasks.
+
+**Example:** A normal banking customer should only access their own account, not other customers' accounts or administrative features.
+
+**Benefits:**
+- Reduces unauthorized access.
+- Limits damage if an account is compromised.
+- Prevents unnecessary privileges.
+
+## 2. Defense in Depth
+
+**Definition:** Implement multiple layers of security instead of relying on a single security mechanism.
+
+**Example:** Protecting an online banking application using:
+- Firewall.
+- Authentication.
+- Authorization.
+- Encryption.
+- Security monitoring.
+- Backups.
+
+If one security layer fails, other layers can still protect the system.
+
+**Benefits:**
+- Reduces single points of failure.
+- Makes successful attacks more difficult.
+- Improves overall security.
+
+## 3. Zero Trust Security
+
+**Definition:** Never trust automatically; always verify.
+
+No user or device should automatically be trusted just because it is inside an organization's network.
+
+**Example:** An employee accessing an internal application must still verify their identity and permissions, even when connected to the office network.
+
+**Benefits:**
+- Prevents unauthorized access.
+- Reduces risks from compromised accounts.
+- Protects internal resources.
+
+## 4. Separation of Duties (SoD)
+
+**Definition:** Divide sensitive responsibilities among multiple people or roles to reduce fraud, mistakes, and misuse of privileges.
+
+**Example:** One bank employee initiates a large financial transfer, while another employee approves it.
+
+**Benefits:**
+- Reduces insider threats.
+- Prevents misuse of authority.
+- Improves accountability.
+
+## 5. Fail-Safe Defaults
+
+**Definition:** Deny access by default unless permission is explicitly granted.
+
+**Example:** An API should reject requests from users who do not have the required permissions.
+
+**Benefits:**
+- Prevents accidental access.
+- Protects sensitive resources.
+- Reduces authorization mistakes.
+
+## 6. Keep It Simple (KISS)
+
+**Definition:** Security mechanisms should be as simple as possible while still providing the required protection.
+
+**Example:** Use established, well-reviewed authentication libraries instead of creating a complicated custom authentication system unnecessarily.
+
+**Benefits:**
+- Reduces implementation mistakes.
+- Makes security easier to maintain.
+- Simplifies auditing.
+
+## 7. Complete Mediation
+
+**Definition:** Check authorization every time a user or process accesses a protected resource.
+
+**Example:** Every request to:
+
+`GET /api/users/101`
+
+must verify whether the authenticated user is allowed to access user `101`.
+
+Do not assume that authorization from an earlier request automatically applies to every future request.
+
+**Benefits:**
+- Prevents unauthorized resource access.
+- Reduces Broken Access Control risks.
+- Ensures permissions are checked consistently.
+
+## 8. Security by Design
+
+**Definition:** Consider security from the beginning of software development rather than adding it only after vulnerabilities are discovered.
+
+**Example:** When developing a project management application, plan for:
+- Authentication and authorization.
+- Password hashing.
+- Input validation.
+- Secure session management.
+- Database access controls.
+- Logging and monitoring.
+
+**Benefits:**
+- Reduces security vulnerabilities.
+- Makes security easier to maintain.
+- Helps avoid expensive fixes later.
+
+---
+
+## 9. Quick Revision
+
+| Principle | Main Idea |
+|---|---|
+| Least Privilege | Minimum necessary permissions |
+| Defense in Depth | Multiple security layers |
+| Zero Trust | Never trust automatically; verify |
+| Separation of Duties | Divide sensitive responsibilities |
+| Fail-Safe Defaults | Deny access by default |
+| Keep It Simple | Avoid unnecessary complexity |
+| Complete Mediation | Check authorization on every access |
+| Security by Design | Include security from the beginning |
+
+## 10. Important Takeaways
+
+1. Never give users unnecessary permissions.
+2. Never rely on only one security layer.
+3. Verify users and devices before granting access.
+4. Divide sensitive responsibilities.
+5. Deny access unless explicitly permitted.
+6. Keep security implementations understandable.
+7. Recheck authorization for protected resources.
+8. Build security into applications from the beginning.
+
+## 11. Self-Assessment Questions
+
+1. What is the Principle of Least Privilege?
+2. Explain Defense in Depth with an example.
+3. What does Zero Trust mean?
+4. What is Separation of Duties?
+5. What are Fail-Safe Defaults?
+6. Why should security mechanisms be simple?
+7. What is Complete Mediation?
+8. Why should security be considered during software design?
+
+
+## 12. Test your understanding
+
+<SecurityPrinciplesQuiz />
