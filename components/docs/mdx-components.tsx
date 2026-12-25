@@ -52,6 +52,9 @@ import { DocsTopics } from "./docs-topics";
 import { SecurityQuiz } from "@/components/quizzes/security-quiz";
 import { SecurityControlsQuiz } from "@/components/quizzes/control-quiz";
 import { SecurityPrinciplesQuiz } from "@/components/quizzes/principles-quiz";
+import { AuthenticationQuiz } from "@/components/quizzes/authentication-quiz";
+import { AuthRequestFlow } from "@/components/visuals/auth-request-flow";
+import { LoginSessionFlow } from "@/components/visuals/login-session-flow";
 
 export const mdxComponents: MDXComponents = {
   Table,
@@ -101,6 +104,9 @@ export const mdxComponents: MDXComponents = {
   SecurityQuiz,
   SecurityControlsQuiz,
   SecurityPrinciplesQuiz,
+  AuthenticationQuiz,
+  AuthRequestFlow,
+  LoginSessionFlow,
 
   pre: Pre,
   PackageManagerTabs,
