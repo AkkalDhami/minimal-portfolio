@@ -49,6 +49,10 @@ import { HLink } from "./link";
 import React from "react";
 import { DocsTopics } from "./docs-topics";
 
+import { SecurityQuiz } from "@/components/quizzes/security-quiz";
+import { SecurityControlsQuiz } from "@/components/quizzes/control-quiz";
+import { SecurityPrinciplesQuiz } from "@/components/quizzes/principles-quiz";
+
 export const mdxComponents: MDXComponents = {
   Table,
   THead,
@@ -93,6 +97,10 @@ export const mdxComponents: MDXComponents = {
   ThreadsVsProcesses,
   ThreadPool,
   IpcModels,
+
+  SecurityQuiz,
+  SecurityControlsQuiz,
+  SecurityPrinciplesQuiz,
 
   pre: Pre,
   PackageManagerTabs,
