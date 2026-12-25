@@ -22,6 +22,10 @@ const footerLinks = [
     href: "/os"
   },
   {
+    label: "Cybersecurity",
+    href: "/cybersecurity"
+  },
+  {
     label: "SQL - MySQL",
     href: "/sql"
   },

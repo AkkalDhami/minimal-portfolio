@@ -5,6 +5,8 @@ import siteConfig from "@/lib/site";
 import { PLAYBOOK_DATA } from "@/data/playbook";
 import { NETWORKING_DATA } from "@/data/networking";
 import { SYSTEM_DESIGN_DATA } from "@/data/system-design";
+import { CYBERSECURITY_DATA } from "@/data/cybersecurity";
+import { OS_DATA } from "@/data/os";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
@@ -16,7 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/templates",
     "/dsa",
     "/networking",
-    "/system-design"
+    "/system-design",
+    "/cybersecurity"
   ].map(route => ({
     url: `${siteConfig.url}${route}`,
     lastModified: new Date().toISOString(),
@@ -63,12 +66,36 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
   }).flat();
 
+  const cybersecurityRoutes = CYBERSECURITY_DATA.map(item => {
+    const topics = item.topics;
+
+    return topics.map(topic => ({
+      url: `${siteConfig.url}${item.docs}${topic.docs}`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "monthly" as const,
+      priority: 0.6
+    }));
+  }).flat();
+
+  const osRoutes = OS_DATA.map(item => {
+    const topics = item.topics;
+
+    return topics.map(topic => ({
+      url: `${siteConfig.url}${item.docs}${topic.docs}`,
+      lastModified: new Date().toISOString(),
+      changeFrequency: "monthly" as const,
+      priority: 0.6
+    }));
+  }).flat();
+
   return [
     ...routes,
     ...projectRoutes,
     ...playbookRoutes,
     ...dsaRoutes,
     ...systemDesignRoutes,
-    ...networkingRoutes
+    ...cybersecurityRoutes,
+    ...networkingRoutes,
+    ...osRoutes
   ];
 }
