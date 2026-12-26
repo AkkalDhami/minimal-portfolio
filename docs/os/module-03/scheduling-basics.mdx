@@ -1,0 +1,233 @@
+---
+title: Scheduling Basics
+description: Preemptive vs non-preemptive, scheduler types, and metrics like turnaround and waiting time.
+publishedAt: 2026-12-26
+---
+
+In Module 02 you learned that many processes can be **Ready** at the same time, but a CPU core runs only **one** of them.
+
+So who goes first? And for how long? The part of the OS that answers these questions is the **CPU scheduler**. This module is all about how it decides.
+
+## What is CPU scheduling?
+
+**CPU scheduling** is choosing which process in the ready queue gets the CPU next.
+
+A good schedule makes the computer feel fast and fair. A bad schedule makes it feel slow, even if the hardware is great. Imagine a supermarket with one cashier:
+
+- If the person with 100 items always goes first, everyone with 1 item waits a long time.
+- If every customer gets only 2 seconds at a time, the cashier wastes time switching customers.
+
+Scheduling is about finding a good balance.
+
+## How processes behave: CPU bursts and I/O bursts
+
+A process does not use the CPU all the time. It alternates between two things:
+
+- **CPU burst**: the process is running instructions on the CPU.
+- **I/O burst**: the process waits for something slow, like the disk, the network, or you typing.
+
+![CPU-bound and I/O-bound processes](/docs/cpu-io-burst.svg)
+
+| | CPU-bound process | I/O-bound process |
+| --- | --- | --- |
+| CPU bursts | Few and long | Many and short |
+| I/O waits | Short | Long |
+| Examples | Video encoding, a big calculation | A text editor, a web server, a database |
+
+Why does it matter? An I/O-bound process uses the CPU for a tiny moment, then goes back to waiting. If the scheduler runs it quickly, its device stays busy and the user sees a fast response. So schedulers usually try to give I/O-bound processes the CPU quickly.
+
+## Scheduling queues
+
+The OS keeps processes in queues. A process moves between them during its life.
+
+![Scheduling queues](/docs/scheduling-queues.svg)
+
+| Queue | What waits in it |
+| --- | --- |
+| Ready queue | Processes that are ready to run and wait for the CPU |
+| I/O queue (device queue) | Processes that wait for a device, like a disk |
+
+A process moves like this:
+
+1. It is admitted and joins the **ready queue**.
+2. The scheduler picks it, and the dispatcher gives it the **CPU**.
+3. Then one of three things happens:
+   - It asks for I/O, so it goes to an **I/O queue**. When the I/O is done, it goes back to the ready queue.
+   - Its time slice ends (or a more important process arrives), so it goes back to the ready queue.
+   - It finishes and **exits**.
+
+## When does scheduling happen?
+
+The scheduler must choose a new process in four situations:
+
+| # | What happened | Process moves from | To |
+| --- | --- | --- | --- |
+| 1 | The running process asks for I/O or waits for an event | Running | Waiting |
+| 2 | A timer interrupt ends the time slice | Running | Ready |
+| 3 | An I/O finishes | Waiting | Ready |
+| 4 | The running process ends | Running | Terminated |
+
+In cases **1 and 4**, the running process leaves the CPU by itself, so the scheduler **must** pick someone else. In cases **2 and 3**, the OS **could** let the same process keep running, or it could take the CPU away. This choice is the difference between two kinds of scheduling.
+
+## Preemptive vs non-preemptive
+
+| | Non-preemptive | Preemptive |
+| --- | --- | --- |
+| Rule | A process keeps the CPU until it finishes or blocks | The OS can take the CPU away at any time |
+| Decides at | Cases 1 and 4 only | Cases 1, 2, 3, and 4 |
+| Needs a timer interrupt? | No | Yes |
+| Context switches | Fewer | More |
+| Risk | One long job blocks everyone | More overhead, and shared data must be protected |
+| Used by | Simple systems, old systems | All modern OSes (Linux, Windows, macOS) |
+
+Compare them on the same workload. Switch between the two modes and watch P2.
+
+<PreemptionDemo />
+
+<Note text="Preemptive means the OS can take the CPU away from a running process. Non-preemptive means the process keeps it until it finishes or blocks." />
+
+## Types of schedulers
+
+There are three kinds of schedulers, working at different time scales.
+
+| Scheduler | Also called | What it does | How often |
+| --- | --- | --- | --- |
+| Long-term | Job scheduler | Decides which new processes are admitted into memory and the ready queue. Controls the **degree of multiprogramming** (how many processes are in memory). | Rarely |
+| Short-term | CPU scheduler | Picks which ready process runs next on the CPU | Very often (every few milliseconds), so it must be fast |
+| Medium-term | Swapper | Moves a process out of RAM to disk (swap out) when memory is short, and back in later | Sometimes |
+
+When people say "the scheduler", they almost always mean the **short-term scheduler**, and that is what the next topics are about. Modern systems like Linux have almost no long-term scheduler: every new process is admitted at once.
+
+You already know the **dispatcher**: it hands the CPU to the process the scheduler chose (a context switch). The scheduler **decides**. The dispatcher **does**. The time the dispatcher takes is the **dispatch latency**.
+
+## Scheduling criteria
+
+How do we say that one scheduler is better than another? We measure it. First, the words you must know about each process:
+
+| Term | Short | Meaning |
+| --- | --- | --- |
+| Arrival time | AT | When the process enters the ready queue |
+| Burst time | BT | How much CPU time it needs in total |
+| Completion time | CT | When the process finishes |
+| Turnaround time | TAT | Total time from arrival to completion |
+| Waiting time | WT | Total time spent waiting in the ready queue |
+| Response time | RT | Time from arrival until it gets the CPU **for the first time** |
+
+The formulas:
+
+```text
+TAT = CT - AT
+WT  = TAT - BT
+RT  = (time of first run) - AT
+```
+
+<Note text="Waiting time is the time a process spends in the ready queue, not the time it waits for I/O." />
+
+In these problems we assume the processes do no I/O, so all the time that is not running is time spent in the ready queue.
+
+The system-wide goals:
+
+| Goal | Maximize or minimize |
+| --- | --- |
+| CPU utilization (how busy the CPU is) | Maximize |
+| Throughput (processes finished per unit of time) | Maximize |
+| Turnaround time | Minimize |
+| Waiting time | Minimize |
+| Response time | Minimize |
+| Fairness (every process gets a fair share) | Maximize |
+
+These goals often fight each other. For example, a short time slice gives a fast response time but lowers throughput because of context switches. There is **no single best scheduler**. Each algorithm picks different trade-offs.
+
+## A worked example
+
+Three processes arrive. We use the simplest rule, **FCFS** (first come, first served): run them in the order they arrived. The picture of who runs when is a **Gantt chart**.
+
+| Process | AT | BT |
+| --- | --- | --- |
+| P1 | 0 | 6 |
+| P2 | 1 | 3 |
+| P3 | 2 | 1 |
+
+Step through it and watch the formulas fill in the table:
+
+<SchedulingMetrics />
+
+Do you see the problem? P3 needs only 1 unit of CPU, but it waits 7 units behind the longer jobs. This is called the **convoy effect**. In the next topic we meet algorithms that avoid it.
+
+## Try it yourself
+
+In Ubuntu (WSL):
+
+```bash
+chrt -p $$                           # the scheduling policy of your shell (SCHED_OTHER is the normal one)
+ps -eo pid,ni,pri,stat,comm | head   # NI = nice value, PRI = priority
+nice -n 10 yes > /dev/null &         # start a CPU hog with low priority
+ps -o pid,ni,pri,pcpu,comm -p $!     # see its nice value (10) and CPU usage
+kill $!
+vmstat 1 5                           # the r column = processes ready or running, the b column = blocked
+```
+
+What you see:
+
+- The **nice value** goes from -20 (highest priority) to 19 (lowest). The default is 0. A higher nice value means the process is "nicer" to others, so it gets less CPU.
+- In `vmstat`, **r** is the length of the run queue: how many processes want the CPU right now. If **r** is bigger than your number of cores (`nproc`), processes are waiting for the CPU.
+
+## Quick recap
+
+- The **scheduler** chooses which ready process gets the CPU. The **dispatcher** hands it over.
+- Processes alternate **CPU bursts** and **I/O bursts**. CPU-bound: long CPU bursts. I/O-bound: short CPU bursts, long I/O waits.
+- Queues: the **ready queue** (waiting for the CPU) and **I/O queues** (waiting for a device).
+- **Non-preemptive**: a process keeps the CPU until it finishes or blocks. **Preemptive**: the OS can take the CPU away.
+- Schedulers: **long-term** (admits processes), **short-term** (picks the next one to run), **medium-term** (swaps processes out and in).
+- Metrics: `TAT = CT - AT`, `WT = TAT - BT`, `RT = first run - AT`.
+- Maximize CPU utilization and throughput. Minimize turnaround, waiting, and response time. These goals conflict, so there is no best scheduler.
+- In FCFS a short job can wait a long time behind a long one (the convoy effect).
+
+## Interview Questions
+
+### 1. What is CPU scheduling and why do we need it?
+
+CPU scheduling is the choice of which process in the ready queue gets the CPU next. We need it because there are usually many ready processes and only a few CPU cores. A good scheduler keeps the CPU busy, finishes work quickly, and treats processes fairly.
+
+### 2. What is the CPU-I/O burst cycle? What is the difference between CPU-bound and I/O-bound processes?
+
+A process alternates between CPU bursts (running on the CPU) and I/O bursts (waiting for I/O). A CPU-bound process has few, long CPU bursts, like video encoding. An I/O-bound process has many short CPU bursts with long I/O waits, like an editor or a database. Schedulers usually favor I/O-bound processes, because they use the CPU only briefly and then keep the devices busy.
+
+### 3. What is the difference between preemptive and non-preemptive scheduling?
+
+In non-preemptive scheduling, a process keeps the CPU until it finishes or blocks. In preemptive scheduling, the OS can take the CPU away from a running process, for example when its time slice ends or a higher-priority process arrives. Preemptive scheduling gives better response times, but it needs a timer interrupt, causes more context switches, and needs care when processes share data. Modern operating systems are preemptive.
+
+### 4. When does the CPU scheduler make a decision?
+
+When a process moves from Running to Waiting (I/O request), from Running to Ready (time slice ends), from Waiting to Ready (I/O completes), or when it terminates. In the first and last cases the scheduler must choose a new process. In the other two it can choose, which is where preemption is possible.
+
+### 5. What are the long-term, short-term, and medium-term schedulers?
+
+The long-term (job) scheduler decides which new processes are admitted into memory, and so controls the degree of multiprogramming. The short-term (CPU) scheduler picks which ready process runs next, and runs very often. The medium-term scheduler swaps processes out of RAM to disk, and back in later, when memory is short.
+
+### 6. What is the difference between the scheduler and the dispatcher?
+
+The scheduler decides which process runs next. The dispatcher gives the CPU to that process: it does the context switch, switches to user mode, and jumps to the right place. The time the dispatcher takes is called dispatch latency.
+
+### 7. Define arrival time, burst time, completion time, turnaround time, waiting time, and response time.
+
+- **Arrival time (AT)**: when the process enters the ready queue.
+- **Burst time (BT)**: the total CPU time it needs.
+- **Completion time (CT)**: when it finishes.
+- **Turnaround time (TAT)**: `CT - AT`.
+- **Waiting time (WT)**: `TAT - BT`, the time spent in the ready queue.
+- **Response time (RT)**: the time from arrival to the first time it gets the CPU.
+
+### 8. What is the difference between waiting time and response time?
+
+Waiting time is the **total** time a process spends in the ready queue during its whole life. Response time is only the time until it **first** gets the CPU. In a non-preemptive schedule with no I/O they are equal. In a preemptive one, a process can have a short response time, and still a long waiting time because it is paused many times.
+
+### 9. What are CPU utilization and throughput? Which criteria should be maximized and which minimized?
+
+CPU utilization is the percentage of time the CPU is busy. Throughput is the number of processes completed per unit of time. We maximize utilization, throughput, and fairness, and we minimize turnaround time, waiting time, and response time. These goals often conflict, so every scheduler is a trade-off.
+
+### 10. Calculate the average waiting time under FCFS: P1 (AT 0, BT 4) and P2 (AT 1, BT 3).
+
+P1 runs from 0 to 4, so its CT is 4, its TAT is 4, and its WT is 4 - 4 = 0.
+P2 runs from 4 to 7, so its CT is 7, its TAT is 7 - 1 = 6, and its WT is 6 - 3 = 3.
+The average waiting time is (0 + 3) / 2 = **1.5**.
