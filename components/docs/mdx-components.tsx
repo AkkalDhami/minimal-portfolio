@@ -55,6 +55,8 @@ import { SecurityPrinciplesQuiz } from "@/components/quizzes/principles-quiz";
 import { AuthenticationQuiz } from "@/components/quizzes/authentication-quiz";
 import { AuthRequestFlow } from "@/components/visuals/auth-request-flow";
 import { LoginSessionFlow } from "@/components/visuals/login-session-flow";
+import { PreemptionDemo } from "@/components/visuals/preemption-demo";
+import { SchedulingMetrics } from "@/components/visuals/scheduling-metrics";
 
 export const mdxComponents: MDXComponents = {
   Table,
@@ -107,6 +109,8 @@ export const mdxComponents: MDXComponents = {
   AuthenticationQuiz,
   AuthRequestFlow,
   LoginSessionFlow,
+  PreemptionDemo,
+  SchedulingMetrics,
 
   pre: Pre,
   PackageManagerTabs,
