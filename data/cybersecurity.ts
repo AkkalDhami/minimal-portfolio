@@ -59,24 +59,21 @@ export const CYBERSECURITY_DATA: IModule[] = createModules([
         title: "Authentication and Authorization",
         docs: "/authentication-and-authorization",
         description:
-          "Understand identity verification, access permissions, access control, and the principle of least privilege.",
-        locked: true
+          "Understand identity verification, access permissions, access control, and the principle of least privilege."
       },
       {
         slug: "cryptography-fundamentals",
         title: "Cryptography Fundamentals",
         docs: "/cryptography-fundamentals",
         description:
-          "Hashing, encryption, decryption, digital signatures, symmetric encryption, and asymmetric encryption.",
-        locked: true
+          "Hashing, encryption, decryption, digital signatures, symmetric encryption, and asymmetric encryption."
       },
       {
         slug: "security-threats-and-attacks",
         title: "Common Security Threats and Attacks",
         docs: "/security-threats-and-attacks",
         description:
-          "Malware, phishing, brute force, social engineering, insider threats, and denial-of-service concepts.",
-        locked: true
+          "Malware, phishing, brute force, social engineering, insider threats, and denial-of-service concepts."
       }
     ]
   },
