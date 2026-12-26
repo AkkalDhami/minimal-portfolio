@@ -1,0 +1,106 @@
+---
+title: Cryptography Fundamentals
+description: Hashing, encryption, decryption, digital signatures, symmetric encryption, and asymmetric encryption.
+publishedAt: 2026-12-26
+---
+
+## 1. What Is Cryptography?
+
+Cryptography protects data using mathematics and keys.
+
+| Goal | Meaning |
+|---|---|
+| Confidentiality | Only the right people can read it |
+| Integrity | Changes can be detected |
+| Authenticity | You know who it came from |
+
+- **Plaintext:** readable data.
+- **Ciphertext:** scrambled data.
+- **Key:** the secret or public value the algorithm uses.
+
+## 2. Encoding, Hashing and Encryption
+
+| Technique | Reversible? | Needs a key? | Used for |
+|---|---|---|---|
+| Encoding (Base64) | Yes | No | Data format, **not security** |
+| Hashing (SHA-256) | No | No | Integrity checks |
+| Encryption (AES) | Yes | Yes | Confidentiality |
+
+<Note text="Encoding changes the format. Hashing creates a fingerprint. Encryption hides the content." />
+
+## 3. Hashing
+
+A hash function turns input of any size into a fixed-size output. The same input always gives the same output, and a tiny change gives a completely different one.
+
+<HashDemo />
+
+**Passwords are different.** SHA-256 is fast, so attackers can guess quickly. Use a slow, salted algorithm such as **Argon2id** or **bcrypt**.
+
+```ts
+import argon2 from "argon2"
+
+const hash = await argon2.hash(password) // salt is added for you
+const valid = await argon2.verify(hash, password)
+```
+
+**HMAC** is a hash combined with a secret key. It is commonly used to verify webhooks.
+
+## 4. Symmetric and Asymmetric Encryption
+
+| | Symmetric | Asymmetric |
+|---|---|---|
+| Keys | One shared key | Public and private key pair |
+| Speed | Fast | Slow |
+| Challenge | Sharing the key safely | Trusting the public key |
+| Examples | AES, ChaCha20 | RSA, elliptic curves |
+
+## 5. Digital Signatures
+
+The sender signs with their **private key**. Anyone can verify with the matching **public key**. A signature proves origin and integrity, but does **not** hide the message.
+
+<CryptoFlow />
+
+## 6. Where You Already Use It
+
+- **HTTPS (TLS):** certificates and key exchange set up a shared key, then symmetric encryption protects the data.
+- **JWT:** `HS256` uses a shared secret, while `RS256` and `ES256` use a key pair.
+- **Disks and databases:** encryption at rest.
+
+## 7. Encrypting in Node.js
+
+```ts
+import { createCipheriv, randomBytes } from "node:crypto"
+
+const key = randomBytes(32) // in real apps, load it from a secret manager
+const iv = randomBytes(12) // new for every message
+
+const cipher = createCipheriv("aes-256-gcm", key, iv)
+const encrypted = Buffer.concat([cipher.update("secret"), cipher.final()])
+const tag = cipher.getAuthTag() // detects tampering
+```
+
+Store `iv`, `tag` and `encrypted` together. All three are needed to decrypt.
+
+#### Do not build your own
+
+- Use well-reviewed libraries, never your own algorithm.
+- Never reuse an IV with the same AES-GCM key.
+- Never commit keys to Git.
+- Avoid MD5 and SHA-1 for security.
+
+## 8. Key Takeaways
+
+- Hashing is one way; encryption can be reversed with a key.
+- Symmetric uses one key; asymmetric uses a pair.
+- Signatures prove who sent data and that it did not change.
+
+## 9. Self-Assessment Questions
+
+1. Why is Base64 not encryption?
+2. Why is SHA-256 alone a poor choice for passwords?
+3. Why does HTTPS use both asymmetric and symmetric cryptography?
+4. Which key signs, and which key verifies?
+
+## 10. Test Your Understanding
+
+<CryptographyQuiz />
