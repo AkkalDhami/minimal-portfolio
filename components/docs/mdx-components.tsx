@@ -47,6 +47,7 @@ import {
 } from "./interview-q";
 import { HLink } from "./link";
 import React, { ComponentPropsWithoutRef } from "react";
+import { Route } from "next";
 import { DocsTopics } from "./docs-topics";
 
 import { SecurityQuiz } from "@/components/quizzes/security-quiz";
@@ -60,7 +61,8 @@ import { SchedulingMetrics } from "@/components/visuals/scheduling-metrics";
 import { CryptoFlow } from "@/components/visuals/crypto-flow";
 import { HashDemo } from "@/components/visuals/hash-demo";
 import { CryptographyQuiz } from "@/components/quizzes/cryptography-quiz";
-import { Route } from "next";
+import { AlgorithmCompare } from "@/components/visuals/algorithm-compare";
+import { AgingDemo } from "@/components/visuals/aging-demo";
 
 type AnchorProps = ComponentPropsWithoutRef<"a">;
 
@@ -143,6 +145,8 @@ export const mdxComponents: MDXComponents = {
   CryptoFlow,
   HashDemo,
   CryptographyQuiz,
+  AlgorithmCompare,
+  AgingDemo,
 
   pre: Pre,
   PackageManagerTabs,
