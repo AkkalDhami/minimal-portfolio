@@ -46,7 +46,7 @@ import {
   InterviewQItem
 } from "./interview-q";
 import { HLink } from "./link";
-import React from "react";
+import React, { ComponentPropsWithoutRef } from "react";
 import { DocsTopics } from "./docs-topics";
 
 import { SecurityQuiz } from "@/components/quizzes/security-quiz";
@@ -60,6 +60,32 @@ import { SchedulingMetrics } from "@/components/visuals/scheduling-metrics";
 import { CryptoFlow } from "@/components/visuals/crypto-flow";
 import { HashDemo } from "@/components/visuals/hash-demo";
 import { CryptographyQuiz } from "@/components/quizzes/cryptography-quiz";
+import { Route } from "next";
+
+type AnchorProps = ComponentPropsWithoutRef<"a">;
+
+function CustomLink(props: AnchorProps) {
+  const href = props.href;
+
+  if (!href) {
+    return <a {...props} />;
+  }
+
+  if (href.startsWith("/")) {
+    // Next's Link requires href: string, which we've narrowed above
+    return (
+      <Link {...props} href={href as Route}>
+        {props.children}
+      </Link>
+    );
+  }
+
+  if (href.startsWith("#")) {
+    return <a {...props} />;
+  }
+
+  return <a target="_blank" rel="noopener noreferrer" {...props} />;
+}
 
 export const mdxComponents: MDXComponents = {
   Table,
@@ -179,13 +205,14 @@ export const mdxComponents: MDXComponents = {
       </code>
     );
   },
-  a: props => (
-    <Link
-      target="_blank"
-      className="text-muted-primary not-typeset animate-fade-in-blur hover:text-foreground underline underline-offset-2"
-      {...props}
-    />
-  ),
+  a: CustomLink,
+  // a: props => (
+  //   <Link
+  //     target="_blank"
+  //     className="text-muted-primary not-typeset animate-fade-in-blur hover:text-foreground underline underline-offset-2"
+  //     {...props}
+  //   />
+  // ),
   figcaption: props => {
     const iconExtension =
       "data-language" in props && typeof props["data-language"] === "string"
