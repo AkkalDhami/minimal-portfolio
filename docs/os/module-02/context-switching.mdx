@@ -65,6 +65,31 @@ In short:
 
 ![Context switches as gaps between running processes](/docs/context-switch-timeline.svg)
 
+
+## Scheduler
+
+A **scheduler** is an OS component that selects which process should execute next from the ready queue and allocates the CPU to it.
+
+**Types of schedulers:**
+- **Long-term Scheduler:** Selects processes from the job pool and loads them into memory.
+- **Short-term Scheduler:** Selects a process from the ready queue for CPU execution.
+- **Medium-term Scheduler:** Temporarily removes processes from memory and brings them back later.
+
+## Dispatcher
+
+A **dispatcher** is an OS component that gives CPU control to the process selected by the short-term scheduler.
+
+**Main functions:**
+- Performs context switching between processes.
+- Switches the CPU from kernel mode to user mode.
+- Transfers CPU control to the selected process.
+
+**Dispatch Latency:** The time taken by the dispatcher to stop one process and start another.
+
+**Remember:**
+- **Scheduler:** Decides which process runs next.
+- **Dispatcher:** Hands over the CPU to that process.
+
 ## Scheduler vs dispatcher
 
 These two are often mixed up.

@@ -28,11 +28,11 @@ A process does not use the CPU all the time. It alternates between two things:
 
 ![CPU-bound and I/O-bound processes](/docs/cpu-io-burst.svg)
 
-| | CPU-bound process | I/O-bound process |
-| --- | --- | --- |
-| CPU bursts | Few and long | Many and short |
-| I/O waits | Short | Long |
-| Examples | Video encoding, a big calculation | A text editor, a web server, a database |
+|            | CPU-bound process                 | I/O-bound process                       |
+| ---------- | --------------------------------- | --------------------------------------- |
+| CPU bursts | Few and long                      | Many and short                          |
+| I/O waits  | Short                             | Long                                    |
+| Examples   | Video encoding, a big calculation | A text editor, a web server, a database |
 
 Why does it matter? An I/O-bound process uses the CPU for a tiny moment, then goes back to waiting. If the scheduler runs it quickly, its device stays busy and the user sees a fast response. So schedulers usually try to give I/O-bound processes the CPU quickly.
 
@@ -42,10 +42,10 @@ The OS keeps processes in queues. A process moves between them during its life.
 
 ![Scheduling queues](/docs/scheduling-queues.svg)
 
-| Queue | What waits in it |
-| --- | --- |
-| Ready queue | Processes that are ready to run and wait for the CPU |
-| I/O queue (device queue) | Processes that wait for a device, like a disk |
+| Queue                    | What waits in it                                     |
+| ------------------------ | ---------------------------------------------------- |
+| Ready queue              | Processes that are ready to run and wait for the CPU |
+| I/O queue (device queue) | Processes that wait for a device, like a disk        |
 
 A process moves like this:
 
@@ -60,25 +60,25 @@ A process moves like this:
 
 The scheduler must choose a new process in four situations:
 
-| # | What happened | Process moves from | To |
-| --- | --- | --- | --- |
-| 1 | The running process asks for I/O or waits for an event | Running | Waiting |
-| 2 | A timer interrupt ends the time slice | Running | Ready |
-| 3 | An I/O finishes | Waiting | Ready |
-| 4 | The running process ends | Running | Terminated |
+| #   | What happened                                          | Process moves from | To         |
+| --- | ------------------------------------------------------ | ------------------ | ---------- |
+| 1   | The running process asks for I/O or waits for an event | Running            | Waiting    |
+| 2   | A timer interrupt ends the time slice                  | Running            | Ready      |
+| 3   | An I/O finishes                                        | Waiting            | Ready      |
+| 4   | The running process ends                               | Running            | Terminated |
 
 In cases **1 and 4**, the running process leaves the CPU by itself, so the scheduler **must** pick someone else. In cases **2 and 3**, the OS **could** let the same process keep running, or it could take the CPU away. This choice is the difference between two kinds of scheduling.
 
 ## Preemptive vs non-preemptive
 
-| | Non-preemptive | Preemptive |
-| --- | --- | --- |
-| Rule | A process keeps the CPU until it finishes or blocks | The OS can take the CPU away at any time |
-| Decides at | Cases 1 and 4 only | Cases 1, 2, 3, and 4 |
-| Needs a timer interrupt? | No | Yes |
-| Context switches | Fewer | More |
-| Risk | One long job blocks everyone | More overhead, and shared data must be protected |
-| Used by | Simple systems, old systems | All modern OSes (Linux, Windows, macOS) |
+|                          | Non-preemptive                                      | Preemptive                                       |
+| ------------------------ | --------------------------------------------------- | ------------------------------------------------ |
+| Rule                     | A process keeps the CPU until it finishes or blocks | The OS can take the CPU away at any time         |
+| Decides at               | Cases 1 and 4 only                                  | Cases 1, 2, 3, and 4                             |
+| Needs a timer interrupt? | No                                                  | Yes                                              |
+| Context switches         | Fewer                                               | More                                             |
+| Risk                     | One long job blocks everyone                        | More overhead, and shared data must be protected |
+| Used by                  | Simple systems, old systems                         | All modern OSes (Linux, Windows, macOS)          |
 
 Compare them on the same workload. Switch between the two modes and watch P2.
 
@@ -88,30 +88,60 @@ Compare them on the same workload. Switch between the two modes and watch P2.
 
 ## Types of schedulers
 
-There are three kinds of schedulers, working at different time scales.
+A [**scheduler**](/docs/os/module-02/context-switching#scheduler) is an OS component that decides which processes should be admitted into memory, executed by the CPU, or temporarily removed from memory.
 
-| Scheduler | Also called | What it does | How often |
-| --- | --- | --- | --- |
-| Long-term | Job scheduler | Decides which new processes are admitted into memory and the ready queue. Controls the **degree of multiprogramming** (how many processes are in memory). | Rarely |
-| Short-term | CPU scheduler | Picks which ready process runs next on the CPU | Very often (every few milliseconds), so it must be fast |
-| Medium-term | Swapper | Moves a process out of RAM to disk (swap out) when memory is short, and back in later | Sometimes |
+There are three types of schedulers:
+
+### 1. Long-Term Scheduler (Job Scheduler)
+
+- Selects processes from the job pool (processes waiting on secondary storage).
+- Loads selected processes into main memory (RAM) and places them in the ready queue.
+- Controls the degree of multiprogramming (number of processes in memory).
+- Executes less frequently.
+
+### 2. Short-Term Scheduler (CPU Scheduler)
+
+- Selects a process from the ready queue and allocates the CPU to it.
+- Decides which process gets CPU time next.
+- Executes very frequently, so it must be fast.
+- Works closely with the dispatcher.
+
+### 3. Medium-Term Scheduler (Swapper)
+
+- Temporarily removes processes from main memory (RAM) and moves them to secondary storage (disk).
+- Brings suspended processes back into memory when resources are available.
+- Helps manage memory and control the degree of multiprogramming.
+- Is commonly used in systems that support swapping.
+
+### Comparison of Schedulers
+
+| Scheduler | Main Function | Frequency |
+|---|---|---|
+| Long-Term | Job pool → Ready queue | Less frequent |
+| Short-Term | Ready queue → CPU | Very frequent |
+| Medium-Term | Swaps processes in and out of memory | Occasional |
+
+**Remember:**
+- **Long-Term:** Decides which processes enter memory.
+- **Short-Term:** Decides which process gets the CPU.
+- **Medium-Term:** Decides which processes are temporarily removed from memory.
 
 When people say "the scheduler", they almost always mean the **short-term scheduler**, and that is what the next topics are about. Modern systems like Linux have almost no long-term scheduler: every new process is admitted at once.
 
-You already know the **dispatcher**: it hands the CPU to the process the scheduler chose (a context switch). The scheduler **decides**. The dispatcher **does**. The time the dispatcher takes is the **dispatch latency**.
+You already know the [**dispatcher**](/docs/os/module-02/context-switching#dispatcher): it hands the CPU to the process the scheduler chose (a context switch). The scheduler **decides**. The dispatcher **does**. The time taken by the dispatcher to stop one process and start another is the **dispatch latency**.
 
 ## Scheduling criteria
 
 How do we say that one scheduler is better than another? We measure it. First, the words you must know about each process:
 
-| Term | Short | Meaning |
-| --- | --- | --- |
-| Arrival time | AT | When the process enters the ready queue |
-| Burst time | BT | How much CPU time it needs in total |
-| Completion time | CT | When the process finishes |
-| Turnaround time | TAT | Total time from arrival to completion |
-| Waiting time | WT | Total time spent waiting in the ready queue |
-| Response time | RT | Time from arrival until it gets the CPU **for the first time** |
+| Term            | Short | Meaning                                                        |
+| --------------- | ----- | -------------------------------------------------------------- |
+| Arrival time    | AT    | When the process enters the ready queue                        |
+| Burst time      | BT    | How much CPU time it needs in total                            |
+| Completion time | CT    | When the process finishes                                      |
+| Turnaround time | TAT   | Total time from arrival to completion                          |
+| Waiting time    | WT    | Total time spent waiting in the ready queue                    |
+| Response time   | RT    | Time from arrival until it gets the CPU **for the first time** |
 
 The formulas:
 
@@ -127,14 +157,14 @@ In these problems we assume the processes do no I/O, so all the time that is not
 
 The system-wide goals:
 
-| Goal | Maximize or minimize |
-| --- | --- |
-| CPU utilization (how busy the CPU is) | Maximize |
-| Throughput (processes finished per unit of time) | Maximize |
-| Turnaround time | Minimize |
-| Waiting time | Minimize |
-| Response time | Minimize |
-| Fairness (every process gets a fair share) | Maximize |
+| Goal                                             | Maximize or minimize |
+| ------------------------------------------------ | -------------------- |
+| CPU utilization (how busy the CPU is)            | Maximize             |
+| Throughput (processes finished per unit of time) | Maximize             |
+| Turnaround time                                  | Minimize             |
+| Waiting time                                     | Minimize             |
+| Response time                                    | Minimize             |
+| Fairness (every process gets a fair share)       | Maximize             |
 
 These goals often fight each other. For example, a short time slice gives a fast response time but lowers throughput because of context switches. There is **no single best scheduler**. Each algorithm picks different trade-offs.
 
@@ -142,11 +172,11 @@ These goals often fight each other. For example, a short time slice gives a fast
 
 Three processes arrive. We use the simplest rule, **FCFS** (first come, first served): run them in the order they arrived. The picture of who runs when is a **Gantt chart**.
 
-| Process | AT | BT |
-| --- | --- | --- |
-| P1 | 0 | 6 |
-| P2 | 1 | 3 |
-| P3 | 2 | 1 |
+| Process | AT  | BT  |
+| ------- | --- | --- |
+| P1      | 0   | 6   |
+| P2      | 1   | 3   |
+| P3      | 2   | 1   |
 
 Step through it and watch the formulas fill in the table:
 
