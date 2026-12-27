@@ -1,0 +1,271 @@
+---
+title: FCFS, SJF and Priority Scheduling
+description: Classic algorithms with worked examples, convoy effect, and starvation.
+publishedAt: 2026-12-27
+---
+
+Last topic you learned what a scheduler is and how to measure it (turnaround, waiting, and response time). Now we meet the first real scheduling algorithms, and we work out the numbers for each one.
+
+These three families are the classics. They are also the base of almost every scheduling numerical question in exams and interviews.
+
+## The rules of the game
+
+To keep the numbers clean we always assume:
+
+- There is **one CPU core**, and no I/O. Each process just needs its burst time on the CPU.
+- A context switch costs nothing.
+- If two processes tie, the one that **arrived first** goes first.
+- A **Gantt chart** shows who runs when.
+- For priority scheduling, a **lower number means a higher priority**.
+
+We use the **same four processes** for every algorithm, so you can compare the results.
+
+| Process | Arrival time (AT) | Burst time (BT) | Priority |
+| --- | --- | --- | --- |
+| P1 | 0 | 7 | 3 |
+| P2 | 2 | 4 | 1 |
+| P3 | 4 | 1 | 4 |
+| P4 | 5 | 4 | 2 |
+
+Remember the formulas: `TAT = CT - AT` and `WT = TAT - BT`.
+
+## 1. FCFS (First Come, First Served)
+
+The simplest rule: the process that arrives first gets the CPU first. The ready queue is a plain **FIFO** queue. It is **non-preemptive**: once a process starts, it runs until it finishes.
+
+```text
+| P1 (0-7) | P2 (7-11) | P3 (11-12) | P4 (12-16) |
+```
+
+| Process | CT | TAT | WT |
+| --- | --- | --- | --- |
+| P1 | 7 | 7 | 0 |
+| P2 | 11 | 9 | 5 |
+| P3 | 12 | 8 | 7 |
+| P4 | 16 | 11 | 7 |
+
+Average TAT = 8.75. **Average WT = 4.75.**
+
+- **Good**: very simple, easy to implement, and fair in the sense of arrival order. No starvation.
+- **Bad**: the average waiting time can be long. P3 needs only 1 unit but waits 7.
+
+This is the **convoy effect**: short processes get stuck behind a long one, like small cars behind a slow truck.
+
+<Note text="FCFS is fair in arrival order, but one long job at the front can make every short job wait. This is the convoy effect." />
+
+## 2. SJF (Shortest Job First)
+
+Always pick the ready process with the **smallest burst time**. This version is **non-preemptive**: a running process is never interrupted.
+
+At time 0 only P1 has arrived, so it runs for 7 units. At time 7, P2, P3, and P4 are ready. P3 is the shortest (1), so it goes first. P2 and P4 tie (4 each), so P2 goes first because it arrived earlier.
+
+```text
+| P1 (0-7) | P3 (7-8) | P2 (8-12) | P4 (12-16) |
+```
+
+| Process | CT | TAT | WT |
+| --- | --- | --- | --- |
+| P1 | 7 | 7 | 0 |
+| P2 | 12 | 10 | 6 |
+| P3 | 8 | 4 | 3 |
+| P4 | 16 | 11 | 7 |
+
+Average TAT = 8.00. **Average WT = 4.00.**
+
+- **Good**: SJF gives the **minimum average waiting time** among non-preemptive algorithms. Short jobs finish fast.
+- **Bad 1: you must know the burst time** before the process runs, and the OS cannot know that.
+- **Bad 2: starvation**. If short jobs keep arriving, a long job may wait forever.
+
+<Note text="SJF gives the lowest average waiting time, but the OS cannot know the next burst length in advance, so it has to guess." />
+
+### How can the OS guess the next burst?
+
+It looks at the past. A common method is **exponential averaging**:
+
+```text
+next guess = a x (last real burst) + (1 - a) x (last guess)
+```
+
+`a` is a number between 0 and 1, often 0.5. If `a` is big, the guess follows the latest burst. If it is small, the guess follows the long history. The idea is that a process that was short before will probably be short again.
+
+## 3. SRTF (Shortest Remaining Time First)
+
+This is the **preemptive** version of SJF. Whenever a new process arrives, compare its burst time with the **remaining** time of the running process. If the new one is shorter, **preempt**: stop the running process and run the new one.
+
+- Time 0: P1 runs.
+- Time 2: P2 arrives (4). P1 has 5 left. 4 is shorter than 5, so P2 preempts P1.
+- Time 4: P3 arrives (1). P2 has 2 left. 1 is shorter than 2, so P3 preempts P2.
+- Time 5: P3 finishes. P4 arrives (4). The ready jobs have 5 (P1), 2 (P2), and 4 (P4) left. P2 is the shortest.
+- Time 7: P2 finishes. Then P4 (4), then P1 (5).
+
+```text
+| P1 (0-2) | P2 (2-4) | P3 (4-5) | P2 (5-7) | P4 (7-11) | P1 (11-16) |
+```
+
+| Process | CT | TAT | WT |
+| --- | --- | --- | --- |
+| P1 | 16 | 16 | 9 |
+| P2 | 7 | 5 | 1 |
+| P3 | 5 | 1 | 0 |
+| P4 | 11 | 6 | 2 |
+
+Average TAT = 7.00. **Average WT = 3.00.**
+
+- **Good**: the **lowest average waiting time** of all the algorithms here.
+- **Bad**: more context switches, it still needs burst predictions, and the longest job (P1) suffers the most and can starve.
+
+## 4. Priority scheduling
+
+Each process has a **priority number**. The scheduler always runs the ready process with the **highest priority**. In this course, a **lower number means a higher priority**. Ties go to the earlier arrival.
+
+<Note text="Check the question before you start. Some books say a higher number means a higher priority. Others say the opposite." />
+
+Like SJF, it comes in two versions.
+
+**Non-preemptive.** At time 0 only P1 is there, so it runs for 7. At time 7 the ready jobs are P2 (priority 1), P3 (4), and P4 (2). The order is P2, P4, P3.
+
+```text
+| P1 (0-7) | P2 (7-11) | P4 (11-15) | P3 (15-16) |
+```
+
+| Process | CT | TAT | WT |
+| --- | --- | --- | --- |
+| P1 | 7 | 7 | 0 |
+| P2 | 11 | 9 | 5 |
+| P3 | 16 | 12 | 11 |
+| P4 | 15 | 10 | 6 |
+
+Average TAT = 9.50. **Average WT = 5.50.**
+
+**Preemptive.** When a process with a better priority arrives, it takes the CPU. P2 (priority 1) arrives at time 2 and preempts P1. When P2 finishes at 6, the ready jobs are P1 (3), P3 (4), and P4 (2), so P4 goes next, then P1, then P3.
+
+```text
+| P1 (0-2) | P2 (2-6) | P4 (6-10) | P1 (10-15) | P3 (15-16) |
+```
+
+| Process | CT | TAT | WT |
+| --- | --- | --- | --- |
+| P1 | 15 | 15 | 8 |
+| P2 | 6 | 4 | 0 |
+| P3 | 16 | 12 | 11 |
+| P4 | 10 | 5 | 1 |
+
+Average TAT = 9.00. **Average WT = 5.00.**
+
+### Where do priorities come from?
+
+- **Set by the system** (internal): based on measurements like the burst time, memory use, or the ratio of I/O to CPU.
+- **Set from outside** (external): based on importance, like a system process vs a normal one, or a value chosen by the user. On Linux, this is the **nice value**.
+
+SJF is actually a **special case of priority scheduling**, where the priority is the predicted burst time (a shorter burst means a higher priority).
+
+### The big problem: starvation
+
+A low-priority process may **never** run if more important processes keep coming. This is called **starvation** (or indefinite blocking). The old story says that when they shut down an old IBM computer, they found a low-priority job that had been waiting for years.
+
+The fix is **aging**: the longer a process waits, the more its priority is raised. Eventually even the lowest-priority process becomes the most important one and gets to run.
+
+<Note text="Aging fixes starvation by slowly raising the priority of a process that has waited a long time." />
+
+Step through it. In this demo, a low-priority job L competes with a new high-priority job that arrives every time unit. First watch it **without** aging, then **with** aging.
+
+<AgingDemo />
+
+## Compare all five
+
+Here are all five schedules on the same four processes. Switch between the tabs and compare the Gantt charts and the averages.
+
+<AlgorithmCompare />
+
+| Algorithm | Preemptive? | Average WT | Needs burst times? | Starvation? |
+| --- | --- | --- | --- | --- |
+| FCFS | No | 4.75 | No | No |
+| SJF | No | 4.00 | Yes | Yes (long jobs) |
+| SRTF | Yes | 3.00 | Yes | Yes (long jobs) |
+| Priority | No | 5.50 | No | Yes (low priority) |
+| Priority (preemptive) | Yes | 5.00 | No | Yes (low priority) |
+
+A few things to notice:
+
+- **SRTF** has the best average waiting time. It is the best you can do, but only if you know the burst times.
+- **Priority** is not about speed. It is about **importance**, so its averages can be worse. That is fine, because the goal is different.
+- Only **FCFS** has no starvation, but it pays with the convoy effect.
+
+## Try it yourself
+
+In Ubuntu (WSL). Priority scheduling in action: two CPU hogs compete for the same core, one with normal priority and one with the lowest priority.
+
+```bash
+taskset -c 0 yes > /dev/null &                # normal priority, pinned to core 0
+taskset -c 0 nice -n 19 yes > /dev/null &     # lowest priority, same core
+sleep 5
+ps -o pid,ni,pcpu,comm -C yes                 # compare the %CPU column
+pkill yes
+```
+
+What you see: the process with nice 0 gets almost all of the CPU, and the nice 19 one gets only a small share. Both were pinned to one core with `taskset`, so they really had to compete.
+
+Notice that the low-priority one still **gets some CPU**. Linux does not use strict priority scheduling. Its scheduler (CFS, which we study later) gives every process a share, and the priority only changes the size of the share. So there is no starvation. This is like aging built into the design.
+
+## Quick recap
+
+- **FCFS**: first come, first served. Non-preemptive, simple, fair in arrival order, but the convoy effect makes the average waiting time long.
+- **SJF**: shortest burst first. Non-preemptive, minimum average wait among non-preemptive algorithms, but the burst length must be predicted (exponential averaging), and long jobs can starve.
+- **SRTF**: the preemptive SJF. A shorter new job preempts the running one. It has the best average waiting time.
+- **Priority**: the highest priority runs first. It can be preemptive or non-preemptive. SJF is a special case.
+- **Starvation**: a low-priority (or long) job never runs. **Aging** fixes it by raising the priority of waiting processes.
+- Always apply: `TAT = CT - AT`, `WT = TAT - BT`, and break ties by arrival time.
+
+## Interview Questions
+
+### 1. How does FCFS scheduling work? What are its pros and cons?
+
+FCFS runs processes in the order they arrive, using a FIFO ready queue. It is non-preemptive. It is simple, easy to implement, and has no starvation. But the average waiting time can be long because of the convoy effect: short processes wait behind a long one.
+
+### 2. What is the convoy effect?
+
+It happens when many short processes are stuck waiting behind one long process, as in FCFS. The short processes could have finished quickly, but they must wait for the long one, so CPU and device utilization drop and the average waiting time goes up.
+
+### 3. What is SJF scheduling? Why is it optimal and why is it hard to use?
+
+SJF always runs the ready process with the shortest burst time. It gives the minimum average waiting time among non-preemptive algorithms, because finishing short jobs first reduces how long everyone else waits. It is hard to use because the OS does not know the next CPU burst in advance, so it has to predict it. It can also starve long jobs.
+
+### 4. How can the OS predict the next CPU burst?
+
+By exponential averaging of the past: `next guess = a x (last real burst) + (1 - a) x (last guess)`, where `a` is between 0 and 1. The guess is based on how long the process used the CPU in its previous bursts.
+
+### 5. What is the difference between SJF and SRTF?
+
+SJF is non-preemptive: once a process starts, it finishes its burst. SRTF is the preemptive version: when a new process arrives with a burst shorter than the remaining time of the running process, the running one is preempted. SRTF gives a lower average waiting time, but it has more context switches.
+
+### 6. What is priority scheduling? What is the difference between the preemptive and non-preemptive versions?
+
+Each process has a priority, and the CPU goes to the ready process with the highest priority. In the non-preemptive version, a running process keeps the CPU until it finishes or blocks, even if a more important process arrives. In the preemptive version, a newly arrived higher-priority process takes the CPU at once.
+
+### 7. What is starvation? How does aging solve it?
+
+Starvation (indefinite blocking) is when a process waits forever because other processes keep getting chosen first. It can happen in SJF, SRTF, and priority scheduling. Aging gradually increases the priority of a process the longer it waits, so eventually it becomes important enough to run.
+
+### 8. Is SJF a kind of priority scheduling?
+
+Yes. SJF is a special case of priority scheduling where the priority is the predicted burst time: the shorter the burst, the higher the priority.
+
+### 9. Which scheduling algorithm gives the minimum average waiting time?
+
+SJF is optimal among non-preemptive algorithms, and SRTF gives the minimum average waiting time overall. Both need to know the burst times in advance, which is the practical problem.
+
+### 10. Compare FCFS and SJF for P1 (AT 0, BT 5), P2 (AT 1, BT 3), and P3 (AT 2, BT 1).
+
+**FCFS**: P1 runs 0 to 5, P2 runs 5 to 8, P3 runs 8 to 9. The waiting times are P1 = 0, P2 = 5 - 1 = 4, P3 = 8 - 2 = 6. Average WT = 10 / 3 = **3.33**.
+
+**SJF** (non-preemptive): P1 runs 0 to 5 (it is alone at time 0). At time 5, P2 (3) and P3 (1) are ready, so P3 goes first: P3 runs 5 to 6, then P2 runs 6 to 9. The waiting times are P1 = 0, P3 = 5 - 2 = 3, P2 = 6 - 1 = 5. Average WT = 8 / 3 = **2.67**.
+
+SJF is better, because the short job P3 does not wait behind P2.
+
+### 11. In priority scheduling, does a lower number mean a higher priority?
+
+It depends on the system or textbook. In many textbooks and in Linux, a lower number means a higher priority (the nice value goes from -20, highest priority, to 19, lowest). Some systems do the opposite. In an exam or interview, check the statement of the problem first.
+
+### 12. What is priority inversion?
+
+It happens when a high-priority process has to wait for a lock held by a low-priority process, and a medium-priority process keeps preempting the low-priority one. So the high-priority process is effectively blocked by the medium one. A common fix is priority inheritance, where the low-priority process temporarily takes the priority of the waiting high-priority process. We study this in the Concurrency module.
