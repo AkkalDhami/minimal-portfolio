@@ -1,0 +1,290 @@
+---
+title: Round Robin and MLFQ
+description: Time quantum trade-offs and how multi-level feedback queues adapt to workloads.
+publishedAt: 2026-12-28
+---
+
+The algorithms in the last topic each had a weakness:
+
+- **FCFS**: a long job at the front makes everyone wait (the convoy effect).
+- **SJF and SRTF**: they need to know the burst time in advance, and they can starve long jobs.
+- **Priority**: low-priority jobs can starve.
+
+On your laptop, you want every program to **respond quickly**, and you do not want any program to be ignored. This is what **time-sharing** systems are built for. The two ideas in this topic do exactly that: **Round Robin** and **MLFQ**.
+
+## Round Robin (RR)
+
+Round Robin is **FCFS with a time limit**.
+
+- Every process gets the CPU for at most one **time quantum** (also called a **time slice**), for example 10 ms.
+- If it is not finished when the quantum ends, a **timer interrupt** stops it and puts it at the **back** of the ready queue.
+- The scheduler then picks the process at the **front** of the queue.
+
+The ready queue is a circular FIFO queue. Everyone takes turns, like children sharing one toy, a few minutes each.
+
+<Note text="Round Robin is FCFS with a time limit. Each process gets one time quantum, then goes to the back of the queue." />
+
+RR is **preemptive**: the timer interrupt takes the CPU away from a running process.
+
+### A worked example
+
+We use three processes and a time quantum `q = 2`.
+
+| Process | AT | BT |
+| --- | --- | --- |
+| P1 | 0 | 5 |
+| P2 | 1 | 3 |
+| P3 | 2 | 1 |
+
+A rule you must state in numerical problems: if a new process arrives **at the same moment** a quantum ends, the **new process goes into the queue first**, and the preempted process goes behind it.
+
+Here is the queue trace:
+
+| Time | Event | Queue after the event |
+| --- | --- | --- |
+| 0 | P1 starts and runs 0 to 2 (3 left) | P2, P3, P1 (P2 arrived at 1, P3 at 2, then P1 goes back) |
+| 2 | P2 runs 2 to 4 (1 left) | P3, P1, P2 |
+| 4 | P3 runs 4 to 5 and finishes | P1, P2 |
+| 5 | P1 runs 5 to 7 (1 left) | P2, P1 |
+| 7 | P2 runs 7 to 8 and finishes | P1 |
+| 8 | P1 runs 8 to 9 and finishes | empty |
+
+```text
+| P1 (0-2) | P2 (2-4) | P3 (4-5) | P1 (5-7) | P2 (7-8) | P1 (8-9) |
+```
+
+| Process | CT | TAT | WT | RT |
+| --- | --- | --- | --- | --- |
+| P1 | 9 | 9 | 4 | 0 |
+| P2 | 8 | 7 | 4 | 1 |
+| P3 | 5 | 3 | 2 | 2 |
+
+Average TAT = 6.33. Average WT = 3.33. **Average RT = 1.00.**
+
+Now try it yourself. Step through the schedule, and change the time quantum to see what happens.
+
+<RoundRobinSim />
+
+### How does RR compare with the others?
+
+On the same three processes:
+
+| Algorithm | Average WT | Average RT |
+| --- | --- | --- |
+| FCFS | 3.33 | 3.33 |
+| SJF | 2.67 | 2.67 |
+| Round Robin (q = 2) | 3.33 | **1.00** |
+
+RR does not win on waiting time, but it wins by far on **response time**. Every process gets the CPU within a short time after it arrives. That is exactly what interactive systems need.
+
+### Choosing the time quantum
+
+The quantum is the one setting that decides how RR behaves. Here are the results for the example above:
+
+| Quantum | Average WT | Average RT | Context switches |
+| --- | --- | --- | --- |
+| 1 | 2.67 | 0.33 | 7 |
+| 2 | 3.33 | 1.00 | 5 |
+| 3 | 3.33 | 2.00 | 3 |
+| 5 (longer than every burst) | 3.33 | 3.33 | 2 |
+
+- **Too large**: RR turns into **FCFS** (see q = 5). The response time becomes bad.
+- **Too small**: the response time is excellent, but there are many **context switches**, and a big part of the CPU time is wasted on switching.
+
+<Note text="If the time quantum is very large, Round Robin behaves like FCFS. If it is very small, most of the time is wasted on context switches." />
+
+You saw this trade-off in the Context Switching topic. Here it is again. Pick different slices and see the overhead and the longest wait for a turn.
+
+<TimeSliceTradeoff />
+
+A common rule of thumb: the quantum should be **longer than most CPU bursts** (for example, about 80% of the bursts should finish within one quantum). Then most processes finish or block before they are preempted, and the switching cost stays small.
+
+### Properties of Round Robin
+
+| | |
+| --- | --- |
+| Preemptive? | Yes, by a timer interrupt |
+| Starvation? | **No.** Every process gets a turn. |
+| Waiting bound | With `n` processes in the queue, a process waits at most `(n - 1) x q` before its next turn |
+| Good for | Time-sharing and interactive systems |
+| Weak points | Higher average turnaround than SJF, context switch overhead, and the result depends on `q` |
+
+## The next problem: not all processes are the same
+
+RR treats every process **equally**. But they are not equal:
+
+- A text editor (I/O-bound) uses a tiny bit of CPU and wants a quick response.
+- A video encoder (CPU-bound) wants the CPU for a long time, and does not care about a delay of a few milliseconds.
+
+We would like to give the editor the CPU **first**, like SJF does, but the OS does not know the burst times in advance. Can it **learn** them from what it sees?
+
+## Multilevel queue (MLQ)
+
+A first idea: use **several ready queues**, one for each kind of process, each with its own algorithm.
+
+| Queue | Kind of processes | Algorithm |
+| --- | --- | --- |
+| 1 (top) | System processes | FCFS |
+| 2 | Interactive processes | Round Robin with a short quantum |
+| 3 (bottom) | Batch (background) processes | FCFS |
+
+There is a rule between the queues, for example "a queue runs only when all the queues above it are empty" (fixed priority).
+
+The problems:
+
+- A process stays in its queue **forever**. If it is put in the wrong queue, it stays there.
+- The lower queues can **starve**.
+- It is inflexible: someone must decide in advance which kind each process is.
+
+## MLFQ (Multi-Level Feedback Queue)
+
+MLFQ fixes this by letting a process **move between queues** depending on how it behaves. The "feedback" is the behavior of the process. This is how the OS learns, with no need to know the burst times in advance.
+
+![Multi-level feedback queue](/docs/mlfq-queues.svg)
+
+### The rules
+
+1. If one job has a higher priority than another, the **higher-priority job runs**. (The CPU always uses the highest non-empty queue.)
+2. If two jobs have the **same priority**, they run with **Round Robin**.
+3. A **new job** starts in the **top queue**.
+4. If a job **uses up its whole time allotment** at one level, it is **moved down** one queue.
+   If it **gives up the CPU early** (for example, for I/O), it stays at the same level.
+5. After some time `S`, **all jobs are moved back to the top queue** (a **priority boost**).
+
+Usually the top queues have a **short** quantum and the lower queues have a **longer** quantum, and the bottom queue is FCFS or RR.
+
+### Why does this work?
+
+- A **short job** or an **interactive job** (an editor) finishes or gives up the CPU quickly. It stays in the top queues, where it runs first and with a short quantum. This works like SJF.
+- A **long CPU-bound job** uses its full quantum again and again, so it sinks to the bottom queues. It does not block the others, and it still gets the CPU when the upper queues are empty.
+- The scheduler never needs to **know** the burst time. It just **watches** what the process does.
+
+<Note text="MLFQ learns how a process behaves by watching it. A process that uses its whole quantum is treated as CPU-bound and moves down. One that gives up the CPU early stays on top." />
+
+### Step through an example
+
+There are three queues, with quanta of 2, 4, and 8. Job A is long (10 units) and starts at time 0. Job B is short (3 units) and arrives at time 3. Watch A sink and watch B get served quickly.
+
+<MlfqDemo />
+
+### Why the boost (rule 5)?
+
+Without the boost, there are two problems:
+
+- **Starvation**: if there are always new short jobs, the long jobs at the bottom never run.
+- **Changing behavior**: a job that was CPU-heavy and is now interactive would stay stuck at the bottom.
+
+The boost moves everything back to the top, so a long job gets a chance, and the scheduler can learn the job's behavior again.
+
+### Gaming the scheduler
+
+A smart (or malicious) program could issue a tiny I/O just **before its quantum ends**, so it never uses the whole quantum and stays in the top queue forever, taking most of the CPU. The fix is to count the **total time** a job has used at a level, however many times it gave up the CPU. When the total reaches the limit, the job moves down. That is why rule 4 says "uses up its whole **time allotment**".
+
+### Tuning MLFQ
+
+MLFQ has many settings: the number of queues, the quantum of each queue, how long a job stays at a level, and how often to boost. There is no perfect answer. Operating systems tune them by experience.
+
+Variants of the MLFQ idea are used in several real systems, such as Windows and macOS, and in several Unix and BSD systems. Linux uses a different design called CFS, which we study in the next topic.
+
+## Comparing the algorithms so far
+
+| Algorithm | Preemptive? | Needs burst times? | Starvation? | Best at |
+| --- | --- | --- | --- | --- |
+| FCFS | No | No | No | Simplicity |
+| SJF | No | Yes | Yes | Lowest waiting time (non-preemptive) |
+| SRTF | Yes | Yes | Yes | Lowest waiting time overall |
+| Priority | Either | No | Yes (fixed by aging) | Important jobs first |
+| Round Robin | Yes | No | No | Response time, fairness |
+| MLFQ | Yes | No (it learns) | Possible, fixed by the boost | Interactive jobs and long jobs together |
+
+## Try it yourself
+
+In Ubuntu (WSL):
+
+```bash
+# Two CPU hogs with the same priority share one core. They take turns.
+taskset -c 0 yes > /dev/null &
+taskset -c 0 yes > /dev/null &
+sleep 5
+ps -o pid,ni,pcpu,comm -C yes        # each gets about half of the core
+pkill yes
+
+# The scheduling policies Linux offers
+chrt -m                              # lists the policies and their priority ranges
+ps -eo pid,cls,pri,ni,comm | head    # CLS column: TS = normal, RR = real-time round robin, FF = real-time FIFO
+cat /proc/sys/kernel/sched_rr_timeslice_ms   # the time quantum of the real-time round robin policy (often 100)
+```
+
+What you see:
+
+- Two equal processes pinned to the same core each get about **50%**. This is the Round Robin idea: equal priority means an equal share.
+- `SCHED_RR` is Linux's **real-time Round Robin** policy, and `SCHED_FIFO` is a real-time policy with no time slice. Normal programs use `SCHED_OTHER` (shown as `TS`).
+
+## Quick recap
+
+- **Round Robin**: FCFS plus a time quantum. When the quantum ends, a timer interrupt moves the process to the back of the queue. Preemptive, fair, no starvation.
+- RR is great for **response time**. The time quantum decides everything: too large becomes FCFS, too small wastes time on context switches.
+- A process that arrives exactly when a quantum ends goes into the queue **before** the preempted process.
+- **Multilevel queue**: separate queues for each kind of process. A process stays in its queue forever, which is inflexible.
+- **MLFQ**: processes **move between queues** based on behavior. A new job starts on top. Using the whole quantum means moving down. Giving up the CPU early means staying. A periodic **boost** returns everything to the top.
+- MLFQ approximates SJF **without knowing the burst times**, and it is fair to long jobs through the boost.
+
+## Interview Questions
+
+### 1. How does the Round Robin scheduling algorithm work?
+
+Round Robin keeps the ready processes in a circular FIFO queue. The process at the front gets the CPU for at most one time quantum. If it has not finished, a timer interrupt preempts it and it goes to the back of the queue. The next process then runs. It is FCFS with preemption.
+
+### 2. What is a time quantum? How do you choose it?
+
+The time quantum (or time slice) is the maximum time a process can run before it is preempted. It should be much larger than the context switch time, so the overhead is small, and larger than most CPU bursts, so most processes finish or block within one quantum. But it should be small enough to give a good response time. Real systems use a few milliseconds to tens of milliseconds.
+
+### 3. What happens if the time quantum is very large or very small?
+
+If it is very large (longer than every burst), RR behaves like FCFS, and the response time gets worse. If it is very small, the response time is great, but there are very many context switches, so a big part of the CPU time is wasted on switching.
+
+### 4. Is Round Robin preemptive? Can starvation happen?
+
+Yes, it is preemptive, because a timer interrupt takes the CPU from a running process. No, starvation cannot happen, because every process in the queue gets a turn. With `n` processes, a process waits at most `(n - 1) x q` before its next turn.
+
+### 5. What are the advantages and disadvantages of Round Robin?
+
+Advantages: fair, simple, no starvation, and good response time, so it suits time-sharing. Disadvantages: the average turnaround time is usually worse than SJF, there is context switch overhead, and the performance depends strongly on the time quantum.
+
+### 6. Calculate the average waiting time with Round Robin (q = 2) for P1 (BT 4), P2 (BT 3), and P3 (BT 2), all arriving at time 0.
+
+The queue is P1, P2, P3. P1 runs 0 to 2 (2 left). P2 runs 2 to 4 (1 left). P3 runs 4 to 6 and finishes. P1 runs 6 to 8 and finishes. P2 runs 8 to 9 and finishes.
+
+The completion times are P1 = 8, P2 = 9, P3 = 6. The waiting times (`WT = CT - AT - BT`) are P1 = 8 - 4 = 4, P2 = 9 - 3 = 6, P3 = 6 - 2 = 4. Average WT = 14 / 3 = **4.67**. The response times are 0, 2, and 4, so the average RT is **2.0**.
+
+### 7. How does Round Robin compare with FCFS for waiting time and response time?
+
+The waiting time can be similar, and RR can even be a little worse in turnaround time, because of the context switches. But the response time is much better with RR, because every process gets the CPU soon after it arrives instead of waiting for all the earlier jobs to finish.
+
+### 8. What is a multilevel queue scheduler? What are its drawbacks?
+
+It splits the ready queue into several queues, one for each kind of process (for example system, interactive, batch). Each queue has its own algorithm, and there is a rule between queues, like fixed priority. The drawbacks: a process stays in its queue forever, so it is inflexible, and the lower queues can starve.
+
+### 9. What is MLFQ and why was it invented?
+
+The Multi-Level Feedback Queue scheduler has several queues with different priorities, and processes **move between them** depending on their behavior. It was invented to give interactive and short jobs a fast response, like SJF, **without knowing burst times in advance**, while still treating long jobs fairly. It learns the behavior from what the process does.
+
+### 10. What are the rules of MLFQ?
+
+1. A higher-priority job runs before a lower-priority one.
+2. Jobs at the same priority run with Round Robin.
+3. A new job starts in the top queue.
+4. A job that uses up its time allotment at a level moves down. A job that gives up the CPU early stays at the same level.
+5. After some time `S`, all jobs move back to the top queue (a priority boost).
+
+### 11. How can a process cheat MLFQ, and how is this prevented?
+
+A process can do a tiny I/O just before its quantum ends, so it never uses the whole quantum and stays in the top queue, taking much of the CPU. To prevent this, the scheduler counts the total CPU time a job has used at a level, however many times it gave up the CPU, and moves the job down when the total reaches the allotment.
+
+### 12. Why does MLFQ need a priority boost?
+
+To prevent starvation and to handle changes in behavior. Without it, long jobs at the bottom could wait forever if short jobs keep arriving, and a job that changes from CPU-heavy to interactive would stay stuck in a low queue. The boost moves everything to the top, so each job gets a fresh chance and the scheduler can learn its behavior again.
+
+### 13. Which is better for an interactive system: SJF, Round Robin, or MLFQ?
+
+SJF is not practical, because it needs the burst times, and it can starve long jobs. Round Robin gives a good response time to everyone, but it treats all processes equally. MLFQ is usually the best fit: it gives interactive and short jobs quick service by keeping them in the top queues, and it moves CPU-heavy jobs down, so they do not hurt the others.
