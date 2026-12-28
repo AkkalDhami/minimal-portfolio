@@ -1,0 +1,97 @@
+---
+title: Common Security Threats and Attacks
+description: Malware, phishing, brute force, social engineering, insider threats, and denial-of-service concepts.
+publishedAt: 2026-12-28
+---
+
+## 1. Threat, Vulnerability, Attack and Risk
+
+| Term | Meaning | Example |
+|---|---|---|
+| Threat | Something that can cause harm | A criminal group |
+| Vulnerability | A weakness | A login with no rate limit |
+| Attack | An attempt to exploit it | Guessing many passwords |
+| Risk | How likely it is and how bad it would be | Accounts being taken over |
+
+<AttackFlow />
+
+## 2. Malware
+
+Malware is software built to cause harm.
+
+| Type | Behaviour |
+|---|---|
+| Virus | Attaches to files and spreads when they run |
+| Worm | Spreads across networks by itself |
+| Trojan | Pretends to be useful software |
+| Ransomware | Encrypts data and demands payment |
+| Spyware | Secretly collects information |
+
+**Defences:** patching, endpoint protection, least privilege and tested backups.
+
+## 3. Social Engineering and Phishing
+
+Social engineering tricks **people** instead of breaking software.
+
+- **Phishing:** fake messages that steal credentials or deliver malware.
+- **Spear phishing:** phishing aimed at a specific person.
+- **Smishing and vishing:** by SMS and by voice call.
+- **Pretexting:** inventing a believable story, such as posing as IT support.
+
+<Note text="Urgency is a warning sign. Verify through a channel you already trust." />
+
+## 4. Password Attacks
+
+| Attack | How it works |
+|---|---|
+| Brute force | Tries many passwords for one account |
+| Password spraying | Tries a few common passwords on many accounts |
+| Credential stuffing | Reuses passwords leaked from other sites |
+
+**Defences:** MFA, rate limiting, blocking known leaked passwords and monitoring failed logins.
+
+```ts
+import rateLimit from "express-rate-limit"
+
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 })
+
+app.post("/login", loginLimiter, loginHandler)
+```
+
+*An IP-based limit alone will not stop attacks spread across many addresses.*
+
+## 5. Insider Threats
+
+A person with legitimate access causes harm, either **on purpose** or **by mistake**, such as committing a secret to a public repository.
+
+**Defences:** least privilege, separation of duties, audit logs and removing access when people leave.
+
+## 6. Denial of Service
+
+- **DoS:** overwhelms a service from one source.
+- **DDoS:** uses many sources at once.
+
+It mainly attacks **availability**.
+
+**Defences:** CDN or DDoS protection, rate limits, request size limits, timeouts and caching.
+
+#### Practise only where you have permission
+
+Never try these attacks on systems you do not own or have written authorization to test.
+
+## 7. Key Takeaways
+
+- Attacks target people as well as software.
+- Malware types differ mainly in how they spread and what they do.
+- Layered controls work better than a single defence.
+
+## 8. Self-Assessment Questions
+
+1. How is a worm different from a virus?
+2. How does password spraying differ from brute force?
+3. Why are backups important against ransomware?
+4. Which part of the CIA triad does DDoS target?
+
+## 9. Test Your Understanding
+
+<ThreatsQuiz />
