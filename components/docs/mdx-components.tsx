@@ -63,6 +63,8 @@ import { HashDemo } from "@/components/visuals/hash-demo";
 import { CryptographyQuiz } from "@/components/quizzes/cryptography-quiz";
 import { AlgorithmCompare } from "@/components/visuals/algorithm-compare";
 import { AgingDemo } from "@/components/visuals/aging-demo";
+import { ThreatsQuiz } from "@/components/quizzes/threats-quiz";
+import { AttackFlow } from "@/components/visuals/attack-flow";
 
 type AnchorProps = ComponentPropsWithoutRef<"a">;
 
@@ -147,6 +149,8 @@ export const mdxComponents: MDXComponents = {
   CryptographyQuiz,
   AlgorithmCompare,
   AgingDemo,
+  ThreatsQuiz,
+  AttackFlow,
 
   pre: Pre,
   PackageManagerTabs,
