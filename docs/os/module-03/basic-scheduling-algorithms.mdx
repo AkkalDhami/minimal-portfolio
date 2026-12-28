@@ -21,11 +21,11 @@ To keep the numbers clean we always assume:
 We use the **same four processes** for every algorithm, so you can compare the results.
 
 | Process | Arrival time (AT) | Burst time (BT) | Priority |
-| --- | --- | --- | --- |
-| P1 | 0 | 7 | 3 |
-| P2 | 2 | 4 | 1 |
-| P3 | 4 | 1 | 4 |
-| P4 | 5 | 4 | 2 |
+| ------- | ----------------- | --------------- | -------- |
+| P1      | 0                 | 7               | 3        |
+| P2      | 2                 | 4               | 1        |
+| P3      | 4                 | 1               | 4        |
+| P4      | 5                 | 4               | 2        |
 
 Remember the formulas: `TAT = CT - AT` and `WT = TAT - BT`.
 
@@ -33,16 +33,19 @@ Remember the formulas: `TAT = CT - AT` and `WT = TAT - BT`.
 
 The simplest rule: the process that arrives first gets the CPU first. The ready queue is a plain **FIFO** queue. It is **non-preemptive**: once a process starts, it runs until it finishes.
 
-```text
-| P1 (0-7) | P2 (7-11) | P3 (11-12) | P4 (12-16) |
+```
+       0        7       11  12      16
+       |--------|--------|---|-------|
+CPU    |   P1   |   P2   |P3 |  P4   |
+       |--------|--------|---|-------|
 ```
 
-| Process | CT | TAT | WT |
-| --- | --- | --- | --- |
-| P1 | 7 | 7 | 0 |
-| P2 | 11 | 9 | 5 |
-| P3 | 12 | 8 | 7 |
-| P4 | 16 | 11 | 7 |
+| Process | CT  | TAT | WT  |
+| ------- | --- | --- | --- |
+| P1      | 7   | 7   | 0   |
+| P2      | 11  | 9   | 5   |
+| P3      | 12  | 8   | 7   |
+| P4      | 16  | 11  | 7   |
 
 Average TAT = 8.75. **Average WT = 4.75.**
 
@@ -57,18 +60,25 @@ This is the **convoy effect**: short processes get stuck behind a long one, like
 
 Always pick the ready process with the **smallest burst time**. This version is **non-preemptive**: a running process is never interrupted.
 
+| Process | Arrival time (AT) | Burst time (BT) | Priority |
+| ------- | ----------------- | --------------- | -------- |
+| P1      | 0                 | 7               | 3        |
+| P2      | 2                 | 4               | 1        |
+| P3      | 4                 | 1               | 4        |
+| P4      | 5                 | 4               | 2        |
+
 At time 0 only P1 has arrived, so it runs for 7 units. At time 7, P2, P3, and P4 are ready. P3 is the shortest (1), so it goes first. P2 and P4 tie (4 each), so P2 goes first because it arrived earlier.
 
 ```text
 | P1 (0-7) | P3 (7-8) | P2 (8-12) | P4 (12-16) |
 ```
 
-| Process | CT | TAT | WT |
-| --- | --- | --- | --- |
-| P1 | 7 | 7 | 0 |
-| P2 | 12 | 10 | 6 |
-| P3 | 8 | 4 | 3 |
-| P4 | 16 | 11 | 7 |
+| Process | CT  | TAT | WT  |
+| ------- | --- | --- | --- |
+| P1      | 7   | 7   | 0   |
+| P2      | 12  | 10  | 6   |
+| P3      | 8   | 4   | 3   |
+| P4      | 16  | 11  | 7   |
 
 Average TAT = 8.00. **Average WT = 4.00.**
 
@@ -92,6 +102,13 @@ next guess = a x (last real burst) + (1 - a) x (last guess)
 
 This is the **preemptive** version of SJF. Whenever a new process arrives, compare its burst time with the **remaining** time of the running process. If the new one is shorter, **preempt**: stop the running process and run the new one.
 
+| Process | Arrival time (AT) | Burst time (BT) | Priority |
+| ------- | ----------------- | --------------- | -------- |
+| P1      | 0                 | 7               | 3        |
+| P2      | 2                 | 4               | 1        |
+| P3      | 4                 | 1               | 4        |
+| P4      | 5                 | 4               | 2        |
+
 - Time 0: P1 runs.
 - Time 2: P2 arrives (4). P1 has 5 left. 4 is shorter than 5, so P2 preempts P1.
 - Time 4: P3 arrives (1). P2 has 2 left. 1 is shorter than 2, so P3 preempts P2.
@@ -102,12 +119,12 @@ This is the **preemptive** version of SJF. Whenever a new process arrives, compa
 | P1 (0-2) | P2 (2-4) | P3 (4-5) | P2 (5-7) | P4 (7-11) | P1 (11-16) |
 ```
 
-| Process | CT | TAT | WT |
-| --- | --- | --- | --- |
-| P1 | 16 | 16 | 9 |
-| P2 | 7 | 5 | 1 |
-| P3 | 5 | 1 | 0 |
-| P4 | 11 | 6 | 2 |
+| Process | CT  | TAT | WT  |
+| ------- | --- | --- | --- |
+| P1      | 16  | 16  | 9   |
+| P2      | 7   | 5   | 1   |
+| P3      | 5   | 1   | 0   |
+| P4      | 11  | 6   | 2   |
 
 Average TAT = 7.00. **Average WT = 3.00.**
 
@@ -120,6 +137,13 @@ Each process has a **priority number**. The scheduler always runs the ready proc
 
 <Note text="Check the question before you start. Some books say a higher number means a higher priority. Others say the opposite." />
 
+| Process | Arrival time (AT) | Burst time (BT) | Priority |
+| ------- | ----------------- | --------------- | -------- |
+| P1      | 0                 | 7               | 3        |
+| P2      | 2                 | 4               | 1        |
+| P3      | 4                 | 1               | 4        |
+| P4      | 5                 | 4               | 2        |
+
 Like SJF, it comes in two versions.
 
 **Non-preemptive.** At time 0 only P1 is there, so it runs for 7. At time 7 the ready jobs are P2 (priority 1), P3 (4), and P4 (2). The order is P2, P4, P3.
@@ -128,12 +152,12 @@ Like SJF, it comes in two versions.
 | P1 (0-7) | P2 (7-11) | P4 (11-15) | P3 (15-16) |
 ```
 
-| Process | CT | TAT | WT |
-| --- | --- | --- | --- |
-| P1 | 7 | 7 | 0 |
-| P2 | 11 | 9 | 5 |
-| P3 | 16 | 12 | 11 |
-| P4 | 15 | 10 | 6 |
+| Process | CT  | TAT | WT  |
+| ------- | --- | --- | --- |
+| P1      | 7   | 7   | 0   |
+| P2      | 11  | 9   | 5   |
+| P3      | 16  | 12  | 11  |
+| P4      | 15  | 10  | 6   |
 
 Average TAT = 9.50. **Average WT = 5.50.**
 
@@ -143,12 +167,12 @@ Average TAT = 9.50. **Average WT = 5.50.**
 | P1 (0-2) | P2 (2-6) | P4 (6-10) | P1 (10-15) | P3 (15-16) |
 ```
 
-| Process | CT | TAT | WT |
-| --- | --- | --- | --- |
-| P1 | 15 | 15 | 8 |
-| P2 | 6 | 4 | 0 |
-| P3 | 16 | 12 | 11 |
-| P4 | 10 | 5 | 1 |
+| Process | CT  | TAT | WT  |
+| ------- | --- | --- | --- |
+| P1      | 15  | 15  | 8   |
+| P2      | 6   | 4   | 0   |
+| P3      | 16  | 12  | 11  |
+| P4      | 10  | 5   | 1   |
 
 Average TAT = 9.00. **Average WT = 5.00.**
 
@@ -177,13 +201,13 @@ Here are all five schedules on the same four processes. Switch between the tabs 
 
 <AlgorithmCompare />
 
-| Algorithm | Preemptive? | Average WT | Needs burst times? | Starvation? |
-| --- | --- | --- | --- | --- |
-| FCFS | No | 4.75 | No | No |
-| SJF | No | 4.00 | Yes | Yes (long jobs) |
-| SRTF | Yes | 3.00 | Yes | Yes (long jobs) |
-| Priority | No | 5.50 | No | Yes (low priority) |
-| Priority (preemptive) | Yes | 5.00 | No | Yes (low priority) |
+| Algorithm             | Preemptive? | Average WT | Needs burst times? | Starvation?        |
+| --------------------- | ----------- | ---------- | ------------------ | ------------------ |
+| FCFS                  | No          | 4.75       | No                 | No                 |
+| SJF                   | No          | 4.00       | Yes                | Yes (long jobs)    |
+| SRTF                  | Yes         | 3.00       | Yes                | Yes (long jobs)    |
+| Priority              | No          | 5.50       | No                 | Yes (low priority) |
+| Priority (preemptive) | Yes         | 5.00       | No                 | Yes (low priority) |
 
 A few things to notice:
 

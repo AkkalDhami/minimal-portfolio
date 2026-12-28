@@ -19,6 +19,67 @@ A good schedule makes the computer feel fast and fair. A bad schedule makes it f
 
 Scheduling is about finding a good balance.
 
+## CPU Burst vs I/O Burst
+
+A process typically alternates between **CPU execution** and **I/O operations** during its lifetime. These periods are called CPU bursts and I/O bursts.
+
+### 1. CPU Burst
+
+A **CPU Burst** is the period during which a process actively uses the CPU to execute instructions.
+
+**Examples:**
+- Performing calculations.
+- Executing program instructions.
+- Processing data.
+
+### 2. I/O Burst
+
+An **I/O Burst** is the period during which a process performs or waits for an input/output operation.
+
+**Examples:**
+- Reading a file from disk.
+- Taking input from a keyboard.
+- Sending data over a network.
+- Writing data to a file.
+
+### Difference Between CPU Burst and I/O Burst
+
+| **Basis** | **CPU Burst** | **I/O Burst** |
+|---|---|---|
+| Meaning | Time spent executing instructions. | Time spent performing or waiting for I/O. |
+| Resource | CPU | I/O devices |
+| Activities | Calculations, processing. | Reading, writing, networking. |
+| CPU usage | Uses the CPU. | Usually does not use the CPU. |
+| Process state | Running. | Usually waiting/blocked. |
+
+### Process Execution Cycle
+
+A process generally alternates between CPU bursts and I/O bursts.
+
+```text
+CPU Burst → I/O Burst → CPU Burst → I/O Burst → CPU Burst
+```
+
+**Example: Opening a file**
+
+1. **CPU Burst:** CPU executes instructions to request a file.
+2. **I/O Burst:** Process waits for the disk to read the file.
+3. **CPU Burst:** CPU processes the data received from the disk.
+
+### Types of Processes
+
+| **Type** | **Characteristics** | **Example** |
+|---|---|---|
+| CPU-bound | Spends more time executing CPU bursts. | Video encoding, scientific calculations. |
+| I/O-bound | Spends more time performing or waiting for I/O. | File reading, database queries. |
+
+### Key Points to Remember
+
+- **CPU Burst:** Time spent executing instructions using the CPU.
+- **I/O Burst:** Time spent performing or waiting for I/O operations.
+- While one process waits for I/O, the CPU can execute another ready process.
+- CPU-bound processes have longer CPU bursts, while I/O-bound processes have shorter CPU bursts and frequent I/O operations.
+
 ## How processes behave: CPU bursts and I/O bursts
 
 A process does not use the CPU all the time. It alternates between two things:
@@ -69,16 +130,71 @@ The scheduler must choose a new process in four situations:
 
 In cases **1 and 4**, the running process leaves the CPU by itself, so the scheduler **must** pick someone else. In cases **2 and 3**, the OS **could** let the same process keep running, or it could take the CPU away. This choice is the difference between two kinds of scheduling.
 
-## Preemptive vs non-preemptive
+## Preemptive vs Non-Preemptive Scheduling
 
-|                          | Non-preemptive                                      | Preemptive                                       |
-| ------------------------ | --------------------------------------------------- | ------------------------------------------------ |
-| Rule                     | A process keeps the CPU until it finishes or blocks | The OS can take the CPU away at any time         |
-| Decides at               | Cases 1 and 4 only                                  | Cases 1, 2, 3, and 4                             |
-| Needs a timer interrupt? | No                                                  | Yes                                              |
-| Context switches         | Fewer                                               | More                                             |
-| Risk                     | One long job blocks everyone                        | More overhead, and shared data must be protected |
-| Used by                  | Simple systems, old systems                         | All modern OSes (Linux, Windows, macOS)          |
+CPU scheduling is mainly divided into two types based on whether the operating system can interrupt a running process.
+
+### 1. Preemptive Scheduling
+
+In **Preemptive Scheduling**, the operating system can interrupt a running process and assign the CPU to another process.
+
+- A process can be interrupted before completing its execution.
+- CPU can be reassigned based on priority or time slice.
+- Provides better response time for interactive systems.
+- Has more context-switching overhead.
+
+**Examples:** Round Robin (RR), Shortest Remaining Time First (SRTF), Preemptive Priority Scheduling.
+
+### 2. Non-Preemptive Scheduling
+
+In **Non-Preemptive Scheduling**, once a process gets the CPU, it continues execution until it finishes or enters a waiting state.
+
+- A running process cannot be forcibly interrupted by the scheduler.
+- Other processes must wait for the CPU.
+- Simpler to implement.
+- Has less context-switching overhead.
+
+**Examples:** First Come First Serve (FCFS), Shortest Job First (SJF), Non-Preemptive Priority Scheduling.
+
+### Difference Between Preemptive and Non-Preemptive Scheduling
+
+| **Basis** | **Preemptive** | **Non-Preemptive** |
+|---|---|---|
+| CPU control | CPU can be taken away. | CPU cannot be forcibly taken away. |
+| Interruption | Running process can be interrupted. | Running process cannot be forcibly interrupted. |
+| Response time | Generally better. | Can be slower. |
+| Context switching | More frequent. | Less frequent. |
+| Complexity | More complex. | Simpler. |
+| Starvation | Possible. | Possible. |
+| Examples | RR, SRTF, Preemptive Priority | FCFS, SJF, Non-Preemptive Priority |
+
+### Example
+
+Suppose two processes arrive:
+
+| Process | Arrival Time | Burst Time |
+|---|---:|---:|
+| P1 | 0 ms | 6 ms |
+| P2 | 2 ms | 3 ms |
+
+**Preemptive Scheduling:**
+
+If P2 has higher priority, the CPU can interrupt P1 and execute P2.
+
+`P1 (0–2) → P2 (2–5) → P1 (5–9)`
+
+**Non-Preemptive Scheduling:**
+
+P1 continues executing until it finishes. P2 must wait.
+
+`P1 (0–6) → P2 (6–9)`
+
+### Key Points to Remember
+
+- **Preemptive:** The OS can take the CPU away from a running process.
+- **Non-Preemptive:** The process keeps the CPU until it finishes or voluntarily enters a waiting state.
+- Preemptive scheduling is commonly used in time-sharing and interactive systems.
+- Non-preemptive scheduling is simpler and has less scheduling overhead.
 
 Compare them on the same workload. Switch between the two modes and watch P2.
 
@@ -88,7 +204,7 @@ Compare them on the same workload. Switch between the two modes and watch P2.
 
 ## Types of schedulers
 
-A [**scheduler**](/docs/os/module-02/context-switching#scheduler) is an OS component that decides which processes should be admitted into memory, executed by the CPU, or temporarily removed from memory.
+A [**scheduler**](/docs/os/module-02/03-context-switching#scheduler) is an OS component that decides which processes should be admitted into memory, executed by the CPU, or temporarily removed from memory.
 
 There are three types of schedulers:
 
@@ -115,20 +231,21 @@ There are three types of schedulers:
 
 ### Comparison of Schedulers
 
-| Scheduler | Main Function | Frequency |
-|---|---|---|
-| Long-Term | Job pool → Ready queue | Less frequent |
-| Short-Term | Ready queue → CPU | Very frequent |
-| Medium-Term | Swaps processes in and out of memory | Occasional |
+| Scheduler   | Main Function                        | Frequency     |
+| ----------- | ------------------------------------ | ------------- |
+| Long-Term   | Job pool → Ready queue               | Less frequent |
+| Short-Term  | Ready queue → CPU                    | Very frequent |
+| Medium-Term | Swaps processes in and out of memory | Occasional    |
 
 **Remember:**
+
 - **Long-Term:** Decides which processes enter memory.
 - **Short-Term:** Decides which process gets the CPU.
 - **Medium-Term:** Decides which processes are temporarily removed from memory.
 
 When people say "the scheduler", they almost always mean the **short-term scheduler**, and that is what the next topics are about. Modern systems like Linux have almost no long-term scheduler: every new process is admitted at once.
 
-You already know the [**dispatcher**](/docs/os/module-02/context-switching#dispatcher): it hands the CPU to the process the scheduler chose (a context switch). The scheduler **decides**. The dispatcher **does**. The time taken by the dispatcher to stop one process and start another is the **dispatch latency**.
+You already know the [**dispatcher**](/docs/os/module-02/03-context-switching#dispatcher): it hands the CPU to the process the scheduler chose (a context switch). The scheduler **decides**. The dispatcher **does**. The time taken by the dispatcher to stop one process and start another is the **dispatch latency**.
 
 ## Scheduling criteria
 
