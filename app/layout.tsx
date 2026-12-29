@@ -13,7 +13,8 @@ import {
   Plus_Jakarta_Sans,
   DM_Sans,
   Space_Grotesk,
-  Bricolage_Grotesque
+  Bricolage_Grotesque,
+  Figtree
 } from "next/font/google";
 import "./styles/globals.css";
 import { AnchoredToastProvider, ToastProvider } from "@/components/ui/toast";
@@ -62,6 +63,11 @@ export const dmSans = DM_Sans({
 
 export const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
+  subsets: ["latin"]
+});
+
+export const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"]
 });
 
@@ -188,7 +194,7 @@ export default function RootLayout({
       <body
         className={cn(
           `selection:bg-muted font-geist bg-background selection:text-accent-foreground selection:blur-out-3xl selection:blur-in-2xl scroll-mt-20 antialiased`,
-          `${geistSans.variable} ${geistMono.variable} ${inter.variable} ${firaCode.variable} ${handwriting.variable} ${bodyHand.variable} ${caveat.variable} ${caveat.variable} ${schibsted.variable} ${manrope.variable} ${spaceGrotesk.variable} ${dmSans.variable} ${bricolage.variable} ${plusJakarta.variable}`
+          `${geistSans.variable} ${geistMono.variable} ${inter.variable} ${firaCode.variable} ${handwriting.variable} ${bodyHand.variable} ${caveat.variable} ${caveat.variable} ${schibsted.variable} ${manrope.variable} ${spaceGrotesk.variable} ${dmSans.variable} ${bricolage.variable} ${figtree.variable} ${plusJakarta.variable}`
         )}>
         <ThemeProvider
           attribute="class"
