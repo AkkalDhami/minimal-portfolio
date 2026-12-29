@@ -74,6 +74,13 @@ export const CYBERSECURITY_DATA: IModule[] = createModules([
         docs: "/security-threats-and-attacks",
         description:
           "Malware, phishing, brute force, social engineering, insider threats, and denial-of-service concepts."
+      },
+      {
+        slug: "quick-recap",
+        title: "Quick Recap",
+        docs: "/quick-recap",
+        description:
+          "Revise every core concept from Cybersecurity Fundamentals."
       }
     ]
   },
