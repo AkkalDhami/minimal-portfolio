@@ -21,6 +21,7 @@ export const FONT_PREVIEW_STYLE: Record<PortfolioFont, React.CSSProperties> = {
   geist: { fontFamily: "var(--font-geist, sans-serif)" },
   manrope: { fontFamily: "var(--font-manrope, sans-serif)" },
   "space-grotesk": { fontFamily: "var(--font-space-grotesk, sans-serif)" },
+  figtree: { fontFamily: "var(--font-figtree, sans-serif)" },
   "dm-sans": { fontFamily: "var(--font-dm-sans, sans-serif)" },
   bricolage: { fontFamily: "var(--font-bricolage, sans-serif)" },
   "plus-jakarta": { fontFamily: "var(--font-plus-jakarta, sans-serif)" }
