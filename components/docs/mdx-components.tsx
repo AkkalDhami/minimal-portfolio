@@ -69,6 +69,7 @@ import { RoundRobinSim } from "@/components/visuals/round-robin-sim";
 import { MlfqDemo } from "@/components/visuals/mlfq-demo";
 import { CfsSim } from "@/components/visuals/cfs-sim";
 import { NiceShare } from "@/components/visuals/nice-share";
+import { SchedulingPractice } from "@/components/visuals/scheduling-practice";
 
 type AnchorProps = ComponentPropsWithoutRef<"a">;
 
@@ -159,6 +160,7 @@ export const mdxComponents: MDXComponents = {
   MlfqDemo,
   CfsSim,
   NiceShare,
+  SchedulingPractice,
 
   pre: Pre,
   PackageManagerTabs,
@@ -213,7 +215,7 @@ export const mdxComponents: MDXComponents = {
     return (
       <code
         className={cn(
-          "thin-scrollbar animate-fade-in-blur scroll-fade max-h-120 overflow-x-auto rounded-none py-2.5 pl-3 font-mono text-base leading-relaxed sm:text-base",
+          "thin-scrollbar animate-fade-in-blur scroll-fade max-h-120 overflow-x-auto rounded-none py-2.5 pl-4 font-mono text-base leading-relaxed sm:text-base",
           className
         )}
         {...props}>
