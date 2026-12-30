@@ -386,7 +386,7 @@ html {
     display: inline-block;
     width: 1rem;
     margin-right: 1.2rem;
-    margin-left: 0.8rem;
+    /* margin-left: 0.8rem; */
     text-align: right;
     color: var(--color-neutral-400);
   }
@@ -479,7 +479,7 @@ h3 {
 }
 
 .notebook-page {
-  /* background-color: #fdfcf7; */
+  background-color: #fdfcf7;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent,

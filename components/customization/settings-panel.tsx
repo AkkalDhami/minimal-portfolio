@@ -123,22 +123,9 @@ export function SettingsPanel({
                     "relative w-auto flex-1 rounded-lg px-2.5 py-1.5 text-sm font-medium",
                     "text-muted-foreground hover:text-primary",
                     "focus-visible:outline-none",
-                    isActive && "text-primary"
+                    isActive && "text-primary bg-primary/10"
                   )}>
-                  {isActive && (
-                    <motion.span
-                      layoutId="active-font"
-                      className="bg-primary/10 absolute inset-0 rounded-lg"
-                      transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 35,
-                        mass: 0.5
-                      }}
-                    />
-                  )}
-
-                  <span className="relative z-10">{option.label}</span>
+                  <span className="relative z-10 truncate">{option.label}</span>
                 </button>
               );
             })}

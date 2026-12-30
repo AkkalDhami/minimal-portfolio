@@ -38,7 +38,8 @@ export const ACCENT_COLORS: AccentColor[] = [
   { id: "green", label: "Green", value: "var(--color-green-500)" },
   { id: "orange", label: "Orange", value: "var(--color-orange-500)" },
   { id: "rose", label: "Rose", value: "var(--color-rose-500)" },
-  { id: "pink", label: "Pink", value: "var(--color-pink-500)" }
+  { id: "pink", label: "Pink", value: "var(--color-pink-500)" },
+  { id: "yellow", label: "Yellow", value: "var(--color-yellow-500)" }
 ];
 
 interface AppearanceState {
