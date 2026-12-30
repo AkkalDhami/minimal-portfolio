@@ -67,6 +67,8 @@ import { ThreatsQuiz } from "@/components/quizzes/threats-quiz";
 import { AttackFlow } from "@/components/visuals/attack-flow";
 import { RoundRobinSim } from "@/components/visuals/round-robin-sim";
 import { MlfqDemo } from "@/components/visuals/mlfq-demo";
+import { CfsSim } from "@/components/visuals/cfs-sim";
+import { NiceShare } from "@/components/visuals/nice-share";
 
 type AnchorProps = ComponentPropsWithoutRef<"a">;
 
@@ -155,6 +157,8 @@ export const mdxComponents: MDXComponents = {
   AttackFlow,
   RoundRobinSim,
   MlfqDemo,
+  CfsSim,
+  NiceShare,
 
   pre: Pre,
   PackageManagerTabs,
@@ -209,7 +213,7 @@ export const mdxComponents: MDXComponents = {
     return (
       <code
         className={cn(
-          "thin-scrollbar animate-fade-in-blur scroll-fade max-h-120 overflow-x-auto rounded-none py-2.5 font-mono text-base leading-relaxed sm:text-base",
+          "thin-scrollbar animate-fade-in-blur scroll-fade max-h-120 overflow-x-auto rounded-none py-2.5 pl-3 font-mono text-base leading-relaxed sm:text-base",
           className
         )}
         {...props}>
