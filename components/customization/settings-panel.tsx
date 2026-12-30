@@ -179,7 +179,7 @@ export function SettingsPanel({
               toggleSound();
               play();
             }}>
-            <div className="flex items-center justify-center gap-1">
+            <div className="flex items-center justify-center gap-1 text-sm">
               {soundEnabled ? (
                 <IconVolume className="size-5" />
               ) : (
