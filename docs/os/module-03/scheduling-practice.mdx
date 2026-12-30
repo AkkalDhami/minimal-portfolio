@@ -1,0 +1,191 @@
+---
+title: Practice - Scheduling Algorithms
+description: Numerical problems Gantt charts, average waiting time, and turnaround time.
+publishedAt: 2026-12-30
+---
+
+You now know FCFS, SJF, SRTF, Priority, and Round Robin. In exams and interviews, the real test is a **numerical problem**: draw the Gantt chart, then calculate the average waiting time and turnaround time.
+
+This topic gives you a method that works for every algorithm, one fully worked example, and **eight problems** you can solve and check.
+
+## The method
+
+Follow the same six steps every time.
+
+1. **Write the table**: process, arrival time (AT), burst time (BT), and the priority or time quantum if there is one.
+2. **Find the decision points**: the moments when the scheduler must choose. These are when a process finishes, when a new process arrives (for preemptive algorithms), and when a quantum ends (for Round Robin).
+3. **At each decision point, list who is ready** with their **remaining** times, and apply the rule of the algorithm.
+4. **Draw the Gantt chart** with a start time and end time for every block.
+5. **Calculate** for each process:
+
+   ```text
+   CT  = end of its last block
+   TAT = CT - AT
+   WT  = TAT - BT
+   RT  = start of its first block - AT
+   ```
+
+6. **Average** the values, and **check** your answer.
+
+### The tie rules
+
+When two processes qualify at the same time, use these rules in order:
+
+1. The one that **arrived first**.
+2. If they arrived together, the one with the **lower process number**.
+3. In **SRTF and preemptive priority**, a new process preempts the running one **only if it is strictly better**. A tie does not cause a preemption.
+4. In **Round Robin**, if a new process arrives at the same moment a quantum ends, the **new process goes into the queue first**, before the preempted process.
+
+### How to check yourself
+
+- The total of all blocks for a process must equal its **BT**.
+- The CPU must never run a process **before its arrival time**.
+- `WT` can never be negative, and `TAT` is never smaller than `BT`.
+- Without idle time, the last block ends at the **sum of all burst times**.
+
+## A worked example: SRTF
+
+Three processes, SRTF (preemptive SJF).
+
+| Process | AT | BT |
+| --- | --- | --- |
+| P1 | 0 | 6 |
+| P2 | 1 | 3 |
+| P3 | 2 | 2 |
+
+Track the remaining times at every decision point:
+
+| Time | What happens | Ready (remaining time) | Runs |
+| --- | --- | --- | --- |
+| 0 | P1 arrives | P1 (6) | P1 |
+| 1 | P2 arrives | P1 (5), P2 (3) | **P2**: 3 is shorter than 5, so it preempts P1 |
+| 2 | P3 arrives | P1 (5), P2 (2), P3 (2) | **P2 continues**: P3 ties with P2, so no preemption |
+| 4 | P2 finishes | P1 (5), P3 (2) | **P3** |
+| 6 | P3 finishes | P1 (5) | **P1** |
+| 11 | P1 finishes | none | done |
+
+```text
+| P1 (0-1) | P2 (1-4) | P3 (4-6) | P1 (6-11) |
+```
+
+| Process | CT | TAT = CT - AT | WT = TAT - BT |
+| --- | --- | --- | --- |
+| P1 | 11 | 11 | 5 |
+| P2 | 4 | 3 | 0 |
+| P3 | 6 | 4 | 2 |
+
+Average TAT = 18 / 3 = 6.00. **Average WT = 7 / 3 = 2.33.**
+
+Check: P1's blocks are 1 + 5 = 6 = BT. The last block ends at 11 = 6 + 3 + 2. Good.
+
+<Note text="In SRTF always compare with the remaining time of the running process, not with its original burst time." />
+
+## Practice problems
+
+Eight problems, from easy to harder. For each one:
+
+1. Solve it **on paper**. Draw the Gantt chart.
+2. Enter your **average waiting time** and the second value, then press **Check answers**.
+3. If you are stuck, press **Show solution** to see the Gantt chart, the full table, and the reasoning.
+
+<SchedulingPractice />
+
+## Answer key
+
+Try the problems first. This table is only for comparing your results.
+
+| # | Algorithm | Average WT | Second answer |
+| --- | --- | --- | --- |
+| 1 | FCFS | 5.75 | Average TAT = 11.25 |
+| 2 | SJF (non-preemptive) | 7.75 | Average TAT = 14.25 |
+| 3 | SRTF | 6.50 | Average TAT = 13.00 |
+| 4 | Priority (non-preemptive) | 8.20 | Average TAT = 12.00 |
+| 5 | Priority (preemptive) | 4.50 | Average TAT = 8.25 |
+| 6 | Round Robin, q = 4 | 5.67 | Average TAT = 15.67 |
+| 7 | Round Robin, q = 3 | 5.50 | Average TAT = 8.50 |
+| 8 | FCFS with idle time | 0.67 | CPU utilization = 64.29% |
+
+Notice problems 2 and 3. They have the **same processes**, but SRTF (6.50) beats SJF (7.75). Preemption helps the short jobs.
+
+## Common mistakes
+
+- **Starting a process before it arrives.** Always check `AT`.
+- **Using the original burst time in SRTF.** Use the remaining time.
+- **Mixing up the priority direction.** Read the problem: here a lower number is a higher priority, but some books say the opposite.
+- **Computing `WT = CT - BT`.** You forgot to subtract the arrival time. Use `WT = TAT - BT`, where `TAT = CT - AT`.
+- **Wrong queue order in Round Robin.** Re-check who arrived at the same time as the end of a quantum.
+- **Counting idle time as waiting time.** Idle time is time when the **CPU** has nothing to do. Waiting time is for a process that is **ready**.
+- **Giving a total instead of an average.** Divide by the number of processes.
+
+## Try it yourself
+
+Check your own Gantt chart with a tiny Python script. You write the Gantt chart as a list, and the script calculates the numbers. In Ubuntu (WSL), save this as `check.py`:
+
+```python title="check.py"
+procs = {"P1": (0, 5), "P2": (1, 3), "P3": (2, 8), "P4": (3, 6)}    # name: (arrival, burst)
+gantt = [("P1", 0, 5), ("P2", 5, 8), ("P3", 8, 16), ("P4", 16, 22)]  # (name, start, end)
+
+total_wt = total_tat = 0
+for name, (at, bt) in procs.items():
+    blocks = [g for g in gantt if g[0] == name]
+    ct = max(end for _, _, end in blocks)
+    tat = ct - at
+    wt = tat - bt
+    total_wt += wt
+    total_tat += tat
+    print(name, "CT", ct, "TAT", tat, "WT", wt)
+
+print("Average WT", round(total_wt / len(procs), 2))
+print("Average TAT", round(total_tat / len(procs), 2))
+```
+
+```bash
+python3 check.py
+```
+
+Change the `procs` and `gantt` to match any problem and see if your numbers agree.
+
+A bigger project for later: write a **scheduler simulator** that takes the processes and the algorithm, and **builds the Gantt chart itself**. It is a great way to understand the algorithms, and it is on the project list from the roadmap.
+
+## Quick recap
+
+- Use the same method every time: table, decision points, ready list with remaining times, Gantt chart, then `CT`, `TAT`, `WT`, `RT`, and the averages.
+- `TAT = CT - AT`, `WT = TAT - BT`, `RT = first run - AT`.
+- Ties: earlier arrival first, then lower process number. A tie does not preempt.
+- In Round Robin, a new arrival goes into the queue before the preempted process.
+- Idle time is not waiting time. CPU utilization = busy time / total time.
+- Check: each process's blocks add up to its `BT`, and nobody runs before it arrives.
+
+## Interview Questions
+
+### 1. What are the steps to solve a CPU scheduling problem?
+
+Write the table of processes (AT, BT, and priority or quantum). Find the decision points. At each one, list the ready processes with their remaining times and apply the algorithm's rule. Draw the Gantt chart. Then calculate `CT`, `TAT = CT - AT`, `WT = TAT - BT`, and `RT = first run - AT` for each process, and take the averages.
+
+### 2. How do you calculate turnaround time, waiting time, and response time?
+
+Turnaround time is `CT - AT`. Waiting time is `TAT - BT`, the time spent in the ready queue. Response time is the time of the first run minus the arrival time.
+
+### 3. How do you break ties between processes?
+
+First by the earlier arrival time, then by the lower process number. In preemptive algorithms like SRTF, a new process must be strictly better than the running one to preempt it.
+
+### 4. What do you do when the CPU is idle?
+
+If no process has arrived or is ready, the CPU is idle and the Gantt chart shows an idle block. Idle time does not count as waiting time. It lowers the CPU utilization, which is the busy time divided by the total time.
+
+### 5. In Round Robin, a new process arrives at the same time a quantum ends. Where does it go?
+
+By the usual convention, the new process goes into the ready queue before the preempted process. The preempted process goes to the back, behind it. Always state the convention you use.
+
+### 6. In SRTF, a new process arrives with a burst equal to the remaining time of the running process. Should it preempt?
+
+No. A process preempts only if it is strictly shorter. A tie does not cause a preemption, which also saves a context switch.
+
+### 7. How can you check that your Gantt chart is correct?
+
+The blocks of each process must add up to its burst time. No process may run before it arrives. Without idle time, the chart must end at the sum of all burst times. `WT` must never be negative, and `TAT` must be at least the `BT`.
+
+### 8. SJF and SRTF run on the same processes. Which has the lower average waiting time and why?
+
+SRTF, or equal at worst. It can preempt a long running job when a shorter one arrives, so short jobs do not wait behind it. In the practice problems, SRTF gave 6.50 and non-preemptive SJF gave 7.75 on the same four processes.
