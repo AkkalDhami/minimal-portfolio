@@ -1,0 +1,252 @@
+---
+title: Linux Scheduler (CFS)
+description: How the Completely Fair Scheduler works and how priorities and nice values affect it.
+publishedAt: 2026-12-29
+---
+
+So far we studied textbook algorithms: FCFS, SJF, Priority, Round Robin, and MLFQ. Real operating systems take ideas from these and build something more practical.
+
+This topic is about the scheduler inside the Linux you are running right now. For about 16 years its normal-task scheduler was the **Completely Fair Scheduler (CFS)**. Since Linux 6.6 it has been replaced by a newer one called **EEVDF**, which keeps the same main ideas. We learn CFS first, because it explains the ideas, and then we see what EEVDF changed.
+
+## The idea: an ideal fair CPU
+
+Imagine a magic CPU that can run all `n` tasks **at the same time**, each at `1/n` of the speed. Every task would get exactly its fair share, with no waiting.
+
+A real core can run only one task at a time. So CFS tries to **imitate** the magic CPU: it always runs the task that has received the **least CPU time so far**. Over time, everyone gets close to a fair share.
+
+There is no fixed priority list and no fixed queues like MLFQ. There is just one question: **who has had the least?**
+
+<Note text="CFS always runs the task that has used the least CPU time so far, after adjusting for its priority." />
+
+## Virtual runtime (vruntime)
+
+Each task has a number called **vruntime** (virtual runtime). It measures how much CPU the task has used, **adjusted for its priority**.
+
+- When a task runs, its vruntime goes **up**.
+- When a task waits, its vruntime stays the same.
+- The scheduler picks the task with the **smallest vruntime**.
+
+A task with a **high priority** has its vruntime grow **slowly**, so it looks like it has used less, so it is picked more often. A task with a **low priority** has its vruntime grow **fast**, so it is picked less often.
+
+The formula:
+
+```text
+vruntime += (time the task really ran) x (1024 / weight of the task)
+```
+
+`1024` is the weight of a normal task (nice 0). So for a nice 0 task, 1 ms of running adds exactly 1 ms of vruntime. For a low-priority task with weight 335 (nice 5), 1 ms of running adds about 3.06 ms of vruntime, so it "gets old" faster and is picked less often.
+
+## Choosing the next task: a tree
+
+Each CPU keeps its runnable tasks in a **red-black tree** (a self-balancing tree), ordered by vruntime. The task with the smallest vruntime is the **leftmost** node.
+
+![CFS run queue as a tree ordered by vruntime](/docs/cfs-rbtree.svg)
+
+| Operation | Cost |
+| --- | --- |
+| Find the next task (leftmost node) | Very fast. The kernel remembers the leftmost node. |
+| Insert a task back after it runs | `O(log n)` |
+| Remove a task that blocks | `O(log n)` |
+
+That is why CFS scales to thousands of tasks. Compare this with a plain list, where finding the minimum takes `O(n)`.
+
+## No fixed time quantum
+
+Round Robin has a fixed quantum. CFS does not. It uses two ideas instead:
+
+- **Target latency**: a period (a few milliseconds) in which every runnable task should get to run at least once.
+- **Minimum granularity**: the smallest slice a task gets, so the system does not waste time on too many context switches.
+
+Each task's slice is its share of the period:
+
+```text
+slice = period x (weight of the task / total weight of all runnable tasks)
+```
+
+For example, with a 6 ms period and 3 equal tasks, each gets about 2 ms. If there are many tasks, the period stretches so that no slice is smaller than the minimum. The exact numbers depend on the kernel version and the number of CPUs, so treat them as examples.
+
+## Nice values and weights
+
+You met the **nice value** before. It goes from **-20** (highest priority) to **19** (lowest priority), and the default is 0. Linux turns each nice value into a **weight**:
+
+| Nice | Weight |
+| --- | --- |
+| -10 | 9548 |
+| -5 | 3121 |
+| 0 | 1024 |
+| 5 | 335 |
+| 10 | 110 |
+| 15 | 36 |
+| 19 | 15 |
+
+Each step of nice changes the weight by about **25%** (a factor of 1.25). A task's CPU share is its weight divided by the total weight of the runnable tasks.
+
+<Note text="A lower nice value means a higher priority and a bigger CPU share. Each nice step changes a task's weight by about 25 percent." />
+
+Example: a nice 0 task and a nice 5 task compete for one core.
+
+```text
+share of nice 0 = 1024 / (1024 + 335) = about 75%
+share of nice 5 =  335 / (1024 + 335) = about 25%
+```
+
+Try other values:
+
+<NiceShare />
+
+Notice that even nice 19 still gets about 1.4% of the CPU. Nobody is completely blocked. This is why CFS has **no starvation**: a task's vruntime stays the same while it waits, so sooner or later it becomes the smallest and gets picked.
+
+## Step through CFS
+
+Three CPU-bound tasks compete. A and B have nice 0. You choose the nice value of C. Each step, the scheduler runs the task with the smallest vruntime for 6 ms. Watch the vruntime bars: the scheduler keeps them close together, and a heavier task simply uses more real time for each unit of vruntime.
+
+<CfsSim />
+
+## Interactive tasks and sleeping
+
+What about a text editor that sleeps most of the time and wakes up when you press a key?
+
+- While it sleeps, its vruntime **does not grow**.
+- When it wakes up, its vruntime is **smaller** than the busy tasks', so it is picked very soon. The editor feels fast.
+- To stay fair, the kernel does not let a task keep an unlimited credit. When a task wakes up, its vruntime is raised to at least a value close to the smallest in the queue (`min_vruntime`). A new task also starts near `min_vruntime`.
+
+So CFS gives interactive tasks a good response **without any special rules**, as a side effect of the vruntime idea.
+
+## Scheduling classes
+
+CFS is not the only scheduler in Linux. The kernel has several **scheduling classes**, checked in order. A task in a higher class **always** runs before a task in a lower class.
+
+![Linux scheduling classes](/docs/linux-sched-classes.svg)
+
+| Policy | Class | How it works |
+| --- | --- | --- |
+| `SCHED_NORMAL` (also `SCHED_OTHER`) | Fair | The normal policy for almost all programs. Uses nice values. |
+| `SCHED_BATCH` | Fair | For CPU-heavy background jobs. Slightly less eager to preempt. |
+| `SCHED_IDLE` | Fair | Runs only when nothing else wants the CPU. |
+| `SCHED_FIFO` | Real-time | Priority 1 to 99. Runs until it blocks or a higher priority task arrives. **No time slice.** |
+| `SCHED_RR` | Real-time | Like FIFO, but tasks of the same priority take turns with a time slice (Round Robin). |
+| `SCHED_DEADLINE` | Deadline | The task declares how much CPU it needs before a deadline. |
+
+A real-time task always beats a normal task. A buggy real-time task that never blocks could freeze the whole system. To prevent this, Linux limits real-time tasks to about **95%** of the CPU time by default, so normal tasks always get a little.
+
+## More than one CPU
+
+Each CPU core has its **own run queue** (with its own tree). A **load balancer** moves tasks between cores when one is overloaded and another is idle.
+
+- Moving a task has a cost: its data is in the old core's cache. So the kernel tries to keep a task on the same core (**cache affinity**), and moves it only when it is worth it.
+- You can **pin** a task to certain cores. This is called **CPU affinity**, and `taskset` does it. You used it in the previous topics to make two processes compete.
+
+## Containers and cgroups
+
+Linux can also share the CPU between **groups** of tasks, not only between single tasks. This is done with **cgroups**, the feature that containers like Docker use for CPU limits. A group can get a **weight** (its share relative to other groups) or a **quota** (a hard cap, for example 50% of one core). We study this in the Containers topic.
+
+## The newer scheduler: EEVDF
+
+From **Linux 6.6**, the kernel started replacing CFS with **EEVDF** (Earliest Eligible Virtual Deadline First). It is the scheduler for normal tasks in current kernels.
+
+What stays the same:
+
+- It still shares the CPU **equally between runnable tasks of the same priority**.
+- It still uses **virtual runtime and weights**, so nice values work as before.
+
+What is new:
+
+- Each task has a **lag**: how much CPU it is owed. A task with positive lag has been treated unfairly and is owed time. A task with negative lag has used more than its share.
+- Only tasks with a lag of zero or more are **eligible**. Among them, the scheduler picks the one with the **earliest virtual deadline**.
+- A task can ask for a **shorter time slice** (with the `sched_setattr()` system call). A short slice means an earlier deadline, so latency-sensitive tasks get the CPU sooner.
+- Many of the tuning knobs and guesses (heuristics) of CFS were removed.
+
+<Note text="Since Linux 6.6 the fair scheduler is EEVDF. The ideas in this topic (virtual runtime, weights, nice values) still apply, and CFS is still the standard interview topic." />
+
+To see which one you have, run `uname -r`. If the version is 6.6 or newer, you are running EEVDF. If it is older, you are running CFS.
+
+## Try it yourself
+
+In Ubuntu (WSL):
+
+```bash
+uname -r                                          # kernel version: 6.6 or newer = EEVDF, older = CFS
+
+# Two CPU hogs on one core: nice 0 against nice 10
+taskset -c 0 yes > /dev/null &
+taskset -c 0 nice -n 10 yes > /dev/null &
+sleep 5
+ps -o pid,ni,pcpu,comm -C yes                     # about 90% for nice 0 and about 10% for nice 10
+pkill yes
+
+# The scheduler's view of your shell (this file may not exist on every kernel)
+grep -E "vruntime|nr_switches|prio" /proc/self/sched
+
+# Policies and limits
+chrt -m                                           # policies and their priority ranges
+cat /proc/sys/kernel/sched_rt_runtime_us /proc/sys/kernel/sched_rt_period_us   # real-time tasks may use 950000 of every 1000000 microseconds
+taskset -p $$                                     # CPU affinity mask of your shell
+```
+
+Check the numbers against the weights. Nice 0 has weight 1024 and nice 10 has weight 110. So the shares should be 1024 / 1134 = about 90% and 110 / 1134 = about 10%.
+
+## Quick recap
+
+- **CFS** imitates an ideal CPU that gives every task an equal share. It always runs the task with the **smallest vruntime**.
+- `vruntime += real time x (1024 / weight)`. A heavier task (lower nice) has its vruntime grow slower, so it runs more.
+- The run queue is a **red-black tree** ordered by vruntime. The leftmost node runs next.
+- There is **no fixed quantum**: the slice is the task's share of a short period (the target latency), with a minimum granularity.
+- **Nice** goes from -20 to 19. Each step changes the weight by about 25%. Nice 0 and nice 5 share the CPU about 75% to 25%.
+- Sleeping tasks keep a low vruntime, so interactive tasks wake up and run fast. There is **no starvation**.
+- Scheduling classes: Stop, Deadline, **Real-time** (FIFO and RR), **Fair** (normal), Idle. A higher class always runs first.
+- Each CPU has its own run queue, and a load balancer moves tasks between them. `taskset` sets the CPU affinity.
+- **EEVDF** (Linux 6.6 and newer) keeps the weights and virtual time, but picks the eligible task with the earliest virtual deadline, and lets a task ask for a shorter slice.
+
+## Interview Questions
+
+### 1. What is CFS and what is its goal?
+
+The Completely Fair Scheduler is the scheduler Linux used for normal tasks from version 2.6.23. Its goal is to share the CPU fairly: it imitates an ideal CPU that runs every task at the same time with an equal share, by always running the task that has used the least CPU so far.
+
+### 2. What is vruntime? How is it calculated?
+
+Virtual runtime is a per-task number that measures the CPU time the task has used, adjusted by its priority. When a task runs, `vruntime += real time x (1024 / weight)`. A high-priority task (high weight) gains vruntime slowly, and a low-priority task gains it fast. The scheduler always picks the task with the smallest vruntime.
+
+### 3. How does CFS pick the next task? What data structure does it use?
+
+It picks the task with the smallest vruntime. The runnable tasks are kept in a red-black tree ordered by vruntime, so the next task is the leftmost node, which the kernel caches. Insert and remove cost `O(log n)`.
+
+### 4. How does the nice value affect the CPU share?
+
+Each nice value maps to a weight (nice 0 = 1024, nice 5 = 335, nice 19 = 15). A task's CPU share is its weight divided by the total weight of the runnable tasks. Each nice step changes the weight by about 25%. For example, nice 0 and nice 5 share the CPU about 75% to 25%.
+
+### 5. Two tasks compete on one core: nice 0 and nice 10. How is the CPU shared?
+
+The weights are 1024 and 110, so the total is 1134. The nice 0 task gets 1024 / 1134, about **90%**. The nice 10 task gets 110 / 1134, about **10%**.
+
+### 6. Does CFS use a fixed time quantum?
+
+No. It uses a target latency (a period in which every runnable task should run once) and a minimum granularity (the smallest slice). Each task's slice is `period x weight / total weight`. If there are many tasks, the period stretches so no slice gets smaller than the minimum.
+
+### 7. How does CFS treat interactive tasks that sleep a lot?
+
+A sleeping task does not accumulate vruntime, so when it wakes up its vruntime is lower than that of the busy tasks and it is picked soon. This gives interactive tasks a fast response without special rules. To stay fair, a waking task's vruntime is raised to at least a value near the smallest one in the queue (`min_vruntime`), so it cannot save an unlimited credit.
+
+### 8. Can starvation happen in CFS?
+
+No. A task that waits keeps the same vruntime while the running tasks' vruntime grows, so eventually the waiting task has the smallest vruntime and runs. Even a nice 19 task gets a small share.
+
+### 9. What are the scheduling classes and policies in Linux?
+
+The classes, from highest to lowest: Stop, Deadline (`SCHED_DEADLINE`), Real-time (`SCHED_FIFO`, `SCHED_RR`), Fair (`SCHED_NORMAL`, `SCHED_BATCH`, `SCHED_IDLE`), and Idle. A task in a higher class always runs before a task in a lower class. Normal programs use `SCHED_NORMAL`.
+
+### 10. What is the difference between SCHED_FIFO, SCHED_RR, and SCHED_NORMAL?
+
+`SCHED_FIFO` is a real-time policy with priorities 1 to 99 and no time slice: a task runs until it blocks, yields, or a higher-priority task arrives. `SCHED_RR` is the same, but tasks of equal priority take turns using a time slice. `SCHED_NORMAL` is the default policy for normal tasks, scheduled by the fair scheduler using nice values.
+
+### 11. How does Linux schedule tasks on multiple CPUs?
+
+Each CPU has its own run queue. A load balancer moves tasks from busy CPUs to idle ones, but it tries to keep a task on the same core to benefit from the CPU cache (cache affinity). You can pin tasks to chosen cores with CPU affinity (`taskset`).
+
+### 12. What is EEVDF and how is it different from CFS?
+
+EEVDF (Earliest Eligible Virtual Deadline First) replaced the CFS selection logic from Linux 6.6. Like CFS, it shares the CPU equally between tasks of the same priority using virtual runtime and weights. The difference: each task has a lag (how much CPU it is owed), only tasks with a lag of zero or more are eligible, and the scheduler picks the eligible task with the earliest virtual deadline. A task can request a shorter time slice for better latency, and many of CFS's heuristics are removed.
+
+### 13. How can the CPU be limited for a container?
+
+With cgroups. A cgroup can get a CPU weight (a share relative to other groups) or a quota (a hard limit, such as 50% of one core). The scheduler then shares the CPU between groups first and between the tasks inside each group second.
