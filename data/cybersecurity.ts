@@ -91,15 +91,13 @@ export const CYBERSECURITY_DATA: IModule[] = createModules([
       "Understand how computers communicate, how networks operate, and how network protocols affect security.",
     docs: "/docs/cybersecurity/module-02",
     icon: IconNetwork,
-    locked: true,
     topics: [
       {
         slug: "networking-basics",
         title: "Networking Basics",
         docs: "/networking-basics",
         description:
-          "What computer networks are, network types, network devices, and basic communication concepts.",
-        locked: true
+          "What computer networks are, network types, network devices, and basic communication concepts."
       },
       {
         slug: "osi-model",
