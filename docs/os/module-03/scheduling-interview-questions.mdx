@@ -1,0 +1,246 @@
+---
+title: Scheduling Interview Questions
+description: Common scheduling theory questions and trade-offs explained simply.
+publishedAt: 2026-12-31
+---
+
+This is the revision topic for Module 03. It has three parts:
+
+1. **Short notes** for every topic in the module.
+2. **Quick tables** for rapid fire and "A vs B" questions.
+3. **Interview questions** that cover the whole module, including numerical and design questions.
+
+![Module 03 in one picture](/docs/module-03-map.svg)
+
+<Note text="In scheduling answers, always say what you are optimizing: response time, waiting time, throughput, or fairness. No scheduler wins on all of them." />
+
+## Short notes
+
+### 1. Scheduling Basics
+
+- The **scheduler** picks which ready process gets the CPU. The **dispatcher** hands it over. Dispatch latency is the time this takes.
+- A process alternates **CPU bursts** and **I/O bursts**. CPU-bound: long CPU bursts. I/O-bound: short CPU bursts and long I/O waits.
+- Queues: the **ready queue** (waiting for the CPU) and **I/O queues** (waiting for a device).
+- Decision points: Running to Waiting, Running to Ready, Waiting to Ready, and Terminate. **Non-preemptive**: a process keeps the CPU until it finishes or blocks. **Preemptive**: the OS can take it away.
+- Schedulers: **long-term** (admits processes, controls the degree of multiprogramming), **short-term** (the CPU scheduler), **medium-term** (swaps processes out and in).
+- Metrics: `TAT = CT - AT`, `WT = TAT - BT`, `RT = first run - AT`. Maximize CPU utilization and throughput. Minimize turnaround, waiting, and response time.
+
+### 2. FCFS, SJF and Priority
+
+- **FCFS**: first come, first served. Non-preemptive and simple, but the **convoy effect** makes short jobs wait behind a long one.
+- **SJF**: shortest burst first. Gives the **lowest average waiting time** among non-preemptive algorithms, but needs the burst length (predicted with exponential averaging) and can starve long jobs.
+- **SRTF**: the preemptive SJF. A new process preempts only if its time is **strictly shorter** than the remaining time.
+- **Priority**: the highest priority runs first (check which direction the problem uses). It can be preemptive or non-preemptive. SJF is priority scheduling where priority = predicted burst.
+- **Starvation**: a process waits forever. **Aging** fixes it by raising the priority of waiting processes.
+
+### 3. Round Robin and MLFQ
+
+- **Round Robin**: FCFS plus a **time quantum**. When it ends, a timer interrupt sends the process to the back of the queue. Preemptive, fair, no starvation, great response time. A process waits at most `(n - 1) x q` for its turn.
+- The quantum decides everything: too large becomes FCFS, too small wastes time on context switches. A good quantum is longer than most CPU bursts.
+- **Multilevel queue**: separate queues for each kind of process. Inflexible, because a process never moves.
+- **MLFQ**: processes **move between queues** by behavior. New jobs start on top. Using the whole allotment means moving down. Giving up the CPU early means staying. A periodic **boost** returns all jobs to the top. It approximates SJF without knowing the burst times.
+
+### 4. Linux Scheduler (CFS)
+
+- CFS imitates an ideal CPU that gives every task an equal share. It runs the task with the **smallest vruntime**.
+- `vruntime += real time x (1024 / weight)`. Tasks are kept in a **red-black tree** ordered by vruntime. The leftmost node runs next.
+- **Nice** goes from -20 to 19. Each step changes the weight by about 25%. Nice 0 and nice 5 share the CPU about 75% to 25%.
+- No fixed quantum: a task's slice is its share of a short period, with a minimum granularity. No starvation. Sleeping tasks keep a low vruntime, so interactive tasks respond fast.
+- Classes: Stop, Deadline, **Real-time** (`SCHED_FIFO`, `SCHED_RR`), **Fair** (`SCHED_NORMAL`), Idle. A higher class always runs first.
+- Each CPU has its own run queue, and a load balancer moves tasks. `taskset` sets CPU affinity.
+- Since **Linux 6.6**, **EEVDF** replaced CFS: same weights and virtual time, but it picks the eligible task with the earliest virtual deadline.
+
+### 5. Practice
+
+- Method: table, decision points, ready list with remaining times, Gantt chart, then `CT`, `TAT`, `WT`, `RT`, and the averages.
+- Ties: earlier arrival first, then lower process number. A tie does not cause a preemption.
+- In Round Robin, a new arrival goes into the queue before the preempted process.
+- Idle time is not waiting time. CPU utilization = busy time / total time.
+- Check: each process's blocks add up to its `BT`, and nobody runs before it arrives.
+
+## Rapid fire
+
+| Question | One-line answer |
+| --- | --- |
+| What does the scheduler do? | Picks the next ready process for the CPU. |
+| What is dispatch latency? | The time to stop one process and start another. |
+| What is the formula for waiting time? | `WT = TAT - BT` |
+| Which algorithm has the convoy effect? | FCFS |
+| Which gives the lowest average waiting time? | SRTF (SJF among non-preemptive ones). |
+| What is aging? | Raising the priority of a process that has waited a long time. |
+| Round Robin is FCFS plus what? | A time quantum. |
+| What is vruntime? | The CPU time a task has used, adjusted by its priority (CFS). |
+| What is the nice value range? | -20 (highest priority) to 19 (lowest). |
+| Which two real-time policies does Linux have? | `SCHED_FIFO` and `SCHED_RR` |
+| What replaced CFS in Linux 6.6? | EEVDF |
+| What is throughput? | Processes completed per unit of time. |
+
+## Compare these
+
+| Pair | Key difference |
+| --- | --- |
+| Scheduler vs dispatcher | Decides who runs next vs hands over the CPU |
+| Preemptive vs non-preemptive | The OS can take the CPU away vs the process keeps it until it finishes or blocks |
+| Long-term vs short-term vs medium-term | Admits processes vs picks the next CPU process vs swaps processes out |
+| CPU-bound vs I/O-bound | Long CPU bursts vs short CPU bursts and long waits |
+| Turnaround vs waiting vs response time | Arrival to finish vs time in the ready queue vs arrival to first run |
+| SJF vs SRTF | Non-preemptive shortest job vs preemptive shortest remaining time |
+| FCFS vs Round Robin | No preemption, convoy effect vs time quantum, good response time |
+| Priority scheduling vs MLFQ | Fixed priorities vs priorities that change with behavior |
+| Multilevel queue vs MLFQ | A process stays in its queue vs a process moves between queues |
+| Starvation vs aging | The problem (never runs) vs the fix (raise priority over time) |
+| Round Robin vs CFS | Fixed quantum, queue order vs no fixed quantum, smallest vruntime first |
+| `SCHED_FIFO` vs `SCHED_RR` vs `SCHED_NORMAL` | Real-time, no time slice vs real-time with turns vs normal, nice values |
+| CFS vs EEVDF | Smallest vruntime first vs eligible task with the earliest virtual deadline |
+
+## Commands to remember
+
+| Command | What it shows |
+| --- | --- |
+| `nproc` | The number of CPU cores |
+| `chrt -p $$` | The scheduling policy of your shell |
+| `chrt -m` | The policies and their priority ranges |
+| `ps -eo pid,cls,pri,ni,comm \| head` | Scheduling class, priority, and nice value of processes |
+| `nice -n 10 command` | Start a command with a lower priority |
+| `renice -n 5 -p PID` | Change the nice value of a running process |
+| `taskset -c 0 command` | Pin a command to core 0 |
+| `taskset -p $$` | The CPU affinity mask of your shell |
+| `vmstat 1 5` | The `r` column is the number of processes wanting the CPU |
+| `grep ctxt /proc/PID/status` | Voluntary and non-voluntary context switches |
+| `uname -r` | Kernel version (6.6 or newer uses EEVDF) |
+
+## Interview Questions
+
+### 1. What is CPU scheduling and why do we need it?
+
+CPU scheduling is the choice of which process in the ready queue gets the CPU next. We need it because there are usually many ready processes and only a few cores. A good scheduler keeps the CPU busy, finishes work quickly, and treats processes fairly.
+
+### 2. What is the CPU-I/O burst cycle? What is the difference between CPU-bound and I/O-bound processes?
+
+A process alternates between CPU bursts and I/O bursts. A CPU-bound process has few, long CPU bursts, like video encoding. An I/O-bound process has many short CPU bursts with long I/O waits, like an editor or a database. Schedulers usually favor I/O-bound processes, because they use the CPU only briefly and keep the devices busy.
+
+### 3. What is the difference between preemptive and non-preemptive scheduling?
+
+In non-preemptive scheduling, a process keeps the CPU until it finishes or blocks. In preemptive scheduling, the OS can take the CPU away, for example when the time slice ends or a more important process arrives. Preemptive scheduling gives better response time, but it needs a timer interrupt, causes more context switches, and needs care with shared data. Modern operating systems are preemptive.
+
+### 4. When does the CPU scheduler make a decision?
+
+When a process moves from Running to Waiting (I/O request), from Running to Ready (time slice ends), from Waiting to Ready (I/O completes), or when it terminates. In the first and last cases the scheduler must choose a new process. In the other two it can choose, which is where preemption is possible.
+
+### 5. What are the long-term, short-term, and medium-term schedulers?
+
+The long-term scheduler decides which new processes are admitted and so controls the degree of multiprogramming. The short-term scheduler picks which ready process runs next, and runs very often. The medium-term scheduler swaps processes out of RAM to disk and back when memory is short.
+
+### 6. What is the difference between the scheduler and the dispatcher?
+
+The scheduler decides which process runs next. The dispatcher gives the CPU to that process: it does the context switch, switches to user mode, and jumps to the right place. The time the dispatcher needs is the dispatch latency.
+
+### 7. Define AT, BT, CT, TAT, WT, and RT. What is the difference between waiting time and response time?
+
+AT is the arrival time, BT the total CPU time needed, CT the completion time. `TAT = CT - AT`, `WT = TAT - BT` (time in the ready queue), and `RT = first run - AT`. Waiting time is the **total** time in the ready queue. Response time is only the time until the **first** run. A preemptive scheduler can give a short response time and still a long waiting time.
+
+### 8. What are the scheduling criteria? Why do they conflict?
+
+Maximize CPU utilization, throughput, and fairness. Minimize turnaround, waiting, and response time. They conflict because improving one hurts another. For example, a short Round Robin quantum improves response time, but the extra context switches lower throughput. So there is no best scheduler, only trade-offs.
+
+### 9. What is FCFS? What is the convoy effect?
+
+FCFS runs processes in arrival order, with a FIFO queue, and is non-preemptive. It is simple and has no starvation. The convoy effect happens when many short processes wait behind one long process, which raises the average waiting time and lowers device utilization.
+
+### 10. What is SJF? Why is it optimal and why is it hard to use?
+
+SJF always runs the ready process with the shortest burst. It gives the minimum average waiting time among non-preemptive algorithms, because short jobs finish first and fewer processes wait behind long ones. It is hard to use because the OS does not know the next burst in advance. It estimates it from the past by exponential averaging: `next guess = a x (last burst) + (1 - a) x (last guess)`. It can also starve long jobs.
+
+### 11. What is the difference between SJF and SRTF?
+
+SJF is non-preemptive: a started process finishes its burst. SRTF is preemptive: when a new process arrives with a burst strictly shorter than the running process's remaining time, it preempts. SRTF has a lower average waiting time, but more context switches.
+
+### 12. What is priority scheduling? What is the difference between the preemptive and non-preemptive versions?
+
+The CPU goes to the ready process with the highest priority. In the non-preemptive version a running process keeps the CPU until it finishes or blocks. In the preemptive version a newly arrived higher-priority process takes the CPU at once. Always check whether a lower or a higher number means a higher priority.
+
+### 13. What is starvation? How does aging fix it?
+
+Starvation is when a process waits forever because others are always chosen first. It can happen in SJF, SRTF, and priority scheduling. Aging gradually raises the priority of a process the longer it waits, so eventually it becomes important enough to run.
+
+### 14. Which scheduling algorithm gives the minimum average waiting time?
+
+SJF is optimal among non-preemptive algorithms, and SRTF is optimal overall. Both need to know the burst times in advance, which is the practical problem.
+
+### 15. How does Round Robin work? What is the time quantum?
+
+Round Robin keeps ready processes in a circular FIFO queue. The process at the front runs for at most one time quantum. If it has not finished, a timer interrupt preempts it and it goes to the back of the queue. The quantum should be much larger than the context switch time and longer than most CPU bursts, but small enough for a good response time.
+
+### 16. What happens if the time quantum is very large or very small?
+
+If it is very large (longer than every burst), Round Robin behaves like FCFS and the response time gets worse. If it is very small, the response time is excellent, but there are many context switches, so much of the CPU time is wasted on switching.
+
+### 17. How does Round Robin compare with FCFS for waiting time and response time? Can starvation happen?
+
+The waiting time can be similar, and the turnaround time can even be worse, because of the context switches. The response time is much better, because every process gets the CPU soon after it arrives. Starvation cannot happen, because every process gets a turn. With `n` processes, a process waits at most `(n - 1) x q` before its next turn.
+
+### 18. What is a multilevel queue scheduler? Why was MLFQ invented?
+
+A multilevel queue splits the ready queue into queues for different kinds of processes, each with its own algorithm. A process stays in its queue forever, so it is inflexible, and lower queues can starve. MLFQ lets processes move between queues based on behavior, so it gives interactive and short jobs a fast response like SJF, without knowing burst times in advance.
+
+### 19. What are the rules of MLFQ? What are the priority boost and gaming?
+
+A higher-priority job runs first. Jobs at the same level use Round Robin. A new job starts in the top queue. A job that uses up its time allotment moves down, and a job that gives up the CPU early stays. After some time all jobs return to the top queue (the boost), which prevents starvation and handles a change in behavior. A job could game the scheduler by doing a tiny I/O just before its quantum ends. The fix is to count the total CPU time used at a level, however many times the job gave up the CPU.
+
+### 20. Which is the best for an interactive system: SJF, Round Robin, or MLFQ?
+
+SJF is not practical, because it needs the burst times and can starve long jobs. Round Robin gives everyone a good response time, but treats all processes equally. MLFQ is usually the best fit: interactive and short jobs stay in the top queues and are served quickly, and CPU-heavy jobs sink without hurting the others.
+
+### 21. What is CFS? What is vruntime? How does it pick the next task?
+
+The Completely Fair Scheduler is the scheduler Linux used for normal tasks. It imitates an ideal CPU that gives every task an equal share. Each task has a vruntime, the CPU time it has used adjusted by its priority: `vruntime += real time x (1024 / weight)`. CFS always runs the task with the smallest vruntime. The runnable tasks are kept in a red-black tree ordered by vruntime, so the next task is the leftmost node. Insert and remove cost `O(log n)`.
+
+### 22. How does the nice value change the CPU share?
+
+Each nice value maps to a weight (nice 0 is 1024, nice 5 is 335, nice 10 is 110, nice 19 is 15). A task's share is its weight divided by the total weight of the runnable tasks. Nice 0 and nice 5 share about 75% to 25%. Nice 0 and nice 10 share about 90% to 10%.
+
+### 23. Does CFS use a fixed time quantum?
+
+No. It uses a target latency (a period in which every runnable task should run once) and a minimum granularity (the smallest slice). Each task's slice is `period x weight / total weight`. With many tasks the period stretches, so no slice gets smaller than the minimum.
+
+### 24. How does CFS treat a text editor that sleeps most of the time? Can it starve a task?
+
+A sleeping task does not gain vruntime, so when it wakes up its vruntime is lower than that of the busy tasks and it is picked soon, so it feels fast. Starvation cannot happen: a waiting task keeps its vruntime while the running ones' vruntime grows, so eventually it is the smallest. Even nice 19 gets a small share.
+
+### 25. What are the Linux scheduling classes and policies?
+
+From highest to lowest: Stop, Deadline (`SCHED_DEADLINE`), Real-time (`SCHED_FIFO`, `SCHED_RR`), Fair (`SCHED_NORMAL`, `SCHED_BATCH`, `SCHED_IDLE`), and Idle. A higher class always runs first. `SCHED_FIFO` has priorities 1 to 99 and no time slice. `SCHED_RR` adds turns with a time slice for equal priorities. `SCHED_NORMAL` is the default for normal programs and uses nice values.
+
+### 26. How does Linux schedule on multiple CPUs?
+
+Each CPU has its own run queue. A load balancer moves tasks from busy CPUs to idle ones, but it tries to keep a task on the same core to benefit from the CPU cache (cache affinity). You can pin tasks to cores with CPU affinity (`taskset`).
+
+### 27. What is EEVDF and how is it different from CFS?
+
+EEVDF (Earliest Eligible Virtual Deadline First) replaced the CFS selection logic from Linux 6.6. Like CFS it shares the CPU equally between tasks of the same priority, using virtual runtime and weights. The difference: each task has a lag (how much CPU it is owed), only tasks with a lag of zero or more are eligible, and the scheduler picks the eligible task with the earliest virtual deadline. A task can ask for a shorter time slice for better latency, and many CFS heuristics were removed.
+
+### 28. Numerical: P1 (AT 0, BT 5), P2 (AT 1, BT 3), P3 (AT 2, BT 1). Compare FCFS, SJF, and Round Robin (q = 2).
+
+**FCFS**: P1 runs 0 to 5, P2 5 to 8, P3 8 to 9. The waiting times are 0, 4, and 6, so the average WT is **3.33**.
+
+**SJF** (non-preemptive): P1 runs 0 to 5. Then P3 (1) goes before P2 (3): P3 runs 5 to 6, P2 runs 6 to 9. The waiting times are P1 = 0, P3 = 3, P2 = 5, so the average WT is **2.67**.
+
+**Round Robin (q = 2)**: the order is P1 (0 to 2), P2 (2 to 4), P3 (4 to 5), P1 (5 to 7), P2 (7 to 8), P1 (8 to 9). The average WT is **3.33**, but the response times are 0, 1, and 2, so the average RT is **1.00** (against 3.33 for FCFS). Round Robin does not win on waiting time, but it wins on response time.
+
+### 29. A program runs an infinite loop and never blocks. Why does your computer not freeze?
+
+Because the scheduler is preemptive. A hardware timer sends interrupts at regular intervals, so the CPU jumps into the kernel and the scheduler can take the CPU away. In CFS, the busy task's vruntime keeps growing, so other tasks have a smaller vruntime and get picked. The program cannot stop the timer, because the interrupt is handled in kernel mode.
+
+### 30. How does the cost of a context switch affect scheduler design?
+
+A context switch is pure overhead, with direct costs (saving and loading state, running the scheduler) and indirect costs (a cold cache and TLB). So schedulers avoid switching too often: Round Robin uses a quantum much larger than the switch time, CFS uses a minimum granularity, and Linux tries to keep a task on the same core (cache affinity).
+
+### 31. `vmstat` shows `r` is 12 on a machine with 4 cores. What does it mean and what can you do?
+
+The `r` column is the number of processes that are runnable (running or waiting for a CPU). Twelve runnable processes on 4 cores means many of them are waiting in the ready queue, so the machine is CPU-bound and response times suffer. You can find the heavy processes with `top`, lower their priority with `nice` or `renice`, move work elsewhere, or add CPU capacity.
+
+### 32. Which scheduling approach would you choose for a batch job server, an interactive desktop, and a real-time robot controller?
+
+- **Batch job server**: throughput matters more than response time. Use a policy with long quanta and few context switches, such as FCFS or SJF-like scheduling (`SCHED_BATCH` on Linux).
+- **Interactive desktop**: response time matters. Use a fair, preemptive scheduler like MLFQ or CFS, so interactive tasks run first.
+- **Real-time robot controller**: deadlines must be met, so use a real-time policy with fixed priorities (`SCHED_FIFO`, `SCHED_RR`, or `SCHED_DEADLINE`), and keep the load predictable.
