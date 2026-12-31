@@ -99,7 +99,7 @@ export function DocsSidebar({ className }: { className?: string }) {
           setIsOpen(!isOpen);
           playChatScrollButton();
         }}
-        className="text-muted-foreground hover:text-foreground hover:bg-muted fixed top-21.5 left-5 z-50 hidden size-8 cursor-pointer items-center justify-center rounded-md p-1.5 xl:flex">
+        className="text-muted-foreground hover:text-foreground hover:bg-muted fixed top-21.5 left-10 z-50 hidden size-8 cursor-pointer items-center justify-center rounded-md p-1.5 xl:flex">
         <IconMenu />
       </button>
       <motion.aside
@@ -120,7 +120,7 @@ export function DocsSidebar({ className }: { className?: string }) {
           ease: "easeInOut"
         }}
         className={cn(
-          "primary-ringg not-typeset bg-background fixed top-22 left-6.5 z-40 w-74 space-y-2",
+          "primary-ringg not-typeset bg-background fixed top-0 left-6.5 z-40 w-80 space-y-2 border-x px-4 py-22",
           className
         )}>
         <h2 className="text-lg font-medium xl:pl-10">
@@ -145,7 +145,7 @@ export function DocsSidebar({ className }: { className?: string }) {
 
         <div
           className={cn(
-            "relative h-full max-h-144 overflow-y-auto xl:max-h-142",
+            "no-scrollbar relative h-full max-h-144 overflow-y-auto xl:max-h-142",
             isSql && "pb-10",
             "scroll-fade-y"
           )}>
