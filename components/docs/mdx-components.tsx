@@ -70,6 +70,8 @@ import { MlfqDemo } from "@/components/visuals/mlfq-demo";
 import { CfsSim } from "@/components/visuals/cfs-sim";
 import { NiceShare } from "@/components/visuals/nice-share";
 import { SchedulingPractice } from "@/components/visuals/scheduling-practice";
+import { NetworkingBasicsQuiz } from "@/components/quizzes/networking-basics-quiz";
+import { NetworkFlow } from "@/components/visuals/network-flow";
 
 type AnchorProps = ComponentPropsWithoutRef<"a">;
 
@@ -161,6 +163,8 @@ export const mdxComponents: MDXComponents = {
   CfsSim,
   NiceShare,
   SchedulingPractice,
+  NetworkingBasicsQuiz,
+  NetworkFlow,
 
   pre: Pre,
   PackageManagerTabs,
