@@ -1,0 +1,95 @@
+---
+title: Networking Basics
+description: What computer networks are, network types, network devices, and basic communication concepts.
+publishedAt: 2026-12-31
+---
+
+## 1. What Is a Computer Network?
+
+A network is two or more devices connected to share data and resources.
+
+- **Host:** a device that sends or receives data.
+- **Protocol:** agreed rules for communication.
+- **Packet:** a small unit of data sent across a network.
+
+## 2. Network Types
+
+| Type | Coverage | Example |
+|---|---|---|
+| PAN | Around one person | Phone and earbuds |
+| LAN | Home or office | Office Wi-Fi |
+| MAN | City | City-wide fibre |
+| WAN | Countries and continents | The internet |
+
+## 3. Network Devices
+
+| Device | Job |
+|---|---|
+| Switch | Connects devices in a LAN, using MAC addresses |
+| Router | Moves packets between networks, using IP addresses |
+| Access point | Connects Wi-Fi devices |
+| Modem | Converts the provider's signal |
+| Firewall | Allows or blocks traffic by rules |
+
+*A home "router" usually combines a router, switch, access point and firewall.*
+
+<Note text="A switch connects devices within a network. A router connects networks." />
+
+## 4. How Data Travels
+
+<NetworkFlow />
+
+1. **You make a request**, such as opening a website.
+2. **DNS finds the IP address** for the domain name.
+3. **Data is split into packets** with IP addresses and port numbers.
+4. **Your device checks the destination.** Another network means it goes to your router.
+5. **It reaches the router** over Wi-Fi or cable, using the router's MAC address.
+6. **The router forwards it** to your provider, usually changing your private IP to a public one (NAT).
+7. **Internet routers pass it along**, one hop at a time.
+8. **The server receives it**, and the port picks the right service.
+9. **The response travels back** and is reassembled.
+
+<Note text="DNS → packets → your router → internet routers → server → response back." />
+
+## 5. Communication Concepts
+
+| Concept | Meaning |
+|---|---|
+| Client and server | One asks, the other answers |
+| Peer to peer | Devices do both |
+| MAC address | Identifies a network interface on the local link |
+| IP address | Identifies a host for routing |
+| Port | Identifies the service on a host |
+| Bandwidth | Maximum data per second |
+| Latency | Delay |
+| Throughput | Data actually delivered per second |
+
+**Common topologies:** star (most LANs), mesh, bus and ring.
+
+## 6. Try It
+
+```bash
+ip addr          # your interfaces and addresses (Windows: ipconfig /all)
+ip route         # your default gateway (Windows: route print)
+ping -c 4 1.1.1.1
+```
+
+#### Security view
+
+Anyone on the same network may be able to observe or interfere with traffic. Use HTTPS, secure your Wi-Fi with WPA2 or WPA3, and separate guest devices.
+
+## 7. Key Takeaways
+
+- Switches work inside a network; routers work between networks.
+- IP finds the host, and the port finds the service.
+- Bandwidth and latency are different things.
+
+## 8. Self-Assessment Questions
+
+1. What is the difference between a LAN and a WAN?
+2. What does your default gateway do?
+3. Why does a server need both an IP address and a port?
+
+## 9. Test Your Understanding
+
+<NetworkingBasicsQuiz />
