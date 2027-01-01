@@ -25,7 +25,7 @@ export const FONT_OPTIONS: { id: PortfolioFont; label: string }[] = [
   { id: "inter", label: "Inter" },
   { id: "geist", label: "Geist" },
   { id: "manrope", label: "Manrope" },
-  { id: "figtree", label: "Figtree" },
+  // { id: "figtree", label: "Figtree" },
   { id: "bricolage", label: "Bricolage" },
   { id: "dm-sans", label: "DM Sans" },
   { id: "space-grotesk", label: "Space Grotesk" },
