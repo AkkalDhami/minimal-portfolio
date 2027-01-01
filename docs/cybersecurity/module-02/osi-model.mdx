@@ -1,0 +1,127 @@
+---
+title: OSI Model
+description: Understand all seven OSI layers, their responsibilities, protocols, and security relevance.
+publishedAt: 2026-12-31
+---
+
+## 1. Seven Layers
+
+The OSI model splits communication into seven jobs. **Click a layer.**
+
+<OsiStack />
+
+<Note text="Top to bottom: All People Seem To Need Data Processing." />
+
+### Layer 7: Application
+
+- The layer closest to the user, providing network services to apps.
+- Protocols include HTTP, DNS, SMTP and SSH.
+- A browser uses it, but the browser itself is not the layer.
+- **Threats:** injection, XSS and application-level DDoS.
+
+### Layer 6: Presentation
+
+- Translates data into a form both sides understand.
+- Handles formatting, serialization, compression and encryption.
+- Examples are JSON, JPEG and character encodings such as UTF-8.
+- **Threats:** weak encryption and unsafe deserialization.
+
+### Layer 5: Session
+
+- Starts, manages and ends conversations between applications.
+- Can resume an interrupted exchange using checkpoints.
+- Examples are RPC and NetBIOS.
+- **Threats:** session hijacking.
+
+### Layer 4: Transport
+
+- Delivers data between processes using port numbers.
+- **TCP** is connection-based, reliable and ordered.
+- **UDP** is connectionless and faster, with no delivery guarantee.
+- **Threats:** SYN floods. Port scanning probes this layer.
+
+### Layer 3: Network
+
+- Moves packets between different networks.
+- Uses IP addresses, and routers choose the path.
+- Protocols include IPv4, IPv6 and ICMP (used by `ping`).
+- **Threats:** IP spoofing and route hijacking.
+
+### Layer 2: Data Link
+
+- Delivers frames between devices on the same local link.
+- Uses MAC addresses, and switches work here.
+- Detects damaged frames with a checksum.
+- **Threats:** ARP spoofing and MAC flooding.
+
+### Layer 1: Physical
+
+- Sends raw bits as electrical, light or radio signals.
+- Includes cables, connectors, antennas and hubs.
+- Defines speeds and signalling.
+- **Threats:** cable tapping, jamming and physical damage.
+
+## 2. Wrapping and Unwrapping
+
+Each layer adds its own information when sending. The receiver removes it in reverse.
+
+<Encapsulation />
+
+## 3. Troubleshoot by Layer
+
+| Check | Layer |
+|---|---|
+| Cable or Wi-Fi connected? | 1 |
+| Can you reach the router? | 2 and 3 |
+| Is the port open? | 4 |
+| Does the app respond correctly? | 7 |
+
+*OSI is a learning model. The internet actually runs on TCP/IP, which is the next lesson.*
+
+## 4. Key Takeaways
+ 
+- **7 Application:** provides network services to apps.
+- **6 Presentation:** formats, compresses and encrypts data.
+- **5 Session:** starts, manages and ends conversations.
+- **4 Transport:** delivers data between processes using ports.
+- **3 Network:** routes packets between networks using IP addresses.
+- **2 Data Link:** delivers frames on the local link using MAC addresses.
+- **1 Physical:** sends bits as signals.
+- OSI has seven layers, each with its own job.
+- Data is wrapped going down and unwrapped going up.
+- Switches work at Layer 2, routers at Layer 3.
+- Every layer has its own threats, so security needs controls at several layers.
+
+## 5. Test Your Understanding
+
+<OsiQuiz />
+
+## 6. Interview Questions
+
+### 1. What is the OSI model and why is it used?
+
+It is a seven-layer model that describes how systems communicate. It gives engineers a shared language, separates responsibilities and helps with troubleshooting.
+
+### 2. What is encapsulation?
+
+As data moves down the layers, each layer adds its own header, and the Data Link layer also adds a trailer. The receiver removes them in reverse order, which is called decapsulation.
+
+### 3. What is the difference between TCP and UDP?
+
+TCP sets up a connection, resends lost data and keeps it in order. UDP does neither, so it has less overhead. TCP suits web pages and file transfers; UDP suits voice, video and games.
+
+### 4. How do a switch and a router differ?
+
+A switch works at Layer 2 and forwards frames within a network using MAC addresses. A router works at Layer 3 and forwards packets between networks using IP addresses.
+
+### 5. What is ARP, and why is it a security risk?
+
+ARP finds the MAC address that belongs to an IP address on the local network. It has no authentication, so an attacker can send fake replies and redirect traffic.
+
+### 6. Where does TLS fit in the OSI model?
+
+It does not map cleanly to one layer. It runs above TCP and below HTTP, and is often described as part of the Presentation or Session layer.
+
+### 7. A website is not loading. How would you troubleshoot it by layer?
+
+Check the cable or Wi-Fi, then whether the gateway is reachable, then DNS resolution, then whether the port is open, and finally the HTTP response and server logs.
