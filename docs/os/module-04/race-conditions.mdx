@@ -1,0 +1,311 @@
+---
+title: Race Conditions and Critical Sections
+description: Why shared data breaks, the critical section problem, and its three requirements.
+publishedAt: 2027-01-02
+---
+
+Welcome to **Module 04**, the most heavily asked part of operating systems in interviews.
+
+You already met the problem twice:
+
+- In **Threads**: threads share memory, which is both their strength and their danger.
+- In **IPC**: shared memory is fast, but "the OS does not coordinate access".
+
+Now we look at exactly **what goes wrong**, and what rules a fix must follow.
+
+## The problem: shared data
+
+Two threads add 1 to the same shared counter, one million times each. What should the final value be?
+
+```c
+#include <stdio.h>
+#include <pthread.h>
+
+int counter = 0;
+
+void *work(void *arg) {
+  for (int i = 0; i < 1000000; i++) {
+    counter++;              // looks like one step
+  }
+  return NULL;
+}
+
+int main() {
+  pthread_t t1, t2;
+  pthread_create(&t1, NULL, work, NULL);
+  pthread_create(&t2, NULL, work, NULL);
+  pthread_join(t1, NULL);
+  pthread_join(t2, NULL);
+  printf("Expected 2000000, got %d\n", counter);
+  return 0;
+}
+```
+
+You would expect **2,000,000**. But when you run it, you get something like 1,347,821, and a different number every time. Where did the missing increments go?
+
+## Why it breaks: counter++ is three steps
+
+`counter++` looks like one step in C. But the CPU cannot add directly in memory. It does three instructions:
+
+| Step | Instruction | What it does |
+| --- | --- | --- |
+| 1 | `LOAD R, counter` | Copy the counter from memory into a register |
+| 2 | `ADD R, 1` | Add 1 in the register |
+| 3 | `STORE counter, R` | Write the register back to memory |
+
+<Note text="counter++ looks like one step, but the CPU does three: load, add, store. A thread can be interrupted between them." />
+
+Each thread has **its own registers**, but the **counter is shared**. The OS can switch threads **between any two instructions** (a timer interrupt, a context switch, or another core). If it does it at the wrong moment, one thread works with an **old value**.
+
+Step through three schedules for two threads, each doing `counter++` once. The correct answer is 2.
+
+<RaceStepper />
+
+Look at **Interleaved A**:
+
+1. Both threads load `0`.
+2. Both add 1, so both have `1`.
+3. Thread 1 stores `1`. Thread 2 stores `1`.
+
+Two increments happened, but the counter went from 0 to 1. One update was **lost**. This is called a **lost update**.
+
+## What is a race condition?
+
+> A **race condition** is a bug where the result depends on the **timing** or **order** in which threads (or processes) access shared data.
+
+The threads "race" to use the data, and the winner changes from run to run. That is why the result is different every time.
+
+Two conditions must be true:
+
+- The data is **shared** by more than one thread or process.
+- At least one of them **writes** to it.
+
+If the data is only read, or each thread has its own copy, there is no race.
+
+<Note text="A race condition happens when the result depends on the timing of threads. The same program can give different answers on different runs." />
+
+### Race condition vs data race
+
+These two words are close, and interviewers may ask.
+
+| | Data race | Race condition |
+| --- | --- | --- |
+| Meaning | Two threads access the **same memory** at the same time, at least one writes, and nothing orders them | The program's **correctness** depends on timing |
+| Level | Memory access (low level) | Program logic (high level) |
+| Can it exist without the other? | Yes. In rare cases a data race is even harmless. | Yes. It can happen with no data race, for example when two correctly locked steps run in the wrong order. |
+
+For this course, we use "race condition" for the general problem.
+
+### Where race conditions hide
+
+| Place | Example |
+| --- | --- |
+| A shared counter | `counter++` from two threads, or a hit counter on a web page |
+| Bank account | Two withdrawals read the same balance (check, then subtract) |
+| A linked list | Two threads insert at the same time and one node disappears |
+| Check-then-act | "If the file does not exist, create it": another process creates it in between (this bug is called TOCTOU, time of check to time of use) |
+| Shared memory between processes | The IPC example with no lock |
+| The kernel itself | An interrupt handler and normal kernel code change the same data |
+
+## See it with numbers
+
+Press **Run** several times. The simulator runs two threads at random, switching after any single instruction.
+
+<RaceSimulator />
+
+Try a bigger number of increments: the **more** they run, the more updates are lost. Then switch to **With a lock** and watch the problem disappear. The lock is the solution we study next.
+
+## The critical section
+
+The part of the code where the shared data is used is called the **critical section**.
+
+> A **critical section** is a piece of code that accesses a shared resource and must **not** be run by more than one thread at the same time.
+
+In our example, the critical section is the single line `counter++`.
+
+Every thread that uses shared data has the same structure:
+
+![The structure of a critical section](/docs/critical-section.svg)
+
+| Part | What it does |
+| --- | --- |
+| Entry section | Asks for permission to enter (for example `lock()`) |
+| Critical section | The code that touches the shared data. Only one thread at a time. |
+| Exit section | Gives permission back (for example `unlock()`) |
+| Remainder section | All other code. It does not touch shared data. |
+
+```c
+while (true) {
+  // entry section: ask for permission
+  counter++;          // critical section
+  // exit section: give permission back
+  do_other_work();    // remainder section
+}
+```
+
+The **critical section problem** is to design the entry and exit sections so that the threads never overlap inside the critical section.
+
+## The three requirements
+
+A correct solution must have all three properties.
+
+| Requirement | Meaning | What goes wrong without it |
+| --- | --- | --- |
+| **Mutual exclusion** | If one thread is in its critical section, no other thread may be in its own | Two threads overlap, and we get the race condition again |
+| **Progress** | If no one is in the critical section and some threads want to enter, **one of them must be chosen**, and the choice cannot be delayed forever. A thread that is in its remainder section cannot block others. | Everyone waits although the room is empty (a deadlock-like freeze) |
+| **Bounded waiting** | After a thread asks to enter, there is a **limit** on how many times others may enter before it. | One thread is always overtaken and never gets in (starvation) |
+
+A solution must also **not assume** anything about the speed of the CPU or the number of CPUs.
+
+<Note text="A correct solution needs three things: mutual exclusion, progress, and bounded waiting." />
+
+A simple way to remember:
+
+- Mutual exclusion: **safe** (no overlap).
+- Progress: **not stuck** (someone always gets in).
+- Bounded waiting: **fair** (no one waits forever).
+
+## A broken lock
+
+"Easy", you might say. "Use a variable `locked`!"
+
+```c
+int locked = 0;
+
+void enter() {
+  while (locked == 1) ;   // wait while someone else is inside
+  locked = 1;             // take the lock
+}
+
+void leave() {
+  locked = 0;
+}
+```
+
+It looks right, but it is **broken**. The lock itself has a race condition:
+
+1. Thread 1 checks `locked == 1`: false, so it leaves the loop.
+2. **A context switch happens here**, before it sets `locked = 1`.
+3. Thread 2 also checks `locked == 1`: false. It leaves the loop and sets `locked = 1`.
+4. Thread 1 continues and sets `locked = 1`.
+5. **Both threads are inside the critical section.**
+
+The problem is that "check, then set" is **two steps**, and the OS can interrupt between them. To build a lock that works, we need a **single, indivisible step** to check and set.
+
+## Atomic operations
+
+An **atomic** operation is one that **cannot be interrupted in the middle**. From the point of view of other threads, it either has not happened yet, or it has fully happened.
+
+- `counter++` is **not** atomic (three instructions).
+- Modern CPUs offer special **atomic instructions**, like **test-and-set** and **compare-and-swap**, that check and change a value in one indivisible step.
+- Locks are built on top of them.
+
+This is the foundation of the next topic.
+
+## How we will solve it
+
+| Tool | Idea | Topic |
+| --- | --- | --- |
+| Mutex lock | One thread holds the lock, the others wait | Next topic |
+| Spinlock | Wait by looping until the lock is free | Next topic |
+| Semaphore | A counter that lets a limited number of threads in | After that |
+| Monitor and condition variable | A higher-level tool that includes the lock | After that |
+| Avoid sharing | Give each thread its own data, or send messages | Idea to keep in mind |
+
+## Try it yourself
+
+In Ubuntu (WSL). Save the C program at the top of this note as `race.c`, and compile it **without optimization** (the default), so you can see the problem clearly:
+
+```bash
+gcc race.c -o race -pthread
+./race
+./race
+./race
+nproc                      # you need more than one core to see the problem most clearly
+```
+
+Run it several times. You should get a **different wrong number** each time, always below 2,000,000.
+
+Now fix it with a mutex (a preview of the next topic). Add a lock around the critical section:
+
+```c
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;   // global
+
+void *work(void *arg) {
+  for (int i = 0; i < 1000000; i++) {
+    pthread_mutex_lock(&lock);      // entry section
+    counter++;                      // critical section
+    pthread_mutex_unlock(&lock);    // exit section
+  }
+  return NULL;
+}
+```
+
+Compile and run it with `time ./race`. The answer is now always 2,000,000, but it takes longer, because the threads must take turns.
+
+You can also ask a tool to find races for you. ThreadSanitizer reports them:
+
+```bash
+gcc -fsanitize=thread -g race.c -o race_tsan -pthread
+./race_tsan
+```
+
+It prints a "data race" warning with the two lines of code involved. If it fails with "unexpected memory mapping", run `sudo sysctl vm.mmap_rnd_bits=28` and try again.
+
+## Quick recap
+
+- Threads and processes that share data can corrupt it when they overlap.
+- `counter++` is three steps (load, add, store), so a switch in the middle loses an update.
+- A **race condition** is a bug where the result depends on timing. It needs shared data with at least one writer. It is hard to find, because it may appear only in some runs.
+- The code that touches shared data is the **critical section**. Its structure: entry, critical, exit, remainder.
+- A correct solution needs **mutual exclusion**, **progress**, and **bounded waiting**.
+- A lock made with a plain variable ("check, then set") is broken. We need **atomic** instructions to build real locks.
+- A race can also happen on a single core, because the OS can switch threads between any two instructions.
+
+## Interview Questions
+
+### 1. What is a race condition?
+
+A race condition is a bug where the result of a program depends on the timing or order in which threads or processes access shared data. It needs shared data with at least one writer. The result can change from run to run, which makes it hard to reproduce.
+
+### 2. Why is `counter++` not safe with two threads? Explain the lost update.
+
+`counter++` is three instructions: load the value into a register, add 1, and store it back. If two threads both load the old value before either stores, both compute the same new value and both store it. Two increments happen, but the counter increases only once. One update is lost.
+
+### 3. What is a critical section?
+
+A critical section is the code that accesses a shared resource and must not be executed by more than one thread at the same time. A thread's code has an entry section (ask for permission), the critical section, an exit section (give permission back), and a remainder section.
+
+### 4. What are the three requirements for a solution to the critical section problem?
+
+- **Mutual exclusion**: only one thread can be in its critical section at a time.
+- **Progress**: if the critical section is free and some threads want to enter, one of them must be chosen, and the choice cannot be postponed forever. A thread in its remainder section cannot block others.
+- **Bounded waiting**: there is a limit on how many times others can enter before a waiting thread does, so nobody starves.
+
+### 5. What is the difference between a race condition and a data race?
+
+A data race is a low-level event: two threads access the same memory at the same time, at least one writes, and nothing orders the accesses. A race condition is a higher-level bug: the correctness of the program depends on timing. You can have a race condition without a data race, for example when two correctly locked steps should happen in a certain order but can run in the other one.
+
+### 6. What is an atomic operation?
+
+An operation that cannot be interrupted in the middle. Other threads see it as either not started or fully finished. Hardware provides atomic instructions like test-and-set and compare-and-swap, and locks are built on top of them. `counter++` is not atomic.
+
+### 7. Can a race condition happen on a single CPU core?
+
+Yes. The OS can switch threads between any two instructions, for example on a timer interrupt. If the switch happens in the middle of `counter++`, the other thread sees an old value, even with only one core. With several cores the problem is just more frequent, because threads really run at the same time.
+
+### 8. Why does the code `while (locked) ; locked = 1;` not work as a lock?
+
+Because checking and setting the variable are two separate steps. A context switch between them lets two threads both see `locked == 0`, and both enter the critical section. A real lock needs an atomic check-and-set.
+
+### 9. Give an example of a check-then-act race condition.
+
+A bank withdrawal: a thread checks that the balance is at least 100 and then subtracts 100. If two threads both check before either subtracts, both see enough money and the account goes negative. Another example is TOCTOU: a program checks that a file does not exist and then creates it, but another process creates it in between.
+
+### 10. Where can race conditions happen besides in threads of one program?
+
+Between processes that use shared memory, between a process and a signal handler, in the kernel between normal kernel code and interrupt handlers, and on the file system (for example the TOCTOU bug).
+
+### 11. How can you find or avoid race conditions?
+
+To find them: tools like ThreadSanitizer, code review, and stress tests. They are hard to find because they depend on timing. To avoid them: protect shared data with locks, use atomic operations, or avoid sharing, for example with thread-local data, immutable data, or message passing.
