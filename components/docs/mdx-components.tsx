@@ -75,6 +75,8 @@ import { NetworkFlow } from "@/components/visuals/network-flow";
 import { OsiQuiz } from "@/components/quizzes/osi-quiz";
 import { Encapsulation } from "@/components/visuals/encapsulation";
 import { OsiStack } from "@/components/visuals/osi-stack";
+import { RaceStepper } from "@/components/visuals/race-stepper";
+import { RaceSimulator } from "@/components/visuals/race-simulator";
 
 type AnchorProps = ComponentPropsWithoutRef<"a">;
 
@@ -171,6 +173,8 @@ export const mdxComponents: MDXComponents = {
   OsiQuiz,
   Encapsulation,
   OsiStack,
+  RaceStepper,
+  RaceSimulator,
 
   pre: Pre,
   PackageManagerTabs,
